@@ -1,13 +1,13 @@
 //! A preset keeps its settings in the order they were written, and tells a
 //! setting that is a bare string from one that is a list.
 
-use bfi_preset::{Preset, INHERITS_KEY};
+use bfi_preset::{Preset, INHERITS_KEY, PRINTERS_KEY};
 
 const ORDERED_NAME: &str = "Vendor PA @BBL X1E";
 /// Keys written latest-in-the-alphabet first, so a sorted preset reorders them.
 const WRITTEN_FIRST: &str = "vendor_note";
 const WRITTEN_SECOND: &str = INHERITS_KEY;
-const WRITTEN_THIRD: &str = "compatible_printers";
+const WRITTEN_THIRD: &str = PRINTERS_KEY;
 const VERSION_TEXT: &str = "2.7.0.7";
 const PARENT_TEXT: &str = "Generic PA @base";
 const PRINTER: &str = "Bambu Lab X1E 0.4 nozzle";

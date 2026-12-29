@@ -14,9 +14,13 @@ mod preset_json;
 mod refusal;
 mod variants;
 
+pub use bundle::FILAMENT_ID_KEY as SETTINGS_ID_KEY;
 pub use bundle::{ZipBundleReader, NOT_A_BUNDLE, NOT_A_FILAMENT, NO_VERSION, VERSION_KEY};
 pub use flatten::StudioFlattener;
-pub use identity::filament_id;
+pub use identity::{
+    filament_id, standalone_presets, BASE_ID_KEY, FROM_KEY, ID_KEY, PRINTERS_KEY, SETTING_ID_KEY,
+    USER_ORIGIN,
+};
 pub use preset::Preset;
 pub use preset_json::{
     json_text, preset_from_json, INCLUDE_KEY, INHERITS_KEY, NAME_KEY, PRESET_EXTENSION,

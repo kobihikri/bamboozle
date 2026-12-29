@@ -2,14 +2,13 @@
 //! preset the identity stage returns, flattened against the chain given.
 
 use bfi_preset::ports::{standalone, Flattener, Identity};
-use bfi_preset::Preset;
+use bfi_preset::{Preset, ID_KEY};
 
 const CHILD_NAME: &str = "Vendor PETG @BBL X1C";
 const PARENT_NAME: &str = "Generic PETG @base";
 /// The key the stub flattener writes the chain's names under.
 const MERGED_FROM_KEY: &str = "merged_from";
 /// The key and value the stub identity writes.
-const ID_KEY: &str = "filament_id";
 const ID_VALUE: &str = "P1234567";
 
 /// A flattener that records the chain it was handed, and an identity that

@@ -1,7 +1,7 @@
 //! A vendor bundle is read into its filament presets: folder paths and
 //! `bundle_structure.json` are ignored, and the vendor's key order is kept.
 
-use bfi_preset::ZipBundleReader;
+use bfi_preset::{ZipBundleReader, FROM_KEY};
 use std::fs;
 use std::path::Path;
 
@@ -10,7 +10,7 @@ const GOLDEN_DIR: &str = "fixtures/golden/polymaker-ht-pla-pro-h2c";
 const GOLDEN_FILE: &str = "Polymaker-HT-PLA-Pro.bbsflmt";
 const GOLDEN_PRESET: &str = "Polymaker HT-PLA Pro @Bambu Lab H2C 0.4 nozzle";
 /// Two keys the vendor wrote in this order, which sorting would reverse.
-const WRITTEN_EARLIER: &str = "from";
+const WRITTEN_EARLIER: &str = FROM_KEY;
 const WRITTEN_LATER: &str = "activate_air_filtration";
 
 fn golden() -> Result<Vec<u8>, String> {

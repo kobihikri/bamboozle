@@ -4,8 +4,69 @@
 //! One hash per attempt; an attempt is spent only when its id is taken, so
 //! the work is linear in the ids taken that happen to collide.
 
+use crate::bundle::FILAMENT_ID_KEY;
+use crate::preset_json::{INCLUDE_KEY, INHERITS_KEY, NAME_KEY};
+use crate::Preset;
 use md5::{Digest, Md5};
 use std::iter;
+
+/// The keys a standalone preset states its identity under.
+pub const ID_KEY: &str = "filament_id";
+pub const FROM_KEY: &str = "from";
+pub const PRINTERS_KEY: &str = "compatible_printers";
+/// The keys that tie a preset to a cloud record or a system preset.
+pub const SETTING_ID_KEY: &str = "setting_id";
+pub const BASE_ID_KEY: &str = "base_id";
+/// What a preset the user owns states as its origin.
+pub const USER_ORIGIN: &str = "User";
+
+/// The standalone presets one flattened preset becomes, one per compatible printer.
+pub fn standalone_presets(flat: &Preset, user: Option<&str>, taken: &[String]) -> Vec<Preset> {
+    let filament = filament_name(flat.name());
+    let id = filament_id(filament, user, taken);
+    let printers = flat.value(PRINTERS_KEY).unwrap_or_default();
+    let named = printers
+        .iter()
+        .map(|printer| for_printer(flat, filament, printer));
+    named.map(|preset| preset.with_text(ID_KEY, &id)).collect()
+}
+
+/// What joins a filament's name to the printer a preset is for.
+const PRINTER_MARK: &str = " @";
+/// The keys a standalone preset does not carry.
+const TIES: [&str; 3] = [SETTING_ID_KEY, BASE_ID_KEY, INCLUDE_KEY];
+
+/// The filament a preset name belongs to: what stands before the printer.
+fn filament_name(preset_name: &str) -> &str {
+    let split = preset_name.split_once(PRINTER_MARK);
+    split.map_or(preset_name, |(filament, _)| filament)
+}
+
+/// The preset for one printer: the flat preset's values under the name of
+/// the filament and that printer, with no parent and the user as its origin.
+fn for_printer(flat: &Preset, filament: &str, printer: &str) -> Preset {
+    let name = format!("{filament}{PRINTER_MARK}{printer}");
+    let kept = flat.keys().filter(|key| !TIES.contains(key));
+    let carried = kept.fold(Preset::named(&name), |preset, key| {
+        copied(preset, flat, key)
+    });
+    let renamed = carried
+        .with_text(NAME_KEY, &name)
+        .with(FILAMENT_ID_KEY, vec![name]);
+    let owned = renamed
+        .with_text(INHERITS_KEY, "")
+        .with_text(FROM_KEY, USER_ORIGIN);
+    owned.with(PRINTERS_KEY, vec![printer.to_string()])
+}
+
+/// One setting of the flat preset written as it stands, text or list.
+fn copied(preset: Preset, flat: &Preset, key: &str) -> Preset {
+    let list = flat.value(key).unwrap_or_default().to_vec();
+    match flat.text(key) {
+        Some(text) => preset.with_text(key, text),
+        None => preset.with(key, list),
+    }
+}
 
 /// What every custom filament id begins with, and how many hex digits follow.
 const ID_PREFIX: char = 'P';
