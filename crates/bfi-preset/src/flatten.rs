@@ -8,6 +8,10 @@ use crate::ports::Flattener;
 use crate::variants::{laid_over, widened};
 use crate::Preset;
 use std::iter;
+use studio_shape::defaults;
+
+#[path = "studio_shape.rs"]
+pub(crate) mod studio_shape;
 
 /// Flattens as Studio resolves a preset: the farthest ancestor first, each
 /// nearer layer written over it, the preset itself last.
@@ -16,7 +20,8 @@ pub struct StudioFlattener;
 impl Flattener for StudioFlattener {
     fn flatten(&self, preset: &Preset, chain: &[Preset]) -> Preset {
         let layers = chain.iter().rev().chain(iter::once(preset));
-        layers.fold(Preset::named(preset.name()), overlaid)
+        let lowest = overlaid(Preset::named(preset.name()), &defaults());
+        layers.fold(lowest, overlaid)
     }
 }
 

@@ -2,8 +2,8 @@
   {
     "fixture": "identity_shape_is_standalone",
     "file": "crates/bfi-preset/src/identity.rs",
-    "from": "let kept = flat.keys().filter(|key| !TIES.contains(key));",
-    "to": "let kept = flat.keys().filter(|key| TIES.contains(key) || !TIES.contains(key));"
+    "from": "!TIES.contains(key) && saved(key)",
+    "to": "saved(key)"
   },
   {
     "fixture": "identity_shape_shares_one_id",

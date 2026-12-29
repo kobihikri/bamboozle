@@ -1,0 +1,8 @@
+description
+filament_contact_safe
+filament_emission_safe
+filament_ingredients_safe
+filament_long_retractions_when_ec
+filament_retraction_distances_when_ec
+instantiation
+type

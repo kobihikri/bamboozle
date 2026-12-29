@@ -1,0 +1,49 @@
+{
+  "name": "Studio defaults",
+  "close_optional_fan_first_x_layers": [
+    "1"
+  ],
+  "compatible_printers_condition": "",
+  "compatible_prints": [],
+  "compatible_prints_condition": "",
+  "default_filament_colour": [
+    ""
+  ],
+  "enable_overhang_bridge_fan": [
+    "1"
+  ],
+  "enable_pressure_advance": [
+    "0"
+  ],
+  "filament_notes": "",
+  "filament_retract_length_toolchange": [
+    "nil"
+  ],
+  "filament_retract_restart_extra_toolchange": [
+    "nil"
+  ],
+  "first_x_layer_optional_fan_speed": [
+    "0"
+  ],
+  "first_x_layer_part_fan_speed": [
+    "0"
+  ],
+  "ironing_fan_speed": [
+    "-1"
+  ],
+  "min_temperature_when_ec": [
+    "-1"
+  ],
+  "optional_cooling_fan_speed": [
+    "75"
+  ],
+  "optional_fan_full_speed_layer": [
+    "0"
+  ],
+  "overhang_threshold_participating_cooling": [
+    "95%"
+  ],
+  "pressure_advance": [
+    "0.02"
+  ]
+}

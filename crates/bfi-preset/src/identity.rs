@@ -5,6 +5,7 @@
 //! the work is linear in the ids taken that happen to collide.
 
 use crate::bundle::FILAMENT_ID_KEY;
+use crate::flatten::studio_shape::saved;
 use crate::preset_json::{INCLUDE_KEY, INHERITS_KEY, NAME_KEY};
 use crate::Preset;
 use md5::{Digest, Md5};
@@ -46,7 +47,7 @@ fn filament_name(preset_name: &str) -> &str {
 /// the filament and that printer, with no parent and the user as its origin.
 fn for_printer(flat: &Preset, filament: &str, printer: &str) -> Preset {
     let name = format!("{filament}{PRINTER_MARK}{printer}");
-    let kept = flat.keys().filter(|key| !TIES.contains(key));
+    let kept = flat.keys().filter(|key| !TIES.contains(key) && saved(key));
     let carried = kept.fold(Preset::named(&name), |preset, key| {
         copied(preset, flat, key)
     });
