@@ -24,6 +24,14 @@
         ],
         "skill": ".claude/skills/serde-json/SKILL.md",
         "check": "scripts/check-serde-json.sh"
+      },
+      "md-5": {
+        "evidence": [
+          "dep:md-5",
+          "call:md5::"
+        ],
+        "skill": ".claude/skills/md-5/SKILL.md",
+        "check": "scripts/check-md5.sh"
       }
     }
   },
@@ -31,7 +39,8 @@
     "sharedBehaviour": {
       "map": {
         "zip::": "crates/bfi-preset/src/bundle*.rs",
-        "serde_json::": "crates/bfi-preset/src/preset_json*.rs"
+        "serde_json::": "crates/bfi-preset/src/preset_json*.rs",
+        "md5::": "crates/bfi-preset/src/identity*.rs"
       }
     }
   }
