@@ -11,7 +11,7 @@ mod install;
 mod library;
 mod locate;
 
-pub use info::{new_info, INFO_EXTENSION};
+pub use info::{new_info, replacing_info, INFO_EXTENSION};
 pub use install::FolderInstaller;
 pub use library::SystemProfileLibrary;
 pub use locate::{
