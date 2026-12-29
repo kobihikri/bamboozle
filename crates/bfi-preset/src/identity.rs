@@ -5,7 +5,7 @@
 //! the work is linear in the ids taken that happen to collide.
 
 use crate::bundle::FILAMENT_ID_KEY;
-use crate::flatten::studio_shape::saved;
+use crate::flatten::studio_shape::{listed, saved, written};
 use crate::preset_json::{INCLUDE_KEY, INHERITS_KEY, NAME_KEY};
 use crate::Preset;
 use md5::{Digest, Md5};
@@ -62,10 +62,14 @@ fn for_printer(flat: &Preset, filament: &str, printer: &str) -> Preset {
 
 /// One setting of the flat preset written as it stands, text or list.
 fn copied(preset: Preset, flat: &Preset, key: &str) -> Preset {
-    let list = flat.value(key).unwrap_or_default().to_vec();
-    match flat.text(key) {
+    let text = flat.text(key);
+    let lists = flat.value(key).filter(|_| text.is_none());
+    let values = lists.unwrap_or_default().iter();
+    let alone = text.filter(|_| listed(key)).map(str::to_string);
+    let list = alone.into_iter().chain(values.map(|value| written(value)));
+    match text.filter(|_| !listed(key)) {
         Some(text) => preset.with_text(key, text),
-        None => preset.with(key, list),
+        None => preset.with(key, list.collect()),
     }
 }
 

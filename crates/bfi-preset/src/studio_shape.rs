@@ -20,3 +20,21 @@ pub fn defaults() -> Preset {
 pub fn saved(key: &str) -> bool {
     !NOT_SAVED.lines().any(|line| line == key)
 }
+
+const LISTS: &str = include_str!("../../../data/studio/filament-list-keys.txt");
+const POINT: char = '.';
+const ZERO: char = '0';
+
+/// Whether Studio writes this key as a list, whatever a profile wrote.
+pub fn listed(key: &str) -> bool {
+    LISTS.lines().any(|line| line == key)
+}
+
+/// One value as Studio writes it: a decimal number loses its trailing zeros,
+/// and anything else stands as it is.
+pub fn written(value: &str) -> String {
+    let decimal = value.contains(POINT) && value.parse::<f64>().is_ok();
+    let trimmed = value.trim_end_matches(ZERO).trim_end_matches(POINT);
+    let shown = if decimal { trimmed } else { value };
+    shown.to_string()
+}

@@ -55,7 +55,8 @@ fn repeated(preset: Preset, key: &str, (slots, added): (usize, usize)) -> Preset
     let Some(value) = preset.value(key) else {
         return preset;
     };
-    let fits = key != VARIANT_KEY && value.len() == slots;
+    let silent = value.iter().all(|slot| slot == NIL);
+    let fits = key != VARIANT_KEY && value.len() == slots && !silent;
     let first = value.first().filter(|_| fits).cloned();
     let padding = first
         .into_iter()

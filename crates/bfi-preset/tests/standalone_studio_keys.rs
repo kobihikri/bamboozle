@@ -4,8 +4,8 @@
 
 use bfi_preset::ports::Flattener;
 use bfi_preset::{
-    preset_from_json, standalone_presets, Preset, StudioFlattener, INCLUDE_KEY, INHERITS_KEY,
-    PRINTERS_KEY, VERSION_KEY,
+    preset_from_json, standalone_presets, Preset, StudioFlattener, ID_KEY, INCLUDE_KEY,
+    INHERITS_KEY, NAME_KEY, PRINTERS_KEY, SETTINGS_ID_KEY, VERSION_KEY,
 };
 use std::collections::BTreeSet;
 use std::fs;
@@ -66,4 +66,31 @@ fn standalone_studio_keys_are_the_only_ones() {
     let extra: Vec<&String> = ours.difference(&studio).collect();
 
     assert!(extra.is_empty(), "we state and Studio does not: {extra:?}");
+}
+
+/// The keys Studio's dialog fills from what was typed into it, which no
+/// profile decides.
+const TYPED_INTO_THE_DIALOG: [&str; 4] = [NAME_KEY, ID_KEY, SETTINGS_ID_KEY, "filament_vendor"];
+
+/// What a preset states at a key, as text or as a list.
+fn stated(preset: &Preset, key: &str) -> (Option<String>, Option<Vec<String>>) {
+    let text = preset.text(key).map(str::to_string);
+    (text, preset.value(key).map(<[String]>::to_vec))
+}
+
+#[test]
+fn standalone_studio_values_equal_what_studio_wrote() {
+    let (ours, studio) = (standalone(), read(STUDIO_WROTE));
+
+    let decided = studio
+        .keys()
+        .filter(|key| !TYPED_INTO_THE_DIALOG.contains(key));
+    let differing: Vec<&str> = decided
+        .filter(|key| stated(&ours, key) != stated(&studio, key))
+        .collect();
+
+    assert!(
+        differing.is_empty(),
+        "values unlike Studio's: {differing:?}"
+    );
 }

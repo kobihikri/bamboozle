@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "standalone_studio_values_equal_what_studio_wrote",
+    "file": "crates/bfi-preset/src/studio_shape.rs",
+    "from": "let shown = if decimal { trimmed } else { value };",
+    "to": "let shown = value;"
+  },
+  {
+    "fixture": "standalone_studio_values_equal_what_studio_wrote",
+    "file": "crates/bfi-preset/src/studio_shape.rs",
+    "from": "LISTS.lines().any(|line| line == key)",
+    "to": "false"
+  },
+  {
+    "fixture": "standalone_studio_values_equal_what_studio_wrote",
+    "file": "crates/bfi-preset/src/variants.rs",
+    "from": " && !silent",
+    "to": ""
+  }
+]
