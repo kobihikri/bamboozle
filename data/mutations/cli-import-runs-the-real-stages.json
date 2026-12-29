@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "cli_import_real_lands_a_standalone_preset",
+    "file": "crates/bfi-cli/src/pipeline.rs",
+    "from": "standalone_presets(flat, self.user.as_deref(), &[])",
+    "to": "vec![flat.clone()]"
+  },
+  {
+    "fixture": "cli_import_real_refuses_a_missing_parent",
+    "file": "crates/bfi-cli/src/pipeline.rs",
+    "from": "import(&stages, &bytes).map_err(String::from)",
+    "to": "Ok(import(&stages, &bytes).unwrap_or_default())"
+  }
+]

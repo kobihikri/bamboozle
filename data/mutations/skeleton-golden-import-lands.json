@@ -2,8 +2,8 @@
   {
     "fixture": "skeleton_golden_import_writes_a_preset",
     "file": "crates/bfi-cli/src/pipeline.rs",
-    "from": "fs::write(self.base_dir.join(file), body)",
-    "to": "Ok(drop((file, body)))"
+    "from": "self.folder.install(identified, &self.info)",
+    "to": "Ok(drop((identified, &self.info)))"
   },
   {
     "fixture": "skeleton_golden_import_refuses_a_missing_bundle",

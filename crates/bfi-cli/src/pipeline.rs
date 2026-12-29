@@ -1,92 +1,77 @@
-//! The skeleton pipeline: one stub standing in for every stage, wired at the
-//! single composition site, so the command runs end to end before any stage
-//! is real. Each later phase replaces one stub with the stage it proves.
+//! The import pipeline, composed at this one site: the bundle reader, Studio's
+//! system profiles, the flattener, the identity rule and the folder installer,
+//! each behind its port.
 
-use bfi_preset::ports::{
-    import, BundleReader, Flattener, Identity, Installer, Journal, ProfileLibrary, Stages,
+use bfi_preset::ports::{import, BundleReader, Identity, Installer, Journal, Stages};
+use bfi_preset::{standalone_presets, Preset, Refusal, StudioFlattener, ZipBundleReader};
+use bfi_studio::{
+    logged_in_folder, new_info, user_filament_dir, FolderInstaller, SystemProfileLibrary,
 };
-use bfi_preset::{Preset, Refusal, PRESET_EXTENSION};
-use bfi_studio::user_filament_dir;
 use std::fs;
-use std::io;
-use std::path::{Path, PathBuf};
+use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
 
-/// The name a bundle with no readable file name is imported under.
-const UNNAMED: &str = "unnamed";
-
-/// A stub of every stage: it yields one preset named for the bundle, hands
-/// it through untouched, and writes it where Studio keeps custom filaments.
-pub struct SkeletonStages {
-    base_dir: PathBuf,
-    preset_name: String,
+/// The stages that depend on one Studio directory: who is logged in there,
+/// where their custom filaments stand, and the `.info` a new preset gets.
+pub struct StudioStages {
+    user: Option<String>,
+    folder: FolderInstaller,
+    info: String,
 }
 
-/// What could not be read or written, and why.
-fn failure(place: &Path, error: &io::Error) -> String {
-    format!("{}: {error}", place.display())
+/// Seconds since the epoch, as a `.info` file states its time.
+fn now() -> u64 {
+    let since = SystemTime::now().duration_since(UNIX_EPOCH);
+    since.map(|elapsed| elapsed.as_secs()).unwrap_or_default()
 }
 
-impl SkeletonStages {
-    fn new(studio_dir: &Path, bundle: &Path) -> Self {
-        let stem = bundle
-            .file_stem()
-            .map(|stem| stem.to_string_lossy().into_owned());
-        Self {
-            base_dir: user_filament_dir(studio_dir),
-            preset_name: stem.unwrap_or_else(|| UNNAMED.to_string()),
-        }
-    }
-
-    fn write(&self, preset: &Preset) -> io::Result<()> {
-        fs::create_dir_all(&self.base_dir)?;
-        let file = format!("{}.{PRESET_EXTENSION}", preset.name());
-        let body = format!("{{\"name\": {:?}}}\n", preset.name());
-        fs::write(self.base_dir.join(file), body)
+impl StudioStages {
+    fn of(studio_dir: &Path) -> Self {
+        let user = logged_in_folder(studio_dir);
+        let info = new_info(user.as_deref(), now());
+        let folder = FolderInstaller::into(&user_filament_dir(studio_dir));
+        Self { user, folder, info }
     }
 }
 
-impl BundleReader for SkeletonStages {
-    fn read(&self, _bundle: &[u8]) -> Result<Vec<Preset>, Refusal> {
-        Ok(vec![Preset::named(&self.preset_name)])
+impl BundleReader for StudioStages {
+    fn read(&self, bundle: &[u8]) -> Result<Vec<Preset>, Refusal> {
+        ZipBundleReader.presets(bundle)
     }
 }
 
-impl ProfileLibrary for SkeletonStages {
-    fn chain(&self, _preset: &Preset) -> Result<Vec<Preset>, Refusal> {
-        Ok(Vec::new())
-    }
-}
-
-impl Flattener for SkeletonStages {
-    fn flatten(&self, preset: &Preset, _chain: &[Preset]) -> Preset {
-        preset.clone()
-    }
-}
-
-impl Identity for SkeletonStages {
+impl Identity for StudioStages {
     fn identify(&self, flat: &Preset) -> Vec<Preset> {
-        vec![flat.clone()]
+        standalone_presets(flat, self.user.as_deref(), &[])
     }
 }
 
-impl Installer for SkeletonStages {
+impl Installer for StudioStages {
     fn install(&self, identified: &Preset) -> Result<(), Refusal> {
-        let written = self.write(identified);
-        written.map_err(|error| Refusal::of(identified.name(), &failure(&self.base_dir, &error)))
+        self.folder.install(identified, &self.info)
     }
 }
 
-impl Journal for SkeletonStages {
+impl Journal for StudioStages {
     fn record(&self, stage: &str, preset: &Preset) {
         println!("{stage}: {}", preset.name());
     }
 }
 
-/// Imports one bundle into a Studio directory through the stub stages,
-/// answering the presets installed or the reason nothing could be.
-pub fn run(studio_dir: &Path, bundle: &Path) -> Result<Vec<Preset>, String> {
-    let bytes = fs::read(bundle).map_err(|error| failure(bundle, &error))?;
-    let stub = SkeletonStages::new(studio_dir, bundle);
-    let stages: Stages<'_> = (&stub, &stub, &stub, &stub, &stub, &stub);
+/// Imports one bundle into a Studio directory against a set of system
+/// profiles, answering the presets installed or why nothing was.
+pub fn run(studio_dir: &Path, system_dir: &Path, bundle: &Path) -> Result<Vec<Preset>, String> {
+    let read = fs::read(bundle);
+    let bytes = read.map_err(|error| format!("{}: {error}", bundle.display()))?;
+    let studio = StudioStages::of(studio_dir);
+    let library = SystemProfileLibrary::open(system_dir);
+    let stages: Stages<'_> = (
+        &studio,
+        &library,
+        &StudioFlattener,
+        &studio,
+        &studio,
+        &studio,
+    );
     import(&stages, &bytes).map_err(String::from)
 }
