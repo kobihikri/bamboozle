@@ -1,4 +1,4 @@
-//! `bambu verify filament` re-reads what an import wrote: it is satisfied by
+//! `bamboozle verify filament` re-reads what an import wrote: it is satisfied by
 //! an untouched import, names a value that no longer stands, fails when the
 //! file is gone, and demands a cloud setting id only when asked to.
 
@@ -25,7 +25,7 @@ fn imported(case: &str) -> io::Result<PathBuf> {
 }
 
 fn verify(studio: &Path, flags: &[&str]) -> io::Result<Output> {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_bambu"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_bamboozle"));
     command.args(["verify", "filament"]).arg(golden_bundle());
     command.arg("--studio-dir").arg(studio);
     command.arg("--system-dir").arg(system_profiles());

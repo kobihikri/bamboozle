@@ -54,7 +54,7 @@ fn cli_dry_run_exit_codes() -> io::Result<()> {
     let cause = String::from_utf8_lossy(&refused.stderr);
     let usage = String::from_utf8_lossy(&unknown.stderr);
     let named = cause.contains("fdm_filament_template");
-    let taught = usage.contains("usage: bambu");
+    let taught = usage.contains("usage: bamboozle");
     let codes = [refused.status.code(), unknown.status.code()];
     assert_eq!(codes, [Some(REFUSED), Some(USAGE)], "refused 1, unknown 2");
     assert!(named, "a refusal names its cause: {cause}");

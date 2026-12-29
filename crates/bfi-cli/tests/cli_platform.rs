@@ -28,7 +28,7 @@ fn studio_of(home: &Path) -> PathBuf {
 #[test]
 fn cli_platform_finds_studio_unasked() -> io::Result<()> {
     let home = scratch("platform-unasked")?;
-    let mut unasked = Command::new(env!("CARGO_BIN_EXE_bambu"));
+    let mut unasked = Command::new(env!("CARGO_BIN_EXE_bamboozle"));
     unasked.args(["import", "filament"]).arg(golden_bundle());
     unasked.arg("--system-dir").arg(system_profiles());
     unasked.arg("--skip-running-check");

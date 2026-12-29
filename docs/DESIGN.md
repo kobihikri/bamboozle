@@ -1,10 +1,10 @@
-# Design: `bambu import filament`
+# Design: `bamboozle import filament`
 
 One command turns a vendor filament bundle into a Bambu Studio custom filament
 that the slicer lists, the cloud keeps, and the printer identifies by its own id:
 
 ```
-bambu import filament <bundle>.bbsflmt
+bamboozle import filament <bundle>.bbsflmt
 ```
 
 The plan that builds this is `docs/filament-import-path/ledger.json`; this page
@@ -152,7 +152,7 @@ releases page; nobody needs a Rust toolchain to use it.
 - **Self-contained:** the executable needs nothing installed beside it — no
   runtime, no shared library a user would have to find.
 - **Verifiable:** every release publishes a SHA-256 for each package, and
-  `bambu --version` names the release it came from.
+  `bamboozle --version` names the release it came from.
 - **Built by the release workflow, from a tag:** each package is built on its
   own platform, the gate runs there first, and the release probe unpacks the
   package and runs a dry-run import of the golden bundle before it is published.
@@ -164,10 +164,10 @@ signed. Unsigned, each platform warns the user on first run.
 ## The command surface
 
 ```
-bambu import filament <bundle>.bbsflmt [--dry-run] [--replace] [--restart]
+bamboozle import filament <bundle>.bbsflmt [--dry-run] [--replace] [--restart]
                                        [--studio-dir <dir>] [--system-dir <dir>]
                                        [--journal <file>]
-bambu verify filament <bundle>.bbsflmt [--synced] [--studio-dir <dir>]
+bamboozle verify filament <bundle>.bbsflmt [--synced] [--studio-dir <dir>]
                                        [--system-dir <dir>] [--journal <file>]
 ```
 
@@ -250,4 +250,4 @@ Decided by the owner on 2026-12-29:
 - **Source:** the catalogue is fetched from Polymaker when the tool runs; no snapshot ships with a release, so listing needs a network connection.
 - **Vendors:** Polymaker only for now, behind a catalogue port so that another vendor is a new strategy and not a rework.
 - **Profile names:** exactly the name Studio gives a custom filament, `<vendor> <material> @<printer preset name>`, with no marker of the tool in it. The tool recognises its own installs by a record it keeps of what it installed, never by the name alone, so that unchecking never removes a filament the user made by hand.
-- **What the tool is:** an assistant for Bambu Studio whose first capability is importing filament profiles end to end; further capabilities may follow. Its name is not settled; the command is still `bambu`, which is to change.
+- **What the tool is:** an assistant for Bambu Studio whose first capability is importing filament profiles end to end; further capabilities may follow. It is called `bamboozle`, the owner's choice on 2026-12-29; the earlier name `bambu` read as Bambu Lab's own product and is retired.
