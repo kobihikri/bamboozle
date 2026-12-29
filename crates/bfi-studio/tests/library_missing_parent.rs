@@ -7,7 +7,7 @@ use bfi_studio::SystemProfileLibrary;
 mod support;
 
 /// The version the fixture profile set states in its description.
-const SET_VERSION: &str = "02.07.00.07";
+const SET_VERSION: &str = "02.09.00.93";
 const ORPHAN: &str = "Orphan PETG @BBL H2C";
 const ABSENT_PROFILE: &str = "Generic PETG @BBL H2C 0.4 nozzle";
 
