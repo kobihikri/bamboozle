@@ -7,6 +7,8 @@ use serde_json::Value;
 
 /// The key a preset's own name stands under.
 pub const NAME_KEY: &str = "name";
+/// The extension a preset file carries, in a bundle and on disk.
+pub const PRESET_EXTENSION: &str = "json";
 /// What each refusal reads as.
 const NOT_JSON: &str = "not JSON";
 const NOT_AN_OBJECT: &str = "the JSON is not an object";

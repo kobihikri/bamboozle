@@ -5,9 +5,11 @@
 //! The contract this crate fills is `docs/DESIGN.md`; nothing is implemented
 //! before the ledger step that proves it.
 
+mod bundle;
 pub mod ports;
 mod preset;
 mod preset_json;
 
+pub use bundle::ZipBundleReader;
 pub use preset::Preset;
-pub use preset_json::{preset_from_json, NAME_KEY};
+pub use preset_json::{preset_from_json, NAME_KEY, PRESET_EXTENSION};

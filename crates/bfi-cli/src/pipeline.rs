@@ -6,7 +6,7 @@ use crate::FILAMENT;
 use bfi_preset::ports::{
     import, BundleReader, Flattener, Identity, Installer, Journal, ProfileLibrary, Stages,
 };
-use bfi_preset::Preset;
+use bfi_preset::{Preset, PRESET_EXTENSION};
 use std::cell::RefCell;
 use std::fs;
 use std::io;
@@ -15,7 +15,6 @@ use std::path::{Path, PathBuf};
 /// Where Studio keeps custom filaments, under its data directory: the user
 /// folder, the preset folder of nobody logged in, the kind, the standalone ones.
 const BASE_UNDER_STUDIO: [&str; 4] = ["user", "default", FILAMENT, "base"];
-const PRESET_EXTENSION: &str = "json";
 /// The name a bundle with no readable file name is imported under.
 const UNNAMED: &str = "unnamed";
 
