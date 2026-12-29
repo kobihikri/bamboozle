@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "cli_platform_finds_studio_unasked",
+    "file": "crates/bfi-cli/src/args.rs",
+    "from": "named.or_else(kept_by_this_system)?;",
+    "to": "named?;"
+  },
+  {
+    "fixture": "cli_platform_flag_outranks_the_default",
+    "file": "crates/bfi-cli/src/args.rs",
+    "from": "named.or_else(kept_by_this_system)?;",
+    "to": "kept_by_this_system().or(named)?;"
+  }
+]

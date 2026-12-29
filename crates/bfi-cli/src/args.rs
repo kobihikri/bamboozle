@@ -1,6 +1,8 @@
 //! The command line read into what was asked for.
 
+use bfi_studio::studio_data_dir;
 use bfi_studio::FILAMENT_KIND as FILAMENT;
+use std::env;
 use std::path::PathBuf;
 
 /// The verbs this binary answers: the first writes, the second reads back.
@@ -52,13 +54,13 @@ fn flagged(bundle: &str, flags: &[&str]) -> Option<Asked> {
     let synced = flags.contains(&SYNCED_FLAG);
     let valued = flags.iter().filter(|word| !BARE_FLAGS.contains(word));
     let pairs = paired(&valued.copied().collect::<Vec<&str>>())?;
-    let studio_dir = PathBuf::from(value(&pairs, STUDIO_DIR_FLAG)?);
+    let named = value(&pairs, STUDIO_DIR_FLAG).map(PathBuf::from);
+    let studio_dir = named.or_else(kept_by_this_system)?;
     let stated = value(&pairs, SYSTEM_DIR_FLAG).map(PathBuf::from);
     let system_dir = stated.unwrap_or_else(|| studio_dir.join(SYSTEM_FOLDER));
     let journal = value(&pairs, JOURNAL_FLAG).map(PathBuf::from);
-    let bundle = PathBuf::from(bundle);
     Some(Asked {
-        bundle,
+        bundle: PathBuf::from(bundle),
         studio_dir,
         system_dir,
         dry_run,
@@ -66,6 +68,12 @@ fn flagged(bundle: &str, flags: &[&str]) -> Option<Asked> {
         synced,
         verify: false,
     })
+}
+
+/// Studio's data directory where this system keeps it for the user running
+/// the command.
+fn kept_by_this_system() -> Option<PathBuf> {
+    studio_data_dir(env::consts::OS, &|name| env::var(name).ok())
 }
 
 /// Each valued flag beside its value, or nothing when a word is no flag

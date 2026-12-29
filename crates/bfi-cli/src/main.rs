@@ -10,9 +10,9 @@ mod verify;
 use std::env;
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: bambu import filament <bundle>.bbsflmt --studio-dir <dir> \
+const USAGE: &str = "usage: bambu import filament <bundle>.bbsflmt [--studio-dir <dir>] \
                      [--system-dir <dir>] [--dry-run] [--journal <file>]\n       \
-                     bambu verify filament <bundle>.bbsflmt --studio-dir <dir> \
+                     bambu verify filament <bundle>.bbsflmt [--studio-dir <dir>] \
                      [--system-dir <dir>] [--synced] [--journal <file>]";
 /// How many leading arguments name the program itself.
 const PROGRAM_WORDS: usize = 1;
