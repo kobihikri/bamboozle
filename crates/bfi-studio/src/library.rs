@@ -39,6 +39,11 @@ impl SystemProfileLibrary {
         Self { files, version }
     }
 
+    /// The name of every system profile the set holds.
+    pub fn names(&self) -> Vec<String> {
+        self.files.keys().cloned().collect()
+    }
+
     /// A preset's ancestry, nearest first, or the refusal of the profile it lacks.
     pub fn resolve(&self, preset: &Preset) -> Result<Vec<Preset>, Refusal> {
         let mut found = Vec::new();

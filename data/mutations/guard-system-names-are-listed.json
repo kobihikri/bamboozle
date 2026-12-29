@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "library_names_lists_every_system_profile",
+    "file": "crates/bfi-studio/src/library.rs",
+    "from": "self.files.keys().cloned().collect()",
+    "to": "Vec::new()"
+  },
+  {
+    "fixture": "library_names_of_no_folder_are_none",
+    "file": "crates/bfi-studio/src/library.rs",
+    "from": "self.files.keys().cloned().collect()",
+    "to": "Vec::from([self.version.clone()])"
+  }
+]
