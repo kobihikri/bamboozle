@@ -25,7 +25,7 @@ holds the table equal to the configuration.
 | namingFormat | — | delegated-to-clippy | rides the ecosystem linter's naming rules; clippy denies warnings in this workspace |
 | deadCode | — | delegated-to-clippy | clippy already denies dead_code via -D warnings |
 | layout | — | unsupported | undeclared by design — declare quality.layout.map to engage |
-| sharedBehaviour | — | unsupported | undeclared by design — declare quality.sharedBehaviour.map to engage |
+| sharedBehaviour | every declared shared behaviour called outside its owning module | engaged | — |
 | functionLength | 20 | engaged | — |
 | cyclomaticComplexity | 4 | engaged | — |
 | testsApart | an implementation item beside an inline #[cfg(test)] module body | engaged | — |

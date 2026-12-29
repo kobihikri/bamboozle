@@ -6,5 +6,33 @@
   "process": {
     "mode": "ledger",
     "interaction": "strict"
+  },
+  "adoption": {
+    "technologies": {
+      "zip": {
+        "evidence": [
+          "dep:zip",
+          "call:zip::"
+        ],
+        "skill": ".claude/skills/zip/SKILL.md",
+        "check": "scripts/check-zip.sh"
+      },
+      "serde_json": {
+        "evidence": [
+          "dep:serde_json",
+          "call:serde_json::"
+        ],
+        "skill": ".claude/skills/serde-json/SKILL.md",
+        "check": "scripts/check-serde-json.sh"
+      }
+    }
+  },
+  "quality": {
+    "sharedBehaviour": {
+      "map": {
+        "zip::": "crates/bfi-preset/src/bundle*.rs",
+        "serde_json::": "crates/bfi-preset/src/preset_json*.rs"
+      }
+    }
   }
 }
