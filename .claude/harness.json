@@ -40,6 +40,14 @@
         ],
         "skill": ".claude/skills/ureq/SKILL.md",
         "check": "scripts/check-ureq.sh"
+      },
+      "crossterm": {
+        "evidence": [
+          "dep:crossterm",
+          "call:crossterm::"
+        ],
+        "skill": ".claude/skills/crossterm/SKILL.md",
+        "check": "scripts/check-crossterm.sh"
       }
     }
   },
@@ -49,7 +57,8 @@
         "zip::": "crates/bfi-preset/src/bundle*.rs",
         "serde_json::": "crates/bfi-preset/src/preset_json*.rs",
         "md5::": "crates/bfi-preset/src/identity*.rs",
-        "ureq::": "crates/bfi-catalogue/src/site*.rs"
+        "ureq::": "crates/bfi-catalogue/src/site*.rs",
+        "crossterm::": "crates/bfi-cli/src/terminal*.rs"
       }
     }
   }

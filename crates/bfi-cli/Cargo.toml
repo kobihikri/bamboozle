@@ -13,6 +13,7 @@ path = "src/main.rs"
 bfi-catalogue = { path = "../bfi-catalogue" }
 bfi-preset = { path = "../bfi-preset" }
 bfi-studio = { path = "../bfi-studio" }
+crossterm = { version = "0.29", default-features = false, features = ["events", "windows"] }
 
 [lints]
 workspace = true

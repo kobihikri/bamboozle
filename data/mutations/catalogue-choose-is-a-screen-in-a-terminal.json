@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "cli_screen_installs_what_space_ticked_when_enter_is_pressed",
+    "file": "crates/bfi-cli/src/terminal.rs",
+    "from": "return screen.toggled();",
+    "to": "return screen;"
+  },
+  {
+    "fixture": "cli_screen_changes_nothing_when_left_with_q",
+    "file": "crates/bfi-cli/src/terminal.rs",
+    "from": "return ControlFlow::Break(None);",
+    "to": "return ControlFlow::Break(Some(screen.into_rows()));"
+  }
+]

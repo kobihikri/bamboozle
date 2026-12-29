@@ -7,7 +7,8 @@
 
 use crate::args::{kept_by_this_system, STUDIO_DIR_FLAG};
 use bfi_catalogue::SiteCatalogue;
-use bfi_preset::{listed, offers, toggled, CatalogueSource, FolderCatalogue, Offer, Refusal};
+use bfi_preset::{chosen, listed, offers, screen_rows, toggled};
+use bfi_preset::{CatalogueSource, FolderCatalogue, Offer, Refusal};
 use bfi_studio::{configured_printers, InstallRecord, CONFIGURATION};
 use catalogue_apply::carried_out;
 use std::fs;
@@ -16,6 +17,11 @@ use std::path::PathBuf;
 
 #[path = "catalogue_apply.rs"]
 mod catalogue_apply;
+#[path = "terminal.rs"]
+mod terminal;
+
+/// What a refusal names when the checkbox screen could not be shown.
+const SCREEN: &str = "the checkbox screen";
 
 /// The words that ask for the list, and for the list with its ticks taken.
 const VERB: &str = "catalogue";
@@ -106,19 +112,41 @@ pub fn run(listing: &Listing) -> Result<(), Refusal> {
     let settings = fs::read(listing.studio.join(CONFIGURATION)).unwrap_or_default();
     let printers = configured_printers(&settings);
     let offered = offers(&source.index()?, &printers);
-    let rows: Vec<(String, Offer)> = offered.iter().flat_map(filaments).collect();
-    explained(rows.len(), printers.len());
+    explained(offered.len(), printers.len());
     let installed = InstallRecord::at(&listing.studio.join(RECORD)).names();
+    let ticked = settled(listing.choose, &offered, &installed)?;
+    ticked.map_or(Ok(()), |ticked| {
+        carried_out(&listing.studio, source, &ticked)
+    })
+}
+
+/// The filaments left chosen, or nothing when no change was asked for: on
+/// the checkbox screen where there is a terminal and something to show,
+/// else through the printed list and the lines typed.
+fn settled(
+    choose: bool,
+    offered: &[Offer],
+    installed: &[String],
+) -> Result<Option<Vec<(String, Offer)>>, Refusal> {
+    let owed = [choose, !offered.is_empty(), terminal::interactive()];
+    if owed.contains(&false) {
+        return Ok(in_lines(choose, offered, installed));
+    }
+    let left = terminal::picked(screen_rows(offered, installed));
+    let rows = left.map_err(|error| Refusal::of(SCREEN, &error.to_string()))?;
+    Ok(rows.map(chosen))
+}
+
+/// The list printed and, when the ticks were asked for, the filaments left
+/// ticked once the lines typed have toggled them.
+fn in_lines(choose: bool, offered: &[Offer], installed: &[String]) -> Option<Vec<(String, Offer)>> {
+    let rows: Vec<(String, Offer)> = offered.iter().flat_map(filaments).collect();
     let standing = rows.iter().map(|(name, _)| installed.contains(name));
     let ticks: Vec<bool> = standing.collect();
     shown(&rows, &ticks);
-    if !listing.choose {
-        return Ok(());
-    }
-    let settled = typed(&rows, ticks);
+    let settled = choose.then(|| typed(&rows, ticks))?;
     let kept = rows.into_iter().zip(settled).filter(|(_, tick)| *tick);
-    let ticked: Vec<(String, Offer)> = kept.map(|(row, _)| row).collect();
-    carried_out(&listing.studio, source, &ticked)
+    Some(kept.map(|(row, _)| row).collect())
 }
 
 /// Says aside why no row is listed, when none is: no printer is set up, or
