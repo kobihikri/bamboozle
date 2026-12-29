@@ -242,4 +242,8 @@ Stated by the owner on 2026-12-29. Nothing below is built, and no ledger step co
 
 What this adds to the pipeline above: a catalogue source in front of the bundle reader, a record of what the tool itself installed (so that unchecking removes only that), a reader of Studio's configured printers, and an interactive surface. Removal is a write to Studio's folder and falls under the same guards as an import: Studio closed, nothing of the user's own overwritten or deleted.
 
-Open decisions, the owner's to make: the form of the checkbox surface (terminal or window); whether the catalogue is fetched from Polymaker when the tool runs or shipped with each release; whether vendors other than Polymaker are in scope.
+Decided by the owner on 2026-12-29:
+
+- **Surface:** a keyboard-driven checkbox list in the terminal; no window and no browser page.
+- **Source:** the catalogue is fetched from Polymaker when the tool runs; no snapshot ships with a release, so listing needs a network connection.
+- **Vendors:** Polymaker only for now, behind a catalogue port so that another vendor is a new strategy and not a rework.
