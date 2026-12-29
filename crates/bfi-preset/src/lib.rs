@@ -8,6 +8,7 @@
 mod bundle;
 mod catalogue_changes;
 mod catalogue_choice;
+mod catalogue_list;
 mod catalogue_offer;
 mod flatten;
 mod identity;
@@ -23,6 +24,7 @@ pub use bundle::FILAMENT_ID_KEY as SETTINGS_ID_KEY;
 pub use bundle::{ZipBundleReader, NOT_A_BUNDLE, NOT_A_FILAMENT, NO_VERSION, VERSION_KEY};
 pub use catalogue_changes::Changes;
 pub use catalogue_choice::chosen_for;
+pub use catalogue_list::{listed, toggled};
 pub use catalogue_offer::{offers, Offer};
 pub use flatten::StudioFlattener;
 pub use identity::{
