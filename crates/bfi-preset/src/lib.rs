@@ -20,4 +20,4 @@ pub use preset_json::{
     json_text, preset_from_json, INCLUDE_KEY, INHERITS_KEY, NAME_KEY, PRESET_EXTENSION,
 };
 pub use refusal::Refusal;
-pub use variants::VARIANT_KEY;
+pub use variants::{NIL, VARIANT_KEY};

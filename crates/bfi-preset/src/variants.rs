@@ -10,6 +10,8 @@ use crate::Preset;
 
 /// The key naming a preset's extruder variants, one per slot of a per-variant value.
 pub const VARIANT_KEY: &str = "filament_extruder_variant";
+/// What a slot holds when it states nothing of its own for its variant.
+pub const NIL: &str = "nil";
 /// The keys Studio merges per variant, and those among them it replaces whole.
 const PER_VARIANT_KEYS: &str =
     include_str!("../../../data/studio/filament-options-with-variant.txt");
@@ -44,9 +46,10 @@ fn slotted<'a>(preset: &'a Preset, key: &str) -> Option<(&'a [String], &'a [Stri
     Some((preset.value(VARIANT_KEY)?, preset.value(key)?))
 }
 
-/// The value a layer states for one variant, when it names that variant.
+/// The value a layer states for one variant, when it names that variant and
+/// its slot is not nil.
 fn stated_for<'a>(named: (&'a [String], &'a [String]), variant: &str) -> Option<&'a String> {
     let (variants, values) = named;
     let at = variants.iter().position(|name| name == variant)?;
-    values.get(at)
+    values.get(at).filter(|value| *value != NIL)
 }
