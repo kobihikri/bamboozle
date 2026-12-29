@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "record_installed_names_are_kept_across_runs",
+    "file": "crates/bfi-studio/src/record.rs",
+    "from": "names.extend((!known).then(|| name.to_string()));",
+    "to": "names.extend(Some(name.to_string()).filter(|_| !known || !names.is_empty()));"
+  },
+  {
+    "fixture": "record_installed_forgets_what_was_removed",
+    "file": "crates/bfi-studio/src/record.rs",
+    "from": "names.retain(|noted| noted != name);",
+    "to": "names.retain(|noted| noted == name);"
+  },
+  {
+    "fixture": "record_installed_is_empty_before_any_install",
+    "file": "crates/bfi-studio/src/record.rs",
+    "from": "fs::read_to_string(&self.file).unwrap_or_default();",
+    "to": "fs::read_to_string(&self.file).unwrap_or(WRITING_EXTENSION.to_string());"
+  }
+]
