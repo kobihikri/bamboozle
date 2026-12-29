@@ -5,6 +5,7 @@
 //! chain states, each written by a lookup in the preset being built.
 
 use crate::ports::Flattener;
+use crate::variants::laid_over;
 use crate::Preset;
 use std::iter;
 
@@ -29,9 +30,9 @@ fn overlaid(below: Preset, layer: &Preset) -> Preset {
 
 /// The preset with one of a layer's settings written, as text or as a list.
 fn stated(merged: Preset, layer: &Preset, key: &str) -> Preset {
-    let list = layer.value(key).unwrap_or_default();
+    let list = laid_over(&merged, layer, key);
     match layer.text(key) {
         Some(text) => merged.with_text(key, text),
-        None => merged.with(key, list.to_vec()),
+        None => merged.with(key, list),
     }
 }

@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "flatten_variants_align_by_name",
+    "file": "crates/bfi-preset/src/variants.rs",
+    "from": "let at = variants.iter().position(|name| name == variant)?;",
+    "to": "let at = variants.iter().position(|name| name != variant)?;"
+  },
+  {
+    "fixture": "flatten_variants_keep_unnamed",
+    "file": "crates/bfi-preset/src/variants.rs",
+    "from": "lists(PER_VARIANT_KEYS) && !lists(WHOLE_VALUE_KEYS)",
+    "to": "lists(WHOLE_VALUE_KEYS)"
+  }
+]

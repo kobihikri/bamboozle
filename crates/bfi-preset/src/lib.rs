@@ -11,6 +11,7 @@ pub mod ports;
 mod preset;
 mod preset_json;
 mod refusal;
+mod variants;
 
 pub use bundle::{ZipBundleReader, NOT_A_BUNDLE, NOT_A_FILAMENT, NO_VERSION, VERSION_KEY};
 pub use flatten::StudioFlattener;
@@ -19,3 +20,4 @@ pub use preset_json::{
     json_text, preset_from_json, INCLUDE_KEY, INHERITS_KEY, NAME_KEY, PRESET_EXTENSION,
 };
 pub use refusal::Refusal;
+pub use variants::VARIANT_KEY;
