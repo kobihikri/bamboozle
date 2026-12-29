@@ -5,7 +5,7 @@ use bfi_preset::ports::{resolved, BundleReader, ProfileLibrary};
 use bfi_preset::Preset;
 
 const CHILD_NAME: &str = "Vendor PLA @BBL H2C 0.4 nozzle";
-const PARENT_NAME: &str = "Generic PLA @BBL H2C 0.4 nozzle";
+const PARENT_NAME: &str = "Stub parent @BBL H2C";
 /// Bundle bytes a stub reader never looks at.
 const ANY_BYTES: &[u8] = &[];
 

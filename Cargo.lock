@@ -20,6 +20,9 @@ dependencies = [
 [[package]]
 name = "bfi-studio"
 version = "0.0.0"
+dependencies = [
+ "bfi-preset",
+]
 
 [[package]]
 name = "bitflags"

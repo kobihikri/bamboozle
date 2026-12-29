@@ -5,5 +5,8 @@ edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[dependencies]
+bfi-preset = { path = "../bfi-preset" }
+
 [lints]
 workspace = true
