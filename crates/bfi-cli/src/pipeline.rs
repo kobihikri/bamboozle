@@ -12,8 +12,9 @@ use bfi_preset::ports::{
 use bfi_preset::{standalone_presets, Preset, Refusal, StudioFlattener, ZipBundleReader};
 use bfi_studio::{
     logged_in_folder, new_info, replacing_info, user_filament_dir, while_closed, FolderInstaller,
-    MacStudio, SystemProfileLibrary, INFO_EXTENSION,
+    ListedStudio, SystemProfileLibrary, INFO_EXTENSION,
 };
+use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -142,7 +143,11 @@ fn imported(asked: &Asked, journal: &JsonLines) -> Result<Vec<Preset>, Refusal> 
     }
     let mut done = Vec::new();
     let keep = || written(asked, journal).map(|presets| done = presets);
-    while_closed(&MacStudio::on_this_machine(), asked.restart, keep)?;
+    while_closed(
+        ListedStudio::on(env::consts::OS).as_ref(),
+        asked.restart,
+        keep,
+    )?;
     Ok(done)
 }
 

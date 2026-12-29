@@ -12,7 +12,8 @@ use crate::journal::JsonLines;
 use crate::pipeline::{staged, StudioStages};
 use bfi_preset::ports::BundleReader;
 use bfi_preset::{chosen_for, preset_from_json, CatalogueSource, Changes, Offer, Preset, Refusal};
-use bfi_studio::{removed, while_closed, InstallRecord, MacStudio};
+use bfi_studio::{removed, while_closed, InstallRecord, ListedStudio};
+use std::env;
 use std::path::{Path, PathBuf};
 
 /// What a preset the catalogue served is called in a refusal.
@@ -62,7 +63,7 @@ where
 {
     let own = kept_by_this_system().is_some_and(|own| own == studio);
     if own && changes != usize::MIN {
-        return while_closed(&MacStudio::on_this_machine(), false, write);
+        return while_closed(ListedStudio::on(env::consts::OS).as_ref(), false, write);
     }
     write()
 }

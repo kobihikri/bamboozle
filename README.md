@@ -66,8 +66,9 @@ your own.
   own list there, and a cloud sync.
 - **Linux:** the command builds and its tests pass in the release workflow.
   It has not been run against a Studio there.
-- **Windows and Linux:** the check that Studio is closed, and `--restart`,
-  exist for macOS only so far; close Studio yourself before an import. If
+- **Windows and Linux:** from release 0.2.0 an import refuses while Studio
+  runs, as on macOS; `--restart` exists for macOS only, so close Studio
+  yourself. Release 0.1.0 does not notice a running Studio there. If
   Studio has never been started, it has no system profiles in its data folder
   yet: start it once, or pass `--system-dir` with the `resources/profiles`
   folder of its installation.
@@ -75,7 +76,7 @@ your own.
   Polymaker's site, installed it into a scratch Studio folder and removed it
   again. It has not yet been run against a real Studio folder, so what Studio
   and its cloud make of a filament installed or removed this way is not known.
-  The catalogue commands are newer than release 0.1.0.
+  The catalogue commands arrive with release 0.2.0.
 
 ## Licence
 
