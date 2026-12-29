@@ -15,6 +15,7 @@ mod mac_studio;
 mod printers;
 mod process;
 mod record;
+mod removal;
 mod system_tool;
 
 pub use data_dir::{
@@ -32,4 +33,5 @@ pub use mac_studio::MacStudio;
 pub use printers::configured_printers;
 pub use process::{while_closed, StudioProcess};
 pub use record::InstallRecord;
+pub use removal::removed;
 pub use system_tool::SystemTool;
