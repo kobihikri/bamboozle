@@ -21,6 +21,10 @@ const STORED: &str = "the catalogue's preset";
 /// How each change is said once it is made.
 const INSTALLED: &str = "installed";
 const REMOVED: &str = "removed";
+/// How a filament that could not be installed or removed is said aside.
+const REFUSED: &str = "not done";
+/// What stands between the printers of one refused filament.
+const BESIDE: &str = ", ";
 
 /// Reads a vendor's stored preset as the one preset to install for the
 /// printers chosen.
@@ -78,12 +82,24 @@ fn written(
     let journal = opened.map_err(|error| Refusal::of(RECORD, &error.to_string()))?;
     let asked = unattended(studio);
     let stages = StudioStages::of(&asked, &journal);
-    let mut installs = work.0.iter();
-    installs.try_for_each(|fetched| installed(&stages, record, fetched))?;
-    let mut removals = work.1.iter();
-    removals.try_for_each(|name| {
-        removed(stages.dir(), record, name).map(|()| println!("{REMOVED}: {name}"))
-    })
+    let installs = work.0.iter();
+    let installs = installs.map(|fetched| installed(&stages, record, fetched));
+    let removals = work
+        .1
+        .iter()
+        .map(|name| removed(stages.dir(), record, name).map(|()| println!("{REMOVED}: {name}")));
+    let tried: Vec<Result<(), Refusal>> = installs.chain(removals).collect();
+    told(tried)
+}
+
+/// Says aside every refusal but the last, which is what the run answers
+/// with; a run where nothing was refused answers well.
+fn told(tried: Vec<Result<(), Refusal>>) -> Result<(), Refusal> {
+    let mut refused: Vec<Refusal> = tried.into_iter().filter_map(Result::err).collect();
+    let last = refused.pop();
+    let said = refused.iter();
+    said.for_each(|refusal| eprintln!("{REFUSED} — {refusal}"));
+    last.map_or(Ok(()), Err)
 }
 
 /// One filament installed for its offer's printers and noted in the record.
@@ -95,7 +111,9 @@ fn installed(
     let reader = Choice {
         printers: offer.printers.clone(),
     };
-    let presets = staged(stages, false, (&reader, stored))?;
+    let label = format!("{} @{}", offer.material, offer.printers.join(BESIDE));
+    let tried = staged(stages, false, (&reader, stored));
+    let presets = tried.map_err(|refusal| Refusal::of(&label, &refusal.to_string()))?;
     presets.iter().try_for_each(|preset| {
         println!("{INSTALLED}: {}", preset.name());
         let noted = record.noting(preset.name());
