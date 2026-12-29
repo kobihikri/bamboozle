@@ -22,7 +22,7 @@ const BARE_FLAGS: &[&str] = &[
     RESTART_FLAG,
     UNCHECKED_FLAG,
 ];
-const STUDIO_DIR_FLAG: &str = "--studio-dir";
+pub const STUDIO_DIR_FLAG: &str = "--studio-dir";
 const SYSTEM_DIR_FLAG: &str = "--system-dir";
 const DRY_RUN_FLAG: &str = "--dry-run";
 const JOURNAL_FLAG: &str = "--journal";
@@ -100,7 +100,7 @@ fn studio_folder(pairs: &[(&str, &str)]) -> Option<(PathBuf, bool)> {
 
 /// Studio's data directory where this system keeps it for the user running
 /// the command.
-fn kept_by_this_system() -> Option<PathBuf> {
+pub fn kept_by_this_system() -> Option<PathBuf> {
     studio_data_dir(env::consts::OS, &|name| env::var(name).ok())
 }
 

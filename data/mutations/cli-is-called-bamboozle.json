@@ -2,8 +2,8 @@
   {
     "fixture": "cli_name_is_in_the_usage",
     "file": "crates/bfi-cli/src/main.rs",
-    "from": "       {NAME} {VERIFY_TAKES}",
-    "to": "       bambu {VERIFY_TAKES}"
+    "from": "format!(\"{NAME} {takes}\")",
+    "to": "format!(\"bambu {takes}\")"
   },
   {
     "fixture": "cli_name_is_on_a_refusal",
