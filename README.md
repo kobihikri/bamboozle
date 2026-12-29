@@ -64,6 +64,10 @@ your own.
   folder by itself, imported the test bundle, and its own `verify` passed,
   before and after Studio was started. Not yet seen: the filament in Studio's
   own list there, and a cloud sync.
+  The released 0.2.0 package, on the same machine: it refused an import
+  while Studio was open; and against a scratch folder holding that Studio's
+  system profiles it listed Polymaker's catalogue for the H2C, installed one
+  filament from the site and removed it again.
 - **Linux:** the command builds and its tests pass in the release workflow.
   It has not been run against a Studio there.
 - **Windows and Linux:** from release 0.2.0 an import refuses while Studio
