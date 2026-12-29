@@ -32,6 +32,14 @@
         ],
         "skill": ".claude/skills/md-5/SKILL.md",
         "check": "scripts/check-md5.sh"
+      },
+      "ureq": {
+        "evidence": [
+          "dep:ureq",
+          "call:ureq::"
+        ],
+        "skill": ".claude/skills/ureq/SKILL.md",
+        "check": "scripts/check-ureq.sh"
       }
     }
   },
@@ -40,7 +48,8 @@
       "map": {
         "zip::": "crates/bfi-preset/src/bundle*.rs",
         "serde_json::": "crates/bfi-preset/src/preset_json*.rs",
-        "md5::": "crates/bfi-preset/src/identity*.rs"
+        "md5::": "crates/bfi-preset/src/identity*.rs",
+        "ureq::": "crates/bfi-catalogue/src/site*.rs"
       }
     }
   }
