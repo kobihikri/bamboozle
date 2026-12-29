@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "install_locates_logged_in_folder",
+    "file": "crates/bfi-studio/src/locate.rs",
+    "from": "let folder = json_text_within(&stated, APP_SECTION, PRESET_FOLDER_KEY)?;",
+    "to": "let folder = json_text_within(&stated, PRESET_FOLDER_KEY, APP_SECTION)?;"
+  },
+  {
+    "fixture": "install_locates_default_folder",
+    "file": "crates/bfi-studio/src/locate.rs",
+    "from": "Some(folder).filter(|named| !named.is_empty())",
+    "to": "Some(folder)"
+  }
+]

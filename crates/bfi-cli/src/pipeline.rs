@@ -2,19 +2,16 @@
 //! single composition site, so the command runs end to end before any stage
 //! is real. Each later phase replaces one stub with the stage it proves.
 
-use crate::FILAMENT;
 use bfi_preset::ports::{
     import, BundleReader, Flattener, Identity, Installer, Journal, ProfileLibrary, Stages,
 };
 use bfi_preset::{Preset, PRESET_EXTENSION};
+use bfi_studio::user_filament_dir;
 use std::cell::RefCell;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// Where Studio keeps custom filaments, under its data directory: the user
-/// folder, the preset folder of nobody logged in, the kind, the standalone ones.
-const BASE_UNDER_STUDIO: [&str; 4] = ["user", "default", FILAMENT, "base"];
 /// The name a bundle with no readable file name is imported under.
 const UNNAMED: &str = "unnamed";
 
@@ -36,9 +33,8 @@ impl SkeletonStages {
         let stem = bundle
             .file_stem()
             .map(|stem| stem.to_string_lossy().into_owned());
-        let base = BASE_UNDER_STUDIO.iter();
         Self {
-            base_dir: base.fold(studio_dir.to_path_buf(), |dir, part| dir.join(part)),
+            base_dir: user_filament_dir(studio_dir),
             preset_name: stem.unwrap_or_else(|| UNNAMED.to_string()),
             failures: RefCell::new(Vec::new()),
         }

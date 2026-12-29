@@ -11,6 +11,7 @@ path = "src/main.rs"
 
 [dependencies]
 bfi-preset = { path = "../bfi-preset" }
+bfi-studio = { path = "../bfi-studio" }
 
 [lints]
 workspace = true

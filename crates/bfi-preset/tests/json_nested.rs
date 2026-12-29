@@ -5,12 +5,12 @@ use bfi_preset::json_text_within;
 
 /// A Studio configuration cut down to two sections and one top-level key.
 const CONFIGURATION: &[u8] = br#"{
-    "app": {"preset_folder": "1234567890", "language": "en_GB"},
+    "window": {"home_folder": "1234567890", "language": "en_GB"},
     "presets": {"machine": "A printer"},
     "header": "kept at the top"
 }"#;
-const SECTION: &str = "app";
-const FOLDER_KEY: &str = "preset_folder";
+const SECTION: &str = "window";
+const FOLDER_KEY: &str = "home_folder";
 const FOLDER: &str = "1234567890";
 const OTHER_SECTION_KEY: &str = "machine";
 const TOP_LEVEL_KEY: &str = "header";

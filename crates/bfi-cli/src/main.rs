@@ -9,7 +9,7 @@ use std::process::ExitCode;
 
 /// The words of the one command this binary answers.
 const IMPORT: &str = "import";
-pub(crate) const FILAMENT: &str = "filament";
+use bfi_studio::FILAMENT_KIND as FILAMENT;
 const STUDIO_DIR_FLAG: &str = "--studio-dir";
 const USAGE: &str = "usage: bambu import filament <bundle>.bbsflmt --studio-dir <dir>";
 /// How many leading arguments name the program itself.
