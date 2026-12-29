@@ -5,6 +5,7 @@
 //! The contract this crate fills is `docs/DESIGN.md`; nothing is implemented
 //! before the ledger step that proves it.
 
+mod collision;
 mod info;
 mod install;
 mod library;
