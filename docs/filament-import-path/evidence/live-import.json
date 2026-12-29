@@ -1,0 +1,19 @@
+{
+  "preset": "Polymaker HT-PLA Pro @Bambu Lab H2C 0.4 nozzle",
+  "studio": "02.09.02.65",
+  "machine": "macOS",
+  "date": "2026-12-29",
+  "command": "bambu import filament <golden bundle> --restart",
+  "importExit": 0,
+  "studioQuitAndReopenedByTheCommand": true,
+  "survivedLaunch": true,
+  "synced": true,
+  "filamentId": "Pb64796c",
+  "keysUnlikeStudioReferenceAfterLaunch": [],
+  "verify": "verified: Polymaker HT-PLA Pro @Bambu Lab H2C 0.4 nozzle",
+  "runs": [
+    "exec-1798558675675-86330-218",
+    "exec-1798558693725-86330-219"
+  ],
+  "settingIdAssignedByTheCloud": true
+}
