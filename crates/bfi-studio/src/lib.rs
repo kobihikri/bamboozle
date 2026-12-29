@@ -6,12 +6,17 @@
 //! before the ledger step that proves it.
 
 mod collision;
+mod data_dir;
 mod info;
 mod install;
 mod library;
 mod locate;
 mod process;
 
+pub use data_dir::{
+    studio_data_dir, APPDATA_VARIABLE, DATA_FOLDER, HOME_VARIABLE, LINUX, MACOS, WINDOWS,
+    XDG_CONFIG_VARIABLE,
+};
 pub use info::{new_info, replacing_info, INFO_EXTENSION};
 pub use install::FolderInstaller;
 pub use library::SystemProfileLibrary;

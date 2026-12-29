@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "platform_data_dir_follows_each_system",
+    "file": "crates/bfi-studio/src/data_dir.rs",
+    "from": "stated(variable, XDG_CONFIG_VARIABLE).or(under_home)",
+    "to": "under_home.or(stated(variable, XDG_CONFIG_VARIABLE))"
+  },
+  {
+    "fixture": "platform_data_dir_refuses_what_it_cannot_place",
+    "file": "crates/bfi-studio/src/data_dir.rs",
+    "from": "variable(name).filter(|value| !value.is_empty());",
+    "to": "variable(name);"
+  }
+]
