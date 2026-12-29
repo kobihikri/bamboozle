@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "catalogue_choice_keeps_the_chosen_printers_alone",
+    "file": "crates/bfi-preset/src/catalogue_choice.rs",
+    "from": "own.filter(|printer| chosen.contains(printer))",
+    "to": "own.filter(|printer| !chosen.contains(printer))"
+  },
+  {
+    "fixture": "catalogue_choice_of_none_leaves_no_printer",
+    "file": "crates/bfi-preset/src/catalogue_choice.rs",
+    "from": "own.filter(|printer| chosen.contains(printer))",
+    "to": "own.filter(|printer| chosen.is_empty() || chosen.contains(printer))"
+  }
+]
