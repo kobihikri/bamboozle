@@ -31,7 +31,8 @@ If you would rather not, build from source: `cargo install --path crates/bfi-cli
 ```
 bamboozle import filament <bundle>.bbsflmt [--dry-run] [--replace] [--restart]
 bamboozle verify filament <bundle>.bbsflmt [--synced]
-bamboozle catalogue list --catalogue-dir <dir>
+bamboozle catalogue list
+bamboozle catalogue choose
 bamboozle --version
 ```
 
@@ -41,9 +42,15 @@ bamboozle --version
   Studio first and reopen it afterwards.
 - `verify` checks that what an import wrote still stands as written.
   `--synced` also demands that Studio's cloud has taken it.
-- `catalogue list` shows what a vendor's catalogue offers for the printers set
-  up in your Studio, as a checkbox list with the filaments this tool installed
-  ticked.
+- `catalogue list` fetches Polymaker's catalogue and shows what it offers for
+  the printers set up in your Studio, as a checkbox list with the filaments
+  this tool installed ticked.
+- `catalogue choose` shows the same list and waits. Type row numbers to tick
+  or untick them, then an empty line: each newly ticked filament is installed
+  for its printer, and each one you unticked is removed. Only filaments this
+  tool installed are ever removed; it keeps its own record of them.
+  `--catalogue-url <url>` reads another site and `--catalogue-dir <dir>` a
+  folder laid out the same way.
 
 `--studio-dir <dir>` points any of these at a Studio data folder other than
 your own.
@@ -64,9 +71,11 @@ your own.
   Studio has never been started, it has no system profiles in its data folder
   yet: start it once, or pass `--system-dir` with the `resources/profiles`
   folder of its installation.
-- **Catalogue:** listing works from a folder laid out like Polymaker's preset
-  site. Installing and removing by ticking, and fetching the catalogue from the
-  site itself, are built as parts and not yet joined into the command.
+- **Catalogue:** on macOS, `catalogue choose` fetched one filament from
+  Polymaker's site, installed it into a scratch Studio folder and removed it
+  again. It has not yet been run against a real Studio folder, so what Studio
+  and its cloud make of a filament installed or removed this way is not known.
+  The catalogue commands are newer than release 0.1.0.
 
 ## Licence
 

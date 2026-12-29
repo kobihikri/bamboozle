@@ -20,7 +20,8 @@ const IMPORT_TAKES: &str = "import filament <bundle>.bbsflmt [--studio-dir <dir>
                             [--dry-run] [--replace] [--restart] [--skip-running-check] [--journal <file>]";
 const VERIFY_TAKES: &str =
     "verify filament <bundle>.bbsflmt [--studio-dir <dir>] [--system-dir <dir>] [--synced] [--journal <file>]";
-const CATALOGUE_TAKES: &str = "catalogue list --catalogue-dir <dir> [--studio-dir <dir>]";
+const CATALOGUE_TAKES: &str =
+    "catalogue list|choose [--catalogue-url <url> | --catalogue-dir <dir>] [--studio-dir <dir>]";
 /// The word that asks which package this is, and the version it was built as.
 const VERSION_FLAG: &str = "--version";
 const VERSION: &str = env!("CARGO_PKG_VERSION");

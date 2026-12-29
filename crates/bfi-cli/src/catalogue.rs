@@ -6,6 +6,7 @@
 //! catalogue logic.
 
 use crate::args::{kept_by_this_system, STUDIO_DIR_FLAG};
+use bfi_catalogue::SiteCatalogue;
 use bfi_preset::{listed, offers, toggled, CatalogueSource, FolderCatalogue, Offer, Refusal};
 use bfi_studio::{configured_printers, InstallRecord, CONFIGURATION};
 use catalogue_apply::carried_out;
@@ -22,6 +23,10 @@ const LIST: &str = "list";
 const CHOOSE: &str = "choose";
 /// The flag naming a folder that holds a catalogue.
 const CATALOGUE_DIR_FLAG: &str = "--catalogue-dir";
+/// The flag naming a site that serves a catalogue, and the site read when
+/// neither a folder nor a site is named: the vendor's own.
+const CATALOGUE_URL_FLAG: &str = "--catalogue-url";
+const VENDOR_SITE: &str = "https://presets.polymaker.com";
 /// A flag and its value are two words.
 const PAIR_WORDS: usize = 2;
 /// Where, under Studio's folder, the tool records what it installed.
@@ -31,7 +36,7 @@ const PROMPT: &str = "type row numbers to tick or untick, then an empty line to 
 
 /// One listing, as the command line asked for it.
 pub struct Listing {
-    catalogue: PathBuf,
+    source: Box<dyn CatalogueSource>,
     studio: PathBuf,
     choose: bool,
 }
@@ -41,14 +46,27 @@ pub fn parse(words: &[&str]) -> Option<Listing> {
     let [VERB, act @ (LIST | CHOOSE), flags @ ..] = words else {
         return None;
     };
-    let catalogue = named(flags, CATALOGUE_DIR_FLAG)?;
+    let source = sourced(flags);
     let studio = named(flags, STUDIO_DIR_FLAG).or_else(kept_by_this_system)?;
     let choose = *act == CHOOSE;
     Some(Listing {
-        catalogue,
+        source,
         studio,
         choose,
     })
+}
+
+/// The catalogue the words name: the folder named, or else the site named,
+/// or else the vendor's own site.
+fn sourced(flags: &[&str]) -> Box<dyn CatalogueSource> {
+    let stated = named(flags, CATALOGUE_URL_FLAG);
+    let url = stated.map(|url| url.to_string_lossy().into_owned());
+    let site = SiteCatalogue::at(url.as_deref().unwrap_or(VENDOR_SITE));
+    let folder = named(flags, CATALOGUE_DIR_FLAG).map(|dir| FolderCatalogue::in_folder(&dir));
+    match folder {
+        Some(folder) => Box::new(folder),
+        None => Box::new(site),
+    }
 }
 
 /// The folder a flag names among the words after the verb; a flag that
@@ -63,7 +81,7 @@ fn named(flags: &[&str], flag: &str) -> Option<PathBuf> {
 /// Prints the list and, when the ticks were asked for, takes them and has
 /// them carried out; or says why not.
 pub fn run(listing: &Listing) -> Result<(), Refusal> {
-    let source = FolderCatalogue::in_folder(&listing.catalogue);
+    let source = listing.source.as_ref();
     let settings = fs::read(listing.studio.join(CONFIGURATION)).unwrap_or_default();
     let offered = offers(&source.index()?, &configured_printers(&settings));
     let rows: Vec<(String, Offer)> = offered.iter().flat_map(filaments).collect();
@@ -77,7 +95,7 @@ pub fn run(listing: &Listing) -> Result<(), Refusal> {
     let settled = typed(&rows, ticks);
     let kept = rows.into_iter().zip(settled).filter(|(_, tick)| *tick);
     let ticked: Vec<(String, Offer)> = kept.map(|(row, _)| row).collect();
-    carried_out(&listing.studio, &source, &ticked)
+    carried_out(&listing.studio, source, &ticked)
 }
 
 /// The rows printed as the checkbox list.
