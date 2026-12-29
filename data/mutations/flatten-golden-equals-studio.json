@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "flatten_golden_equals_studio_resolved",
+    "file": "crates/bfi-preset/src/variants.rs",
+    "from": "let missing = names.saturating_sub(value.len());",
+    "to": "let missing = usize::MIN;"
+  },
+  {
+    "fixture": "flatten_golden_equals_studio_resolved",
+    "file": "crates/bfi-preset/src/variants.rs",
+    "from": "listed(WHOLE_VALUE_KEYS, key) || listed(SEEN_WHOLE_KEYS, key)",
+    "to": "listed(WHOLE_VALUE_KEYS, key)"
+  }
+]

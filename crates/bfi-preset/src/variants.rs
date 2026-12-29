@@ -18,12 +18,36 @@ const PER_VARIANT_KEYS: &str =
     include_str!("../../../data/studio/filament-options-with-variant.txt");
 const WHOLE_VALUE_KEYS: &str =
     include_str!("../../../data/studio/filament-extruder-override-keys.txt");
+/// A key Studio was seen to replace whole though its list names it.
+const SEEN_WHOLE_KEYS: &str =
+    include_str!("../../../data/studio/filament-keys-replaced-whole-observed.txt");
 
 /// What a layer's list leaves standing at a key over the preset below it.
 pub fn laid_over(below: &Preset, layer: &Preset, key: &str) -> Vec<String> {
-    let stated = layer.value(key).unwrap_or_default();
-    let merged = by_variant(key).then(|| aligned(below, layer, key));
-    merged.flatten().unwrap_or_else(|| stated.to_vec())
+    let stated = spread(layer, key);
+    let names = layer.value(VARIANT_KEY).filter(|_| by_variant(key));
+    let named = names.map(|names| (names, stated.as_slice()));
+    let merged = named.and_then(|named| aligned(below, named, key));
+    merged.unwrap_or(stated)
+}
+
+/// A layer's value at a key; one shorter than the variants the layer names
+/// has its first slot repeated for the variants it leaves out.
+fn spread(layer: &Preset, key: &str) -> Vec<String> {
+    let value = layer.value(key).unwrap_or_default();
+    let names = layer.value(VARIANT_KEY).map_or(usize::MIN, <[String]>::len);
+    let varied = key != VARIANT_KEY && listed(PER_VARIANT_KEYS, key);
+    let first = value.first().filter(|_| varied).cloned();
+    let missing = names.saturating_sub(value.len());
+    let padding = first
+        .into_iter()
+        .flat_map(|slot| iter::repeat_n(slot, missing));
+    value.iter().cloned().chain(padding).collect()
+}
+
+/// Whether a list of keys, one to a line, names this key.
+fn listed(keys: &str, key: &str) -> bool {
+    keys.lines().any(|line| line == key)
 }
 
 /// The preset below made as wide as the layer over it: for each variant the
@@ -77,15 +101,14 @@ fn extended(preset: Preset, added: Vec<String>) -> Preset {
 
 /// Whether Studio merges this key slot by slot rather than whole.
 fn by_variant(key: &str) -> bool {
-    let lists = |keys: &str| keys.lines().any(|line| line == key);
-    lists(PER_VARIANT_KEYS) && !lists(WHOLE_VALUE_KEYS)
+    let whole = listed(WHOLE_VALUE_KEYS, key) || listed(SEEN_WHOLE_KEYS, key);
+    listed(PER_VARIANT_KEYS, key) && !whole
 }
 
 /// The value below with each variant the layer names overwritten; nothing
 /// when either side lacks its variants or the value below has no slot per variant.
-fn aligned(below: &Preset, layer: &Preset, key: &str) -> Option<Vec<String>> {
+fn aligned(below: &Preset, named: (&[String], &[String]), key: &str) -> Option<Vec<String>> {
     let (below_variants, standing) = slotted(below, key)?;
-    let named = slotted(layer, key)?;
     let slots = below_variants.iter().zip(standing);
     let merged = slots.map(|(variant, kept)| stated_for(named, variant).unwrap_or(kept).clone());
     (standing.len() == below_variants.len()).then(|| merged.collect())

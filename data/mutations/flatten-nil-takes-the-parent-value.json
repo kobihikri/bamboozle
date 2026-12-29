@@ -8,7 +8,7 @@
   {
     "fixture": "flatten_nil_kept_where_chain_is_silent",
     "file": "crates/bfi-preset/src/variants.rs",
-    "from": "merged.flatten().unwrap_or_else(|| stated.to_vec())",
-    "to": "merged.flatten().unwrap_or_else(|| stated.iter().filter(|value| *value != NIL).cloned().collect())"
+    "from": "merged.unwrap_or(stated)",
+    "to": "merged.unwrap_or_else(|| stated.iter().filter(|value| *value != NIL).cloned().collect())"
   }
 ]
