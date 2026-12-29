@@ -1,0 +1,66 @@
+# Builds the bamboozle command for each platform Bambu Studio runs on and
+# attaches the packages to the release of the tag that was pushed. The packages
+# are not code-signed; the README says so.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open the release the packages attach to
+        run: >
+          gh release view "$TAG" ||
+          gh release create "$TAG" --title "bamboozle $TAG" --verify-tag
+          --notes "Packages for macOS, Windows and Linux. They are not code-signed: see the README for how to run them."
+
+  package:
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: aarch64-apple-darwin, binary: bamboozle }
+          - { os: macos-latest, target: x86_64-apple-darwin, binary: bamboozle }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, binary: bamboozle.exe }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, binary: bamboozle }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      BINARY: ${{ matrix.binary }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the target
+        run: rustup target add "$TARGET"
+      - name: Test on this platform
+        run: cargo test --workspace --locked
+      - name: Build the command
+        run: cargo build --release --locked -p bfi-cli --target "$TARGET"
+      - name: Package it under its own name
+        run: |
+          package="bamboozle-$TAG-$TARGET"
+          mkdir "$package"
+          cp "target/$TARGET/release/$BINARY" README.md "$package/"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            7z a "$package.zip" "$package"
+            echo "PACKAGE=$package.zip" >> "$GITHUB_ENV"
+          else
+            tar -czf "$package.tar.gz" "$package"
+            echo "PACKAGE=$package.tar.gz" >> "$GITHUB_ENV"
+          fi
+      - name: Attach it to the release
+        run: gh release upload "$TAG" "$PACKAGE" --clobber

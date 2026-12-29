@@ -21,6 +21,9 @@ const IMPORT_TAKES: &str = "import filament <bundle>.bbsflmt [--studio-dir <dir>
 const VERIFY_TAKES: &str =
     "verify filament <bundle>.bbsflmt [--studio-dir <dir>] [--system-dir <dir>] [--synced] [--journal <file>]";
 const CATALOGUE_TAKES: &str = "catalogue list --catalogue-dir <dir> [--studio-dir <dir>]";
+/// The word that asks which package this is, and the version it was built as.
+const VERSION_FLAG: &str = "--version";
+const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// How many leading arguments name the program itself.
 const PROGRAM_WORDS: usize = 1;
 /// Exit codes: a refusal names its cause; a usage error names the command.
@@ -30,9 +33,17 @@ const EXIT_USAGE: u8 = 2;
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(PROGRAM_WORDS).collect();
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
-    let listed = catalogue::parse(&words).map(|listing| ended(catalogue::run(&listing)));
+    let versioned = (words == [VERSION_FLAG]).then(version);
+    let listed = || catalogue::parse(&words).map(|listing| ended(catalogue::run(&listing)));
     let imported = || args::parse(&words).map(|asked| ended(pipeline::run(&asked)));
-    listed.or_else(imported).unwrap_or_else(usage)
+    let answered = versioned.or_else(listed).or_else(imported);
+    answered.unwrap_or_else(usage)
+}
+
+/// Says which package this is.
+fn version() -> ExitCode {
+    println!("{NAME} {VERSION}");
+    ExitCode::SUCCESS
 }
 
 /// Teaches every verb, and answers as a usage error.

@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "cli_version_is_answered",
+    "file": "crates/bfi-cli/src/main.rs",
+    "from": "println!(\"{NAME} {VERSION}\");",
+    "to": "println!(\"{NAME}\");"
+  },
+  {
+    "fixture": "cli_version_is_answered",
+    "file": "crates/bfi-cli/src/main.rs",
+    "from": "(words == [VERSION_FLAG]).then(version);",
+    "to": "(words != [VERSION_FLAG]).then(version);"
+  }
+]
