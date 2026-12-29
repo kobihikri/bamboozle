@@ -11,8 +11,26 @@ each printer the profile is for, named `<vendor> <material> @<printer preset>`.
 
 ## Install
 
-Download the package for your platform from this repository's Releases page,
-unpack it, and run `bamboozle` from a terminal.
+One command, in a terminal.
+
+macOS and Linux:
+
+```
+curl -fsSL https://raw.githubusercontent.com/kobihikri/bamboozle/main/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```
+irm https://raw.githubusercontent.com/kobihikri/bamboozle/main/install.ps1 | iex
+```
+
+Each fetches the newest release for your platform and puts `bamboozle` in a
+folder of your own (`~/.local/bin`, or `%LOCALAPPDATA%\bamboozle` on Windows,
+which it adds to your PATH). Then run `bamboozle`.
+
+Or download a package yourself from this repository's Releases page and
+unpack it:
 
 | Platform | Package |
 |---|---|
