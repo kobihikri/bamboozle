@@ -5,9 +5,13 @@
 //! The contract this crate fills is `docs/DESIGN.md`; nothing is implemented
 //! before the ledger step that proves it.
 
+mod info;
+mod install;
 mod library;
 mod locate;
 
+pub use info::{new_info, INFO_EXTENSION};
+pub use install::FolderInstaller;
 pub use library::SystemProfileLibrary;
 pub use locate::{
     logged_in_folder, user_filament_dir, APP_SECTION, CONFIGURATION, FILAMENT_KIND, NOBODY_FOLDER,

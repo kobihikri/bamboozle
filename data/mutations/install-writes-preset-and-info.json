@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "install_writes_preset_and_info",
+    "file": "crates/bfi-studio/src/install.rs",
+    "from": "let files = [(INFO_EXTENSION, info), (PRESET_EXTENSION, json.as_str())];",
+    "to": "let files = [(PRESET_EXTENSION, json.as_str()), (PRESET_EXTENSION, info)];"
+  },
+  {
+    "fixture": "install_writes_atomically",
+    "file": "crates/bfi-studio/src/install.rs",
+    "from": "drop(fs::remove_file(left));",
+    "to": "drop(left);"
+  }
+]

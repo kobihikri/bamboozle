@@ -9,6 +9,9 @@ use bfi_studio::{
 use std::fs;
 use std::path::{Path, PathBuf};
 
+mod scratch;
+use scratch::scratch;
+
 const LOGGED_IN_CASE: &str = "install_locates_logged_in";
 const LOGGED_OUT_CASE: &str = "install_locates_logged_out";
 const NEVER_RUN_CASE: &str = "install_locates_never_run";
@@ -16,10 +19,6 @@ const USER_FOLDER: &str = "1234509876";
 const NO_FOLDER: &str = "";
 const USER_FILAMENTS: &str = "user/1234509876/filament/base";
 const SCRATCH_REFUSED: &str = "the scratch data directory was not written";
-
-fn scratch(case: &str) -> PathBuf {
-    Path::new(env!("CARGO_TARGET_TMPDIR")).join(case)
-}
 
 /// A scratch Studio data directory whose configuration names this folder.
 fn configured(case: &str, folder: &str) -> PathBuf {
