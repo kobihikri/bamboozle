@@ -247,3 +247,5 @@ Decided by the owner on 2026-12-29:
 - **Surface:** a keyboard-driven checkbox list in the terminal; no window and no browser page.
 - **Source:** the catalogue is fetched from Polymaker when the tool runs; no snapshot ships with a release, so listing needs a network connection.
 - **Vendors:** Polymaker only for now, behind a catalogue port so that another vendor is a new strategy and not a rework.
+- **Profile names:** exactly the name Studio gives a custom filament, `<vendor> <material> @<printer preset name>`, with no marker of the tool in it. The tool recognises its own installs by a record it keeps of what it installed, never by the name alone, so that unchecking never removes a filament the user made by hand.
+- **What the tool is:** an assistant for Bambu Studio whose first capability is importing filament profiles end to end; further capabilities may follow. Its name is not settled; the command is still `bambu`, which is to change.
