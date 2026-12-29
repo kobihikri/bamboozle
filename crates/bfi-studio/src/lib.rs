@@ -11,7 +11,9 @@ mod info;
 mod install;
 mod library;
 mod locate;
+mod mac_studio;
 mod process;
+mod system_tool;
 
 pub use data_dir::{
     studio_data_dir, APPDATA_VARIABLE, DATA_FOLDER, HOME_VARIABLE, LINUX, MACOS, WINDOWS,
@@ -24,4 +26,6 @@ pub use locate::{
     logged_in_folder, user_filament_dir, APP_SECTION, CONFIGURATION, FILAMENT_KIND, NOBODY_FOLDER,
     PRESET_FOLDER_KEY,
 };
+pub use mac_studio::MacStudio;
 pub use process::{while_closed, StudioProcess};
+pub use system_tool::SystemTool;
