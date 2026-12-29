@@ -12,6 +12,7 @@ mod catalogue_folder;
 mod catalogue_list;
 mod catalogue_offer;
 mod catalogue_rows;
+mod catalogue_screen;
 mod catalogue_source;
 mod flatten;
 mod identity;
@@ -31,6 +32,7 @@ pub use catalogue_folder::FolderCatalogue;
 pub use catalogue_list::{listed, toggled};
 pub use catalogue_offer::{offers, Offer};
 pub use catalogue_rows::{chosen, screen_rows, ScreenRow};
+pub use catalogue_screen::Screen;
 pub use catalogue_source::CatalogueSource;
 pub use flatten::StudioFlattener;
 pub use identity::{

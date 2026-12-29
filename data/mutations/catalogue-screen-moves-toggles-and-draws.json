@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "catalogue_screen_moves_within_its_rows_and_boxes",
+    "file": "crates/bfi-preset/src/catalogue_screen.rs",
+    "from": "self.column = reach.min(sizes.unwrap_or_default());",
+    "to": "self.column = reach.max(sizes.unwrap_or_default());"
+  },
+  {
+    "fixture": "catalogue_screen_toggles_the_box_under_the_cursor",
+    "file": "crates/bfi-preset/src/catalogue_screen.rs",
+    "from": "*ticked |= *on;",
+    "to": "*ticked |= false;"
+  },
+  {
+    "fixture": "catalogue_screen_draws_the_page_that_holds_the_cursor",
+    "file": "crates/bfi-preset/src/catalogue_screen.rs",
+    "from": "let top = self.row / page * page;",
+    "to": "let top = usize::MIN * page;"
+  },
+  {
+    "fixture": "catalogue_screen_hands_back_what_was_toggled",
+    "file": "crates/bfi-preset/src/catalogue_screen.rs",
+    "from": "None => *ticked ^= true,",
+    "to": "None => *ticked ^= false,"
+  }
+]
