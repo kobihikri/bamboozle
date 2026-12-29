@@ -184,8 +184,8 @@ Every decision — parent chosen, id derived, file written, refusal — is one r
 of a JSON-lines journal through a single injected logging port. The journal is
 the file `--journal` names; without the flag none is kept.
 
-As built so far, `--studio-dir` is required, and `--replace` and `--restart`
-are not yet accepted by the command.
+As built so far, `--restart` is not yet accepted by the command, and the
+command does not yet check that Studio is closed before it writes.
 
 ## What "all the way" means, and its limits
 

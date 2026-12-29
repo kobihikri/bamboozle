@@ -10,8 +10,9 @@ const IMPORT: &str = "import";
 const VERIFY: &str = "verify";
 const VERBS: &[&str] = &[IMPORT, VERIFY];
 const SYNCED_FLAG: &str = "--synced";
+const REPLACE_FLAG: &str = "--replace";
 /// The flags that stand alone.
-const BARE_FLAGS: &[&str] = &[DRY_RUN_FLAG, SYNCED_FLAG];
+const BARE_FLAGS: &[&str] = &[DRY_RUN_FLAG, SYNCED_FLAG, REPLACE_FLAG];
 const STUDIO_DIR_FLAG: &str = "--studio-dir";
 const SYSTEM_DIR_FLAG: &str = "--system-dir";
 const DRY_RUN_FLAG: &str = "--dry-run";
@@ -32,6 +33,8 @@ pub struct Asked {
     pub journal: Option<PathBuf>,
     /// Whether a verification demands that the cloud assigned a setting id.
     pub synced: bool,
+    /// Whether a custom filament that changed since its import is overwritten.
+    pub replace: bool,
     /// Whether what stands is to be verified instead of written.
     pub verify: bool,
 }
@@ -50,8 +53,7 @@ pub fn parse(words: &[&str]) -> Option<Asked> {
 
 /// What the words after the verb ask for, as an import would take them.
 fn flagged(bundle: &str, flags: &[&str]) -> Option<Asked> {
-    let dry_run = flags.contains(&DRY_RUN_FLAG);
-    let synced = flags.contains(&SYNCED_FLAG);
+    let bare = |flag: &str| flags.contains(&flag);
     let valued = flags.iter().filter(|word| !BARE_FLAGS.contains(word));
     let pairs = paired(&valued.copied().collect::<Vec<&str>>())?;
     let named = value(&pairs, STUDIO_DIR_FLAG).map(PathBuf::from);
@@ -63,9 +65,10 @@ fn flagged(bundle: &str, flags: &[&str]) -> Option<Asked> {
         bundle: PathBuf::from(bundle),
         studio_dir,
         system_dir,
-        dry_run,
+        dry_run: bare(DRY_RUN_FLAG),
         journal,
-        synced,
+        synced: bare(SYNCED_FLAG),
+        replace: bare(REPLACE_FLAG),
         verify: false,
     })
 }

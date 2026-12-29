@@ -11,7 +11,8 @@ use bfi_preset::ports::{
 };
 use bfi_preset::{standalone_presets, Preset, Refusal, StudioFlattener, ZipBundleReader};
 use bfi_studio::{
-    logged_in_folder, new_info, user_filament_dir, FolderInstaller, SystemProfileLibrary,
+    logged_in_folder, new_info, replacing_info, user_filament_dir, FolderInstaller,
+    SystemProfileLibrary, INFO_EXTENSION,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -28,6 +29,7 @@ pub struct StudioStages<'a> {
     user: Option<String>,
     library: SystemProfileLibrary,
     dir: PathBuf,
+    folder: FolderInstaller,
     info: String,
     journal: &'a JsonLines,
 }
@@ -44,10 +46,17 @@ impl<'a> StudioStages<'a> {
         let info = new_info(user.as_deref(), now());
         let dir = user_filament_dir(&asked.studio_dir);
         let library = SystemProfileLibrary::open(&asked.system_dir);
+        let guarded = FolderInstaller::into(&dir).reserving(&library.names());
+        let folder = if asked.replace {
+            guarded.replacing()
+        } else {
+            guarded
+        };
         Self {
             user,
             library,
             dir,
+            folder,
             info,
             journal,
         }
@@ -85,7 +94,11 @@ impl Identity for StudioStages<'_> {
 
 impl Installer for StudioStages<'_> {
     fn install(&self, identified: &Preset) -> Result<(), Refusal> {
-        FolderInstaller::into(&self.dir).install(identified, &self.info)
+        let beside = preset_path(&self.dir, identified).with_extension(INFO_EXTENSION);
+        let replaced = fs::read_to_string(beside).ok();
+        let later = replaced.map(|standing| replacing_info(&standing, now()));
+        let info = later.unwrap_or_else(|| self.info.clone());
+        self.folder.install(identified, &info)
     }
 }
 
