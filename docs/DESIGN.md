@@ -251,3 +251,20 @@ Decided by the owner on 2026-12-29:
 - **Vendors:** Polymaker only for now, behind a catalogue port so that another vendor is a new strategy and not a rework.
 - **Profile names:** exactly the name Studio gives a custom filament, `<vendor> <material> @<printer preset name>`, with no marker of the tool in it. The tool recognises its own installs by a record it keeps of what it installed, never by the name alone, so that unchecking never removes a filament the user made by hand.
 - **What the tool is:** an assistant for Bambu Studio whose first capability is importing filament profiles end to end; further capabilities may follow. It is called `bamboozle`, the owner's choice on 2026-12-29; the earlier name `bambu` read as Bambu Lab's own product and is retired.
+
+### Where the catalogue comes from (researched 2026-12-29)
+
+Polymaker publishes its presets in one place: the repository `Polymaker3D/Polymaker-Preset` (branch `main`), served at `https://presets.polymaker.com/`. Fetched and seen on that date:
+
+- **Index, one request:** `https://presets.polymaker.com/index.json` (about 477 kB) lists every preset with `material`, `brand`, `model`, `slicer`, `path`, `filename`, `updatedAt` and `compatiblePrinters[].fullName`. Of 846 presets, 526 are for Bambu Studio, across 71 materials and the models A1, A1M, A2L, H2C, H2D, H2S, P1P, P1S, P2S, X1 and X2D.
+- **A preset file:** the site's base plus the percent-encoded `path`; names hold spaces, `+` and `@`.
+- **No bundle is hosted.** The site builds each `.bbsflmt` in the visitor's browser. The catalogue therefore fetches the preset JSON itself; it does not need a bundle.
+- **Stored names differ from installed names.** A stored preset is one file per material and printer model, named `<material> @BBL <model>`, and names the printers it is for in `compatible_printers`. The site's bundle names one preset per printer, `<material> @<printer preset name>`, which is the name this tool installs under.
+- **Irregularities to tolerate:** the slicer is spelled both `OrcaSlicer` and `Orcaslicer`; one entry names a model `H3C`; 134 Bambu Studio entries are marked `missingExtruderVariants`, their missing nozzle options left `nil`.
+- **Licence:** the repository carries the MIT licence. Nothing speaks of the preset files in particular, so fetching them for the user at run time rests on the repository-wide licence; the tool ships none of them.
+
+Not verified: whether the site rewrites `name` and `filament_settings_id` inside a preset when it builds a bundle; whether the index always matches the files (it was four days older than the last change).
+
+The printers to offer profiles for are read from Studio's settings file, `BambuStudio.conf`, whose `models` list holds each model set up with its nozzle sizes.
+
+Fetching needs an HTTP client, which this repository does not yet hold; it enters through the adoption gate like every other dependency.
