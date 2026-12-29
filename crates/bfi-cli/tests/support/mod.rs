@@ -6,7 +6,7 @@ use bfi_studio::user_filament_dir;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::process::Command;
 
 #[path = "../../../bfi-studio/tests/support/mod.rs"]
 mod studio;
@@ -35,13 +35,14 @@ pub fn scratch(case: &str) -> io::Result<PathBuf> {
     Ok(dir)
 }
 
-/// Runs the import of one bundle into a Studio directory against a set of
-/// system profiles, and answers with what the command said and how it ended.
-pub fn import(bundle: &Path, studio: &Path, system: &Path) -> io::Result<Output> {
+/// The import of one bundle into a Studio directory against a set of system
+/// profiles, ready to run or to be given more flags.
+pub fn import(bundle: &Path, studio: &Path, system: &Path) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_bambu"));
     command.args(["import", "filament"]).arg(bundle);
     command.arg("--studio-dir").arg(studio);
-    command.arg("--system-dir").arg(system).output()
+    command.arg("--system-dir").arg(system);
+    command
 }
 
 /// The preset files standing where Studio keeps custom filaments.

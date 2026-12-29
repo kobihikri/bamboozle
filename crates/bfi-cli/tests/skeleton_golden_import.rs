@@ -14,7 +14,7 @@ const REFUSED: i32 = 1;
 fn skeleton_golden_import_writes_a_preset() -> io::Result<()> {
     let studio = scratch("writes")?;
 
-    let ended = import(&golden_bundle(), &studio, &system_profiles())?;
+    let ended = import(&golden_bundle(), &studio, &system_profiles()).output()?;
 
     assert!(
         ended.status.success(),
@@ -31,7 +31,7 @@ fn skeleton_golden_import_writes_a_preset() -> io::Result<()> {
 fn skeleton_golden_import_refuses_a_missing_bundle() -> io::Result<()> {
     let studio = scratch("refuses")?;
 
-    let ended = import(Path::new(ABSENT_BUNDLE), &studio, &system_profiles())?;
+    let ended = import(Path::new(ABSENT_BUNDLE), &studio, &system_profiles()).output()?;
 
     assert_eq!(
         ended.status.code(),

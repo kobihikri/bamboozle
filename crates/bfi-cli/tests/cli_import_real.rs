@@ -48,7 +48,7 @@ fn cli_import_real_lands_a_standalone_preset() -> io::Result<()> {
     let studio = scratch("real-lands")?;
     let vendor = vendor().unwrap_or_else(|| Preset::named(INHERITED_KEY));
 
-    let ended = import(&golden_bundle(), &studio, &system_profiles())?;
+    let ended = import(&golden_bundle(), &studio, &system_profiles()).output()?;
     let preset = landed(&studio).unwrap_or_else(|| Preset::named(INHERITED_KEY));
 
     assert!(ended.status.success(), "the import exits 0: {ended:?}");
@@ -71,7 +71,7 @@ fn cli_import_real_refuses_a_missing_parent() -> io::Result<()> {
     let no_profiles = scratch("real-no-profiles")?;
     let drawn_on = vendor().map(|preset| sources(&preset)).unwrap_or_default();
 
-    let ended = import(&golden_bundle(), &studio, &no_profiles)?;
+    let ended = import(&golden_bundle(), &studio, &no_profiles).output()?;
 
     let said = String::from_utf8_lossy(&ended.stderr);
     assert_eq!(ended.status.code(), Some(REFUSED), "the import is refused");

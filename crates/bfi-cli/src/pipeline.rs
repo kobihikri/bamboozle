@@ -2,6 +2,8 @@
 //! system profiles, the flattener, the identity rule and the folder installer,
 //! each behind its port.
 
+use crate::args::Asked;
+use crate::plan::Plan;
 use bfi_preset::ports::{import, BundleReader, Identity, Installer, Journal, Stages};
 use bfi_preset::{standalone_presets, Preset, Refusal, StudioFlattener, ZipBundleReader};
 use bfi_studio::{
@@ -58,20 +60,21 @@ impl Journal for StudioStages {
     }
 }
 
-/// Imports one bundle into a Studio directory against a set of system
-/// profiles, answering the presets installed or why nothing was.
-pub fn run(studio_dir: &Path, system_dir: &Path, bundle: &Path) -> Result<Vec<Preset>, String> {
-    let read = fs::read(bundle);
-    let bytes = read.map_err(|error| format!("{}: {error}", bundle.display()))?;
-    let studio = StudioStages::of(studio_dir);
-    let library = SystemProfileLibrary::open(system_dir);
-    let stages: Stages<'_> = (
-        &studio,
-        &library,
-        &StudioFlattener,
-        &studio,
-        &studio,
-        &studio,
-    );
+/// Runs the import that was asked for, answering the presets installed, or
+/// planned on a dry run, or why nothing was.
+pub fn run(asked: &Asked) -> Result<Vec<Preset>, String> {
+    let read = fs::read(&asked.bundle);
+    let bytes = read.map_err(|error| format!("{}: {error}", asked.bundle.display()))?;
+    let studio = StudioStages::of(&asked.studio_dir);
+    let library = SystemProfileLibrary::open(&asked.system_dir);
+    let plan = Plan::into(&user_filament_dir(&asked.studio_dir));
+    let real: (&dyn Installer, &dyn Journal) = (&studio, &studio);
+    let (installer, journal) = if asked.dry_run {
+        (&plan as &dyn Installer, &plan as &dyn Journal)
+    } else {
+        real
+    };
+    let flattener = &StudioFlattener;
+    let stages: Stages<'_> = (&studio, &library, flattener, &studio, installer, journal);
     import(&stages, &bytes).map_err(String::from)
 }
