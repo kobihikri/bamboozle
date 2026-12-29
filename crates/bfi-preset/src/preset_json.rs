@@ -30,6 +30,14 @@ pub fn preset_from_json(bytes: &[u8]) -> Result<Preset, String> {
     object.iter().try_fold(unwritten, written)
 }
 
+/// The string standing at a key of a JSON object, whatever else the object
+/// holds; nothing when the bytes are no object or the key holds no string.
+pub fn json_text(bytes: &[u8], key: &str) -> Option<String> {
+    let parsed: Value = serde_json::from_slice(bytes).ok()?;
+    let found = parsed.get(key)?;
+    found.as_str().map(str::to_string)
+}
+
 /// The preset with one more setting written from a JSON member.
 fn written(preset: Preset, (key, value): (&String, &Value)) -> Result<Preset, String> {
     match value {

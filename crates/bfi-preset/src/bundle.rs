@@ -16,7 +16,7 @@ const EXTENSION_MARK: char = '.';
 const ENTRY_CEILING_BYTES: u64 = 4_194_304;
 /// The keys every filament preset carries: its own id, and the version it was written for.
 const FILAMENT_ID_KEY: &str = "filament_settings_id";
-const VERSION_KEY: &str = "version";
+pub const VERSION_KEY: &str = "version";
 /// What a refusal names when no single entry is at fault.
 const WHOLE_BUNDLE: &str = "the bundle";
 /// Why a bundle is refused.

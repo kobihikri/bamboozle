@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "json_text_reads_a_top_level_string",
+    "file": "crates/bfi-preset/src/preset_json.rs",
+    "from": "let found = parsed.get(key)?;",
+    "to": "let found = parsed.get(NAME_KEY).filter(|_| !key.is_empty())?;"
+  },
+  {
+    "fixture": "json_text_answers_nothing_where_no_string_stands",
+    "file": "crates/bfi-preset/src/preset_json.rs",
+    "from": "found.as_str().map(str::to_string)",
+    "to": "found.as_str().map(str::to_string).or(Some(String::new()))"
+  }
+]
