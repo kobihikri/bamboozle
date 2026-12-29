@@ -7,6 +7,7 @@
 //! quadratic in the variant count, which is a handful.
 
 use crate::Preset;
+use std::iter;
 
 /// The key naming a preset's extruder variants, one per slot of a per-variant value.
 pub const VARIANT_KEY: &str = "filament_extruder_variant";
@@ -23,6 +24,54 @@ pub fn laid_over(below: &Preset, layer: &Preset, key: &str) -> Vec<String> {
     let stated = layer.value(key).unwrap_or_default();
     let merged = by_variant(key).then(|| aligned(below, layer, key));
     merged.flatten().unwrap_or_else(|| stated.to_vec())
+}
+
+/// The preset below made as wide as the layer over it: for each variant the
+/// layer names and it lacks, its variant names gain that name and every
+/// per-variant value it states gains a slot repeating its first.
+pub fn widened(below: Preset, layer: &Preset) -> Preset {
+    let added = unnamed(&below, layer);
+    let slots = below.value(VARIANT_KEY).map_or(usize::MIN, <[String]>::len);
+    let varied = below.keys().filter(|key| by_variant(key));
+    let keys: Vec<String> = varied.map(str::to_string).collect();
+    let sizes = (slots, added.len());
+    let padded = keys
+        .iter()
+        .fold(below, |preset, key| repeated(preset, key, sizes));
+    extended(padded, added)
+}
+
+/// The variants a layer names that the preset below, having variants, lacks.
+fn unnamed(below: &Preset, layer: &Preset) -> Vec<String> {
+    let standing = below.value(VARIANT_KEY).unwrap_or_default();
+    let named = layer.value(VARIANT_KEY).unwrap_or_default();
+    let fresh = named.iter().filter(|name| !standing.contains(name));
+    fresh.filter(|_| !standing.is_empty()).cloned().collect()
+}
+
+/// A value holding a slot per standing variant, its first slot repeated for
+/// each added variant; any other value is left as it stands.
+fn repeated(preset: Preset, key: &str, (slots, added): (usize, usize)) -> Preset {
+    let Some(value) = preset.value(key) else {
+        return preset;
+    };
+    let fits = key != VARIANT_KEY && value.len() == slots;
+    let first = value.first().filter(|_| fits).cloned();
+    let padding = first
+        .into_iter()
+        .flat_map(|slot| iter::repeat_n(slot, added));
+    let wider: Vec<String> = value.iter().cloned().chain(padding).collect();
+    preset.with(key, wider)
+}
+
+/// The preset with the added variants named after those it already names.
+fn extended(preset: Preset, added: Vec<String>) -> Preset {
+    let standing = preset.value(VARIANT_KEY).unwrap_or_default();
+    let names: Vec<String> = standing.iter().cloned().chain(added).collect();
+    if names.len() == standing.len() {
+        return preset;
+    }
+    preset.with(VARIANT_KEY, names)
 }
 
 /// Whether Studio merges this key slot by slot rather than whole.

@@ -5,7 +5,7 @@
 //! chain states, each written by a lookup in the preset being built.
 
 use crate::ports::Flattener;
-use crate::variants::laid_over;
+use crate::variants::{laid_over, widened};
 use crate::Preset;
 use std::iter;
 
@@ -23,9 +23,10 @@ impl Flattener for StudioFlattener {
 /// The preset so far with one layer written over it: every key the layer
 /// states replaces what stood, and every other key is kept.
 fn overlaid(below: Preset, layer: &Preset) -> Preset {
+    let wide = widened(below, layer);
     layer
         .keys()
-        .fold(below, |merged, key| stated(merged, layer, key))
+        .fold(wide, |merged, key| stated(merged, layer, key))
 }
 
 /// The preset with one of a layer's settings written, as text or as a list.

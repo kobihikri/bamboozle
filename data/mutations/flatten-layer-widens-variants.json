@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "flatten_widen_adds_a_slot_for_each_new_variant",
+    "file": "crates/bfi-preset/src/flatten.rs",
+    "from": "let wide = widened(below, layer);",
+    "to": "let wide = below;"
+  },
+  {
+    "fixture": "flatten_widen_spares_a_layer_naming_no_new_variant",
+    "file": "crates/bfi-preset/src/variants.rs",
+    "from": "!standing.contains(name)",
+    "to": "standing.contains(name)"
+  }
+]
