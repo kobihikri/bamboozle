@@ -5,7 +5,7 @@ use bfi_preset::Preset;
 
 const ORDERED_NAME: &str = "Vendor PA @BBL X1E";
 /// Keys written latest-in-the-alphabet first, so a sorted preset reorders them.
-const WRITTEN_FIRST: &str = "version";
+const WRITTEN_FIRST: &str = "vendor_note";
 const WRITTEN_SECOND: &str = "inherits";
 const WRITTEN_THIRD: &str = "compatible_printers";
 const VERSION_TEXT: &str = "2.7.0.7";

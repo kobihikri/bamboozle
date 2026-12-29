@@ -1,7 +1,9 @@
 //! The read stage made real: a vendor `.bbsflmt` bundle, which is a zip of
-//! preset JSON, read from memory into the filament presets it holds.
+//! preset JSON, read from memory into the filament presets it holds, or
+//! refused whole naming the entry at fault.
 
-use crate::{preset_from_json, Preset, PRESET_EXTENSION};
+use crate::{preset_from_json, Preset, Refusal, PRESET_EXTENSION};
+use std::fmt::Display;
 use std::io::{Cursor, Read};
 use zip::ZipArchive;
 
@@ -12,8 +14,17 @@ const FOLDER_SEPARATOR: char = '/';
 const EXTENSION_MARK: char = '.';
 /// The most one entry may hold once unpacked; a preset is a few kilobytes.
 const ENTRY_CEILING_BYTES: u64 = 4_194_304;
-/// What each refusal reads as.
-const NOT_A_BUNDLE: &str = "not a filament bundle";
+/// The keys every filament preset carries: its own id, and the version it was written for.
+const FILAMENT_ID_KEY: &str = "filament_settings_id";
+const VERSION_KEY: &str = "version";
+/// What a refusal names when no single entry is at fault.
+const WHOLE_BUNDLE: &str = "the bundle";
+/// Why a bundle is refused.
+pub const NOT_A_BUNDLE: &str = "not a filament bundle";
+pub const NOT_A_FILAMENT: &str = "not a filament preset";
+pub const NO_VERSION: &str = "states no version";
+const NOT_UNPACKED: &str = "cannot be unpacked";
+const NOT_A_PRESET: &str = "holds no preset";
 const TOO_LARGE: &str = "unpacks past the size a preset may have";
 
 /// Reads a vendor bundle the way Studio does: every preset JSON it holds,
@@ -22,9 +33,9 @@ pub struct ZipBundleReader;
 
 impl ZipBundleReader {
     /// The filament presets a bundle holds, in the bundle's order.
-    pub fn presets(&self, bundle: &[u8]) -> Result<Vec<Preset>, String> {
+    pub fn presets(&self, bundle: &[u8]) -> Result<Vec<Preset>, Refusal> {
         let opened = ZipArchive::new(Cursor::new(bundle));
-        let mut archive = opened.map_err(|error| format!("{NOT_A_BUNDLE}: {error}"))?;
+        let mut archive = opened.map_err(|error| caused(WHOLE_BUNDLE, NOT_A_BUNDLE, &error))?;
         let entries = (usize::MIN..archive.len()).map(|at| entry(&mut archive, at));
         let named: Vec<(String, Vec<u8>)> = entries.collect::<Result<_, _>>()?;
         let presets = named.iter().filter(|(name, _)| is_preset(name));
@@ -32,17 +43,22 @@ impl ZipBundleReader {
     }
 }
 
+/// A refusal whose reason carries the cause beneath it.
+fn caused(entry: &str, reason: &str, cause: &dyn Display) -> Refusal {
+    Refusal::of(entry, &format!("{reason}: {cause}"))
+}
+
 /// One entry's name and its unpacked bytes, refused when it unpacks past the ceiling.
-fn entry(archive: &mut ZipArchive<Cursor<&[u8]>>, at: usize) -> Result<(String, Vec<u8>), String> {
-    let file = archive.by_index(at).map_err(|error| error.to_string())?;
-    let name = file.name().map_err(|error| error.to_string())?.into_owned();
+fn entry(archive: &mut ZipArchive<Cursor<&[u8]>>, at: usize) -> Result<(String, Vec<u8>), Refusal> {
+    let unpacked = |error: &dyn Display| caused(WHOLE_BUNDLE, NOT_UNPACKED, error);
+    let file = archive.by_index(at).map_err(|error| unpacked(&error))?;
+    let name = file.name().map_err(|error| unpacked(&error))?.into_owned();
     let mut bytes = Vec::new();
     let read = file.take(ENTRY_CEILING_BYTES.saturating_add(u64::from(true)));
-    read_whole(read, &mut bytes).map_err(|error| format!("{name}: {error}"))?;
+    read_whole(read, &mut bytes).map_err(|error| caused(&name, NOT_UNPACKED, &error))?;
     let within = bytes.len() as u64 <= ENTRY_CEILING_BYTES;
-    within
-        .then_some((name.clone(), bytes))
-        .ok_or(format!("{name} {TOO_LARGE}"))
+    let too_large = Refusal::of(&name, TOO_LARGE);
+    within.then_some((name, bytes)).ok_or(too_large)
 }
 
 fn read_whole(mut from: impl Read, into: &mut Vec<u8>) -> std::io::Result<usize> {
@@ -59,6 +75,19 @@ fn is_preset(name: &str) -> bool {
     extension == Some(PRESET_EXTENSION) && file_name != BUNDLE_STRUCTURE
 }
 
-fn parsed(name: &str, bytes: &[u8]) -> Result<Preset, String> {
-    preset_from_json(bytes).map_err(|cause| format!("{name}: {cause}"))
+fn parsed(name: &str, bytes: &[u8]) -> Result<Preset, Refusal> {
+    let read = preset_from_json(bytes).map_err(|cause| caused(name, NOT_A_PRESET, &cause));
+    read.and_then(|preset| versioned_filament(name, preset))
+}
+
+/// The preset when it is a filament preset that states its version, refused
+/// by the first of the two it fails.
+fn versioned_filament(name: &str, preset: Preset) -> Result<Preset, Refusal> {
+    let lacks = |key: &str| preset.value(key).is_none();
+    let demands = [(FILAMENT_ID_KEY, NOT_A_FILAMENT), (VERSION_KEY, NO_VERSION)];
+    let failed = demands.into_iter().find(|(key, _)| lacks(key));
+    match failed {
+        Some((_, reason)) => Err(Refusal::of(name, reason)),
+        None => Ok(preset),
+    }
 }

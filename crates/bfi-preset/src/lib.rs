@@ -9,7 +9,9 @@ mod bundle;
 pub mod ports;
 mod preset;
 mod preset_json;
+mod refusal;
 
-pub use bundle::ZipBundleReader;
+pub use bundle::{ZipBundleReader, NOT_A_BUNDLE, NOT_A_FILAMENT, NO_VERSION};
 pub use preset::Preset;
 pub use preset_json::{preset_from_json, NAME_KEY, PRESET_EXTENSION};
+pub use refusal::Refusal;
