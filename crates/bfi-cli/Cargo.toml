@@ -9,5 +9,8 @@ publish.workspace = true
 name = "bambu"
 path = "src/main.rs"
 
+[dependencies]
+bfi-preset = { path = "../bfi-preset" }
+
 [lints]
 workspace = true

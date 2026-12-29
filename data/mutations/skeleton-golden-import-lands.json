@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "skeleton_golden_import_writes_a_preset",
+    "file": "crates/bfi-cli/src/pipeline.rs",
+    "from": "fs::write(self.base_dir.join(file), body)",
+    "to": "Ok(drop((file, body)))"
+  },
+  {
+    "fixture": "skeleton_golden_import_refuses_a_missing_bundle",
+    "file": "crates/bfi-cli/src/main.rs",
+    "from": "ExitCode::from(EXIT_REFUSED)",
+    "to": "ExitCode::from(EXIT_USAGE)"
+  }
+]
