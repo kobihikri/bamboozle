@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "json_nested_reads_a_string_in_a_section",
+    "file": "crates/bfi-preset/src/preset_json.rs",
+    "from": "held.get(key)?.as_str().map(str::to_string)",
+    "to": "held.get(section)?.as_str().map(str::to_string)"
+  },
+  {
+    "fixture": "json_nested_answers_nothing_outside_the_section",
+    "file": "crates/bfi-preset/src/preset_json.rs",
+    "from": "let held = parsed.get(section)?;",
+    "to": "let held = parsed.get(section).map_or(&parsed, |_| &parsed);"
+  }
+]

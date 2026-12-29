@@ -38,6 +38,14 @@ pub fn json_text(bytes: &[u8], key: &str) -> Option<String> {
     found.as_str().map(str::to_string)
 }
 
+/// The string standing at a key inside one section of a JSON object; nothing
+/// when the section is absent or the key holds no string there.
+pub fn json_text_within(bytes: &[u8], section: &str, key: &str) -> Option<String> {
+    let parsed: Value = serde_json::from_slice(bytes).ok()?;
+    let held = parsed.get(section)?;
+    held.get(key)?.as_str().map(str::to_string)
+}
+
 /// The preset with one more setting written from a JSON member.
 fn written(preset: Preset, (key, value): (&String, &Value)) -> Result<Preset, String> {
     match value {
