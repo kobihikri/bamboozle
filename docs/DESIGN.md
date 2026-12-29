@@ -231,3 +231,15 @@ project's own.
 
 No async runtime, no network, no GUI automation: the tool reads files and writes
 files.
+
+## Catalogue: choosing vendor profiles (required, not yet planned)
+
+Stated by the owner on 2026-12-29. Nothing below is built, and no ledger step covers it yet.
+
+- **List.** The tool lists the filament profiles Polymaker offers, so the user sees what can be installed.
+- **Choose by checkbox.** Each listed profile has a checkbox. Checking it installs the profile into Bambu Studio as a standalone custom filament; unchecking it removes from Bambu Studio what the tool installed for it.
+- **Printers.** The tool reads which printers are configured in Bambu Studio. The user chooses which profiles to offer and for which of those printers; a profile is installed once per chosen printer.
+
+What this adds to the pipeline above: a catalogue source in front of the bundle reader, a record of what the tool itself installed (so that unchecking removes only that), a reader of Studio's configured printers, and an interactive surface. Removal is a write to Studio's folder and falls under the same guards as an import: Studio closed, nothing of the user's own overwritten or deleted.
+
+Open decisions, the owner's to make: the form of the checkbox surface (terminal or window); whether the catalogue is fetched from Polymaker when the tool runs or shipped with each release; whether vendors other than Polymaker are in scope.
