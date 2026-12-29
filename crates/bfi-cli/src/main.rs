@@ -2,6 +2,7 @@
 //! the pure preset logic to the Studio writer and owns nothing else.
 
 mod args;
+mod journal;
 mod pipeline;
 mod plan;
 
@@ -9,7 +10,7 @@ use std::env;
 use std::process::ExitCode;
 
 const USAGE: &str = "usage: bambu import filament <bundle>.bbsflmt --studio-dir <dir> \
-                     [--system-dir <dir>] [--dry-run]";
+                     [--system-dir <dir>] [--dry-run] [--journal <file>]";
 /// How many leading arguments name the program itself.
 const PROGRAM_WORDS: usize = 1;
 /// Exit codes: a refusal names its cause; a usage error names the command.

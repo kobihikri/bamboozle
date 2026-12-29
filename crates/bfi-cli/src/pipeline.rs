@@ -1,24 +1,34 @@
 //! The import pipeline, composed at this one site: the bundle reader, Studio's
 //! system profiles, the flattener, the identity rule and the folder installer,
-//! each behind its port.
+//! each behind its port, each recording what it decided in the one journal.
 
 use crate::args::Asked;
+use crate::journal::{preset_path, JsonLines};
 use crate::plan::Plan;
-use bfi_preset::ports::{import, BundleReader, Identity, Installer, Journal, Stages};
+use bfi_preset::ports::{
+    import, BundleReader, Identity, Installer, Journal, ProfileLibrary, Stages,
+};
 use bfi_preset::{standalone_presets, Preset, Refusal, StudioFlattener, ZipBundleReader};
 use bfi_studio::{
     logged_in_folder, new_info, user_filament_dir, FolderInstaller, SystemProfileLibrary,
 };
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+/// Why an import that otherwise finished is still refused.
+const JOURNAL_LOST: &str = "a row of the journal could not be written";
+/// What the journal is called in a refusal when no file was named for it.
+const NO_JOURNAL: &str = "the journal";
+
 /// The stages that depend on one Studio directory: who is logged in there,
-/// where their custom filaments stand, and the `.info` a new preset gets.
-pub struct StudioStages {
+/// its system profiles, where custom filaments stand, and a new `.info`.
+pub struct StudioStages<'a> {
     user: Option<String>,
-    folder: FolderInstaller,
+    library: SystemProfileLibrary,
+    dir: PathBuf,
     info: String,
+    journal: &'a JsonLines,
 }
 
 /// Seconds since the epoch, as a `.info` file states its time.
@@ -27,47 +37,83 @@ fn now() -> u64 {
     since.map(|elapsed| elapsed.as_secs()).unwrap_or_default()
 }
 
-impl StudioStages {
-    fn of(studio_dir: &Path) -> Self {
-        let user = logged_in_folder(studio_dir);
+impl<'a> StudioStages<'a> {
+    fn of(asked: &Asked, journal: &'a JsonLines) -> Self {
+        let user = logged_in_folder(&asked.studio_dir);
         let info = new_info(user.as_deref(), now());
-        let folder = FolderInstaller::into(&user_filament_dir(studio_dir));
-        Self { user, folder, info }
+        let dir = user_filament_dir(&asked.studio_dir);
+        let library = SystemProfileLibrary::open(&asked.system_dir);
+        Self {
+            user,
+            library,
+            dir,
+            info,
+            journal,
+        }
     }
 }
 
-impl BundleReader for StudioStages {
+impl BundleReader for StudioStages<'_> {
     fn read(&self, bundle: &[u8]) -> Result<Vec<Preset>, Refusal> {
         ZipBundleReader.presets(bundle)
     }
 }
 
-impl Identity for StudioStages {
+impl ProfileLibrary for StudioStages<'_> {
+    fn chain(&self, preset: &Preset) -> Result<Vec<Preset>, Refusal> {
+        let chain = self.library.resolve(preset)?;
+        let parents = chain.iter();
+        parents.for_each(|parent| self.journal.resolved(preset, parent));
+        Ok(chain)
+    }
+}
+
+impl Identity for StudioStages<'_> {
     fn identify(&self, flat: &Preset) -> Vec<Preset> {
-        standalone_presets(flat, self.user.as_deref(), &[])
+        let presets = standalone_presets(flat, self.user.as_deref(), &[]);
+        let named = presets.iter();
+        named.for_each(|preset| self.journal.identified(preset));
+        presets
     }
 }
 
-impl Installer for StudioStages {
+impl Installer for StudioStages<'_> {
     fn install(&self, identified: &Preset) -> Result<(), Refusal> {
-        self.folder.install(identified, &self.info)
+        FolderInstaller::into(&self.dir).install(identified, &self.info)
     }
 }
 
-impl Journal for StudioStages {
+impl Journal for StudioStages<'_> {
     fn record(&self, stage: &str, preset: &Preset) {
         println!("{stage}: {}", preset.name());
+        let file = preset_path(&self.dir, preset);
+        self.journal.placed(stage, &file);
     }
+}
+
+fn refusal_at(place: &Path, cause: &dyn ToString) -> Refusal {
+    Refusal::of(&place.to_string_lossy(), &cause.to_string())
 }
 
 /// Runs the import that was asked for, answering the presets installed, or
-/// planned on a dry run, or why nothing was.
-pub fn run(asked: &Asked) -> Result<Vec<Preset>, String> {
+/// planned on a dry run, or why nothing was; a refusal is journaled too.
+pub fn run(asked: &Asked) -> Result<Vec<Preset>, Refusal> {
+    let named = asked.journal.as_deref();
+    let place = named.unwrap_or(Path::new(NO_JOURNAL));
+    let opened = JsonLines::to(named);
+    let journal = opened.map_err(|error| refusal_at(place, &error))?;
+    let done = imported(asked, &journal);
+    let done = done.inspect_err(|refusal| journal.refused(refusal));
+    let lost = refusal_at(place, &JOURNAL_LOST);
+    done.and_then(|presets| journal.kept().then_some(presets).ok_or(lost))
+}
+
+/// The import itself, every stage recording through the journal handed in.
+fn imported(asked: &Asked, journal: &JsonLines) -> Result<Vec<Preset>, Refusal> {
     let read = fs::read(&asked.bundle);
-    let bytes = read.map_err(|error| format!("{}: {error}", asked.bundle.display()))?;
-    let studio = StudioStages::of(&asked.studio_dir);
-    let library = SystemProfileLibrary::open(&asked.system_dir);
-    let plan = Plan::into(&user_filament_dir(&asked.studio_dir));
+    let bytes = read.map_err(|error| refusal_at(&asked.bundle, &error))?;
+    let studio = StudioStages::of(asked, journal);
+    let plan = Plan::into(&studio.dir, journal);
     let real: (&dyn Installer, &dyn Journal) = (&studio, &studio);
     let (installer, journal) = if asked.dry_run {
         (&plan as &dyn Installer, &plan as &dyn Journal)
@@ -75,6 +121,6 @@ pub fn run(asked: &Asked) -> Result<Vec<Preset>, String> {
         real
     };
     let flattener = &StudioFlattener;
-    let stages: Stages<'_> = (&studio, &library, flattener, &studio, installer, journal);
-    import(&stages, &bytes).map_err(String::from)
+    let stages: Stages<'_> = (&studio, &studio, flattener, &studio, installer, journal);
+    import(&stages, &bytes)
 }

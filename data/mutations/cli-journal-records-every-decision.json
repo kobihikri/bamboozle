@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "cli_journal_rows_read_back",
+    "file": "crates/bfi-cli/src/pipeline.rs",
+    "from": "done.inspect_err(|refusal| journal.refused(refusal));",
+    "to": "done.inspect_err(|_| ());"
+  },
+  {
+    "fixture": "cli_journal_dry_run_writes_no_written_row",
+    "file": "crates/bfi-cli/src/plan.rs",
+    "from": ".placed(PLANNED, &preset_path(&self.dir, preset));",
+    "to": ".placed(stage, &preset_path(&self.dir, preset));"
+  }
+]

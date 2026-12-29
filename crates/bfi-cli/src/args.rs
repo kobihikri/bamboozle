@@ -8,8 +8,9 @@ const IMPORT: &str = "import";
 const STUDIO_DIR_FLAG: &str = "--studio-dir";
 const SYSTEM_DIR_FLAG: &str = "--system-dir";
 const DRY_RUN_FLAG: &str = "--dry-run";
+const JOURNAL_FLAG: &str = "--journal";
 /// The flags that are followed by a value.
-const VALUED_FLAGS: [&str; 2] = [STUDIO_DIR_FLAG, SYSTEM_DIR_FLAG];
+const VALUED_FLAGS: &[&str] = &[STUDIO_DIR_FLAG, SYSTEM_DIR_FLAG, JOURNAL_FLAG];
 /// A valued flag and its value are two words.
 const PAIR_WORDS: usize = 2;
 /// Where Studio keeps its system profiles under its data directory.
@@ -21,6 +22,7 @@ pub struct Asked {
     pub studio_dir: PathBuf,
     pub system_dir: PathBuf,
     pub dry_run: bool,
+    pub journal: Option<PathBuf>,
 }
 
 /// The import the words ask for, or nothing when they ask for no command
@@ -35,12 +37,14 @@ pub fn parse(words: &[&str]) -> Option<Asked> {
     let studio_dir = PathBuf::from(value(&pairs, STUDIO_DIR_FLAG)?);
     let stated = value(&pairs, SYSTEM_DIR_FLAG).map(PathBuf::from);
     let system_dir = stated.unwrap_or_else(|| studio_dir.join(SYSTEM_FOLDER));
+    let journal = value(&pairs, JOURNAL_FLAG).map(PathBuf::from);
     let bundle = PathBuf::from(bundle);
     Some(Asked {
         bundle,
         studio_dir,
         system_dir,
         dry_run,
+        journal,
     })
 }
 

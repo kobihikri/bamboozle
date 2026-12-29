@@ -2,7 +2,7 @@
   {
     "fixture": "skeleton_golden_import_writes_a_preset",
     "file": "crates/bfi-cli/src/pipeline.rs",
-    "from": "self.folder.install(identified, &self.info)",
+    "from": "FolderInstaller::into(&self.dir).install(identified, &self.info)",
     "to": "Ok(drop((identified, &self.info)))"
   },
   {
