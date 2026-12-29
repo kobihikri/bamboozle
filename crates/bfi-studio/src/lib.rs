@@ -10,6 +10,7 @@ mod info;
 mod install;
 mod library;
 mod locate;
+mod process;
 
 pub use info::{new_info, replacing_info, INFO_EXTENSION};
 pub use install::FolderInstaller;
@@ -18,3 +19,4 @@ pub use locate::{
     logged_in_folder, user_filament_dir, APP_SECTION, CONFIGURATION, FILAMENT_KIND, NOBODY_FOLDER,
     PRESET_FOLDER_KEY,
 };
+pub use process::{while_closed, StudioProcess};
