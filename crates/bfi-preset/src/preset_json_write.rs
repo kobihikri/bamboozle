@@ -43,3 +43,16 @@ fn widened(line: &str) -> String {
     let depth = line.len() - body.len();
     format!("{}{body}", INDENT.repeat(depth * COLUMNS_PER_COLUMN))
 }
+
+/// One journal row as a single line of JSON, its fields in the order given.
+pub fn json_row(fields: &[(&str, &str)]) -> String {
+    let members = fields
+        .iter()
+        .map(|(name, text)| (name.to_string(), stated(text)));
+    Value::Object(members.collect()).to_string()
+}
+
+/// A piece of text as a JSON string.
+fn stated(text: &str) -> Value {
+    Value::String(text.to_string())
+}

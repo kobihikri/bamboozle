@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "json_row_is_one_line_that_reads_back",
+    "file": "crates/bfi-preset/src/preset_json_write.rs",
+    "from": "Value::Object(members.collect()).to_string()",
+    "to": "Value::Object(members.collect()).to_string().replace(\"\\\\n\", \"\\n\")"
+  },
+  {
+    "fixture": "json_row_keeps_the_order_given",
+    "file": "crates/bfi-preset/src/preset_json_write.rs",
+    "from": "Value::Object(members.collect()).to_string()",
+    "to": "Value::Object(members.rev().collect()).to_string()"
+  }
+]
