@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "karma": {
+      "command": "karma",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

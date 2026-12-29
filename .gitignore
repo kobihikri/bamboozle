@@ -1,0 +1,8 @@
+# karma runtime state
+**/.claude/.harness/
+
+# the local gate's recorded verdict
+/.proof-workbench/
+
+# build output
+/target/

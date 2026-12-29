@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "ports_read_resolve_pairs_each_preset_with_its_chain",
+    "file": "crates/bfi-preset/src/ports.rs",
+    "from": "library.chain(&preset)",
+    "to": "library.chain(&preset).into_iter().skip(usize::MAX).collect::<Vec<Preset>>()"
+  },
+  {
+    "fixture": "ports_read_resolve_answers_nothing_for_an_empty_bundle",
+    "file": "crates/bfi-preset/src/ports.rs",
+    "from": ".read(bundle)",
+    "to": ".read(bundle).into_iter().chain([Preset::named(\"nobody\")]).collect::<Vec<Preset>>()"
+  }
+]

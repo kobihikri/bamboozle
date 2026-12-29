@@ -1,0 +1,223 @@
+# Design: `bambu import filament`
+
+One command turns a vendor filament bundle into a Bambu Studio custom filament
+that the slicer lists, the cloud keeps, and the printer identifies by its own id:
+
+```
+bambu import filament <bundle>.bbsflmt
+```
+
+The plan that builds this is `docs/filament-import-path/ledger.json`; this page
+is the contract the plan's steps are proven against.
+
+## The problem
+
+A vendor bundle (Polymaker's generator at <https://presets.polymaker.com/>) holds
+presets that **inherit** a Bambu system preset, e.g. `Generic PLA @BBL H2C 0.4
+nozzle`. Bambu Studio imports them, but an inheriting preset is a second-class
+filament:
+
+| What Studio does | Where (BambuStudio 02.09.02.62) | Consequence |
+|---|---|---|
+| A preset with a parent takes the parent's `filament_id`; the file's own id is discarded | `src/libslic3r/Preset.cpp:1530` | The printer is told "Generic PLA" |
+| The AMS slot picker lists only presets with no parent | `src/slic3r/GUI/AMSMaterialsSetting.cpp:1982` | The vendor filament cannot be chosen for a slot |
+| The slot is sent to the printer as `tray_info_idx = filament_id` and matched back by the same id | `src/slic3r/GUI/DeviceManager.cpp:1853`, `AMSMaterialsSetting.cpp:2034` | Identification stands or falls with the id |
+
+Studio's own "Create custom filament" produces the first-class form: a preset
+with no parent, its own id, stored under `user/<uid>/filament/base/`. The tool
+produces that same form from the vendor bundle.
+
+## The pipeline
+
+Five stages, each a port in `bfi-preset` so the composition root only wires:
+
+| Stage | Port | Owner crate | What it does |
+|---|---|---|---|
+| read | `BundleReader` | `bfi-preset` | Unzips the `.bbsflmt`; yields every filament preset, ignoring folder paths and `bundle_structure.json`, as Studio does (`PresetBundle.cpp:1284`–`1300`) |
+| resolve | `ProfileLibrary` | `bfi-studio` | Finds the preset's parent chain and `include` templates in Studio's system profiles |
+| flatten | `Flattener` | `bfi-preset` | Merges the chain into one explicit preset by Studio's rules |
+| identify | `Identity` | `bfi-preset` | Names the preset, derives its id, strips what marks it as a child |
+| install | `Installer` | `bfi-studio` | Writes the preset and its `.info` where Studio keeps custom filaments |
+
+`bfi-cli` builds the `bambu` binary and holds no logic of its own.
+
+### Flatten: Studio's merge rules
+
+The flattened preset must equal what Studio itself resolves, so the rules are
+Studio's, not invented:
+
+- **Plain keys:** the child's value replaces the parent's; a key the child does
+  not mention keeps the parent's value (`PrintConfig.cpp:10830`–`10835`).
+- **Per-variant keys:** values are aligned by the names in
+  `filament_extruder_variant`, never by position. A child declaring two variants
+  over a parent with three writes only the two it names
+  (`PrintConfig.cpp:10805`–`10816`).
+- **`nil`:** a `nil` slot means "the parent's value for this variant". No `nil`
+  may survive for a key the chain defines, because a standalone preset has no
+  parent left to answer it (`PresetBundle.cpp:1385`–`1391`).
+- **`include`:** template presets named under `include` are merged before the
+  child's own values.
+
+The oracle is Studio: `fixtures/golden/<sample>/studio-resolved.json` is captured
+from a project Studio saved with the vendor preset selected, and the flattener is
+held equal to it.
+
+### Identify: the custom filament's identity
+
+- **Id:** `P` + the first seven hex digits of `md5(<filament name>[@<user id>])`;
+  the `@<user id>` part only when a user is logged in. A collision with another
+  name retries with `#<attempt>` appended to the hashed text
+  (`CreatePresetsDialog.cpp:525`–`543`). Confirmed against an id Studio itself
+  generated on the proof machine.
+- **Filament name:** the bundle's material name, e.g. `Polymaker HT-PLA Pro`.
+- **Preset name:** `<filament name> @<printer>`, one preset per entry of
+  `compatible_printers`, all sharing the one id — the AMS picker de-duplicates by
+  id and reads the name before ` @` as the alias.
+- **Standalone shape:** `inherits` empty, `filament_settings_id` equal to the
+  preset name, `from` = `User`, no `setting_id`, no `base_id`, no `include`.
+
+### Install: where and how
+
+- **Where:** `<data dir>/user/<preset_folder>/filament/base/<preset name>.json`
+  with a sibling `.info`. `preset_folder` is read from `BambuStudio.conf`;
+  `default` when nobody is logged in.
+- **New preset:** `.info` carries an empty `setting_id` and empty `sync_info`;
+  Studio then creates it in the cloud on its next sync (`GUI_App.cpp:7105`).
+- **Replacing a synced preset:** `sync_info = update` and an `updated_time`
+  later than the one on disk, or the cloud copy wins and overwrites the file at
+  launch. Observed 2026-12-29: a preset stamped with the local clock was
+  reverted, because the cloud's timestamps ran about eight hours ahead of it.
+- **Atomic, never partial:** written to a temporary file and renamed. Studio
+  deletes a user preset it cannot parse (`Preset.cpp:1578`–`1583`), so a
+  half-written file is lost work.
+- **Studio must not be running:** it reads presets only at launch and may
+  rewrite them on sync. The installer refuses while Studio runs; `--restart`
+  quits it gracefully and reopens it afterwards.
+
+### Refusals
+
+Every refusal names its cause and exits 1; nothing is written.
+
+| Case | Why it is refused |
+|---|---|
+| The bundle holds a printer or process preset, or no version | Not a filament bundle |
+| The parent is not among Studio's system profiles | Studio would skip the preset too (`PresetBundle.cpp:1396`) |
+| A system preset already has the name | Studio refuses the same (`PresetBundle.cpp:1362`) |
+| A user preset with a parent already has the name | The vendor bundle was imported the ordinary way; the owner chooses `--replace` |
+| A different standalone preset already has the name | Never overwritten silently; `--replace` states the intent |
+| Studio is running | See above |
+
+Importing the same bundle twice is a no-op.
+
+## Platforms
+
+The tool runs wherever Bambu Studio does: **macOS, Windows and Linux**. Nothing
+in `bfi-preset` knows the operating system — it is pure by construction. Every
+platform difference sits in `bfi-studio`, behind a port with one strategy per
+platform chosen at the single composition site, never an inline `cfg` branch in
+a stage:
+
+| What differs | Port | macOS | Windows | Linux |
+|---|---|---|---|---|
+| Studio's data directory | `StudioLocation` | `~/Library/Application Support/BambuStudio` | `%APPDATA%\BambuStudio` | `$XDG_CONFIG_HOME/BambuStudio`, else `~/.config/BambuStudio`; the Flatpak build keeps its own under `~/.var/app/` |
+| Studio's system profiles | `StudioLocation` | inside the application bundle, mirrored to `<data dir>/system` | beside the executable, mirrored to `<data dir>/system` | under the install prefix or the AppImage mount, mirrored to `<data dir>/system` |
+| Whether Studio runs; quit and reopen | `StudioProcess` | by process name; reopened with `open -a` | by image name; reopened from its install path | by process name; reopened from `PATH` or the Flatpak id |
+| Replacing a file atomically | `Installer` | rename over the old file | a rename that replaces, since a plain rename refuses an existing target | rename over the old file |
+
+The paths in the table are the expected ones and are not yet proven: the step
+that implements each strategy reads the rule from Bambu Studio's source and
+cites it here, as the rest of this page does.
+
+Rules that hold on every platform:
+
+- `--studio-dir` and `--system-dir` override discovery, so a portable or
+  relocated install is always reachable.
+- The mirrored `<data dir>/system` is preferred for the parent chain: it is the
+  set Studio itself resolved against, and it is found the same way everywhere.
+- A preset name becomes a file name. A name carrying a character one platform
+  forbids in file names is refused by name on every platform, so a bundle
+  imports the same everywhere or nowhere.
+- Paths are built from components, never by joining strings with a separator.
+- The gate runs on all three platforms before a release; the `live` phase is
+  attested on the machine that has the printer, and names which platform that was.
+
+## Distribution
+
+A user installs the tool by downloading a package from this repository's
+releases page; nobody needs a Rust toolchain to use it.
+
+- **One package per platform and architecture:** macOS (Apple silicon and
+  Intel), Windows (x86-64) and Linux (x86-64 and arm64). Each is an archive
+  holding the single `bambu` executable, the licence and a short README.
+- **Self-contained:** the executable needs nothing installed beside it — no
+  runtime, no shared library a user would have to find.
+- **Verifiable:** every release publishes a SHA-256 for each package, and
+  `bambu --version` names the release it came from.
+- **Built by the release workflow, from a tag:** each package is built on its
+  own platform, the gate runs there first, and the release probe unpacks the
+  package and runs a dry-run import of the golden bundle before it is published.
+
+Not yet decided, and owned by the step that builds the packages: whether the
+macOS executable is signed and notarised, and whether the Windows one is
+signed. Unsigned, each platform warns the user on first run.
+
+## The command surface
+
+```
+bambu import filament <bundle>.bbsflmt [--dry-run] [--replace] [--restart]
+                                       [--studio-dir <dir>] [--system-dir <dir>]
+bambu verify filament <filament name> [--studio-dir <dir>]
+```
+
+- `--dry-run` prints the plan — parents resolved, id, files — and writes nothing.
+- `verify` re-reads what an import wrote and exits 1 when Studio or the cloud
+  changed a value, lost the file, or never assigned a cloud `setting_id`.
+- Exit codes: 0 done, 1 refused or verification failed, 2 usage.
+
+Every decision — parent chosen, id derived, file written, refusal — is one row
+of a JSON-lines journal through a single injected logging port.
+
+## What "all the way" means, and its limits
+
+| Promise | How it is proven |
+|---|---|
+| Listed in the slicer with the vendor's values | `verify` after a real Studio launch (ledger phase `live`) |
+| Kept by cloud sync | `verify` sees a `setting_id` and unchanged values |
+| Selectable for an AMS slot and recognised afterwards | Owner-attested on the H2C (ledger phase `live`) |
+
+- **One bundle, its printers.** A bundle is tuned for the printers it names. The
+  tool imports for exactly those; it never copies one printer's tuning onto
+  another. Import each printer's bundle; presets of one material share one id.
+- **The printer decides about custom filaments.** Studio's bundled H2C
+  definition says `support_user_preset: false` and lets the printer's firmware
+  override it at runtime (`DeviceManager.cpp:4879`). If the firmware says no,
+  the slicer half still works and the plan records the ruling.
+- **Choosing the slot's filament stays manual.** Third-party spools carry no
+  Bambu tag, so nothing can detect them.
+
+## Golden sample
+
+`fixtures/golden/polymaker-ht-pla-pro-h2c/` — Polymaker HT-PLA Pro for the H2C:
+
+| File | What it is |
+|---|---|
+| `source.json` | The preset as Polymaker's generator serves it (fetched 2026-12-29) |
+| `Polymaker-HT-PLA-Pro.bbsflmt` | The bundle assembled as the generator's own script assembles it: the preset renamed `<material> @<printer>` under `Polymaker/`, plus `bundle_structure.json` |
+| `studio-resolved.json` | The oracle, captured from Studio by the ledger step `oracle-captured-from-studio` |
+
+`fixtures/studio-system/` holds the six system profiles the sample's parent chain
+needs, copied from Bambu Studio 02.09.02.65 (profile set 02.09.00.93). They are
+Bambu Lab's files, published under AGPL-3.0 with Bambu Studio; the vendor preset
+is Polymaker's. Both are test data here and are not redistributed as this
+project's own.
+
+## Dependencies
+
+| Crate | For | Why this one |
+|---|---|---|
+| `serde_json` with `preserve_order` | Presets | Key order is kept so a written preset diffs cleanly against Studio's |
+| `zip` (deflate only) | Reading bundles | The format is a plain zip |
+| `md-5` | The filament id | The id rule is an MD5 prefix |
+
+No async runtime, no network, no GUI automation: the tool reads files and writes
+files.

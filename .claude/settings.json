@@ -1,0 +1,208 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__karma__capability_invoke",
+      "mcp__karma__capabilities_list",
+      "mcp__karma__route_task",
+      "Bash(karma update --install --init)"
+    ],
+    "deny": [
+      "Bash(cat:*)",
+      "Bash(ls:*)",
+      "Bash(grep:*)",
+      "Bash(sed:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(find:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)"
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "karma statusline",
+    "padding": 1,
+    "refreshInterval": 5
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook session-start || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its session-start hook cannot run' >&2; exit 2; }",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook user-prompt || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its user-prompt hook cannot run' >&2; exit 2; }",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "InstructionsLoaded": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook instructions-loaded || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its instructions-loaded hook cannot run' >&2; exit 2; }",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook pre-compact || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its pre-compact hook cannot run' >&2; exit 2; }",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook post-compact || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its post-compact hook cannot run' >&2; exit 2; }",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook subagent-start || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its subagent-start hook cannot run' >&2; exit 2; }",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook subagent-stop || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its subagent-stop hook cannot run' >&2; exit 2; }",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook pre-tool || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its pre-tool hook cannot run' >&2; exit 2; }",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook post-tool || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its post-tool hook cannot run' >&2; exit 2; }",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "FileChanged": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook file-changed || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its file-changed hook cannot run' >&2; exit 2; }",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook post-tool-failure || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its post-tool-failure hook cannot run' >&2; exit 2; }",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook stop || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its stop hook cannot run' >&2; exit 2; }",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook session-end || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its session-end hook cannot run' >&2; exit 2; }",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "ConfigChange": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook config-change || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its config-change hook cannot run' >&2; exit 2; }",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreModelSwitch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook pre-model-switch || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its pre-model-switch hook cannot run' >&2; exit 2; }",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostModelSwitch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "karma hook post-model-switch || { s=$?; [ $s -ne 127 ] && exit $s; echo 'karma is not on PATH, so its post-model-switch hook cannot run' >&2; exit 2; }",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

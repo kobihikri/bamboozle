@@ -1,0 +1,186 @@
+{
+  "skill": "harness-usage",
+  "$why": "The deterministic half of this skill. Every capability whose argument shape the skill teaches must stand in the capability table the registry generates, so a renamed or retired capability turns this skill red instead of teaching a name the facade no longer answers.",
+  "rules": [
+    {
+      "id": "file-read-is-registered",
+      "requires": "The capability table generated from the registry names file.read.",
+      "why": "The skill teaches the argument shape of file.read; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `file.read` — "
+      }
+    },
+    {
+      "id": "repo-list-is-registered",
+      "requires": "The capability table generated from the registry names repo.list.",
+      "why": "The skill teaches the argument shape of repo.list; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `repo.list` — "
+      }
+    },
+    {
+      "id": "json-read-is-registered",
+      "requires": "The capability table generated from the registry names json.read.",
+      "why": "The skill teaches the argument shape of json.read; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `json.read` — "
+      }
+    },
+    {
+      "id": "ledger-read-is-registered",
+      "requires": "The capability table generated from the registry names ledger.read.",
+      "why": "The skill teaches the argument shape of ledger.read; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `ledger.read` — "
+      }
+    },
+    {
+      "id": "repo-search-exact-is-registered",
+      "requires": "The capability table generated from the registry names repo.search.exact.",
+      "why": "The skill teaches the argument shape of repo.search.exact; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `repo.search.exact` — "
+      }
+    },
+    {
+      "id": "repo-search-is-registered",
+      "requires": "The capability table generated from the registry names repo.search.",
+      "why": "The skill teaches the argument shape of repo.search; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `repo.search` — "
+      }
+    },
+    {
+      "id": "repo-find-is-registered",
+      "requires": "The capability table generated from the registry names repo.find.",
+      "why": "The skill teaches the argument shape of repo.find; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `repo.find` — "
+      }
+    },
+    {
+      "id": "exec-run-is-registered",
+      "requires": "The capability table generated from the registry names exec.run.",
+      "why": "The skill teaches the argument shape of exec.run; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `exec.run` — "
+      }
+    },
+    {
+      "id": "exec-start-is-registered",
+      "requires": "The capability table generated from the registry names exec.start.",
+      "why": "The skill teaches the argument shape of exec.start; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `exec.start` — "
+      }
+    },
+    {
+      "id": "exec-wait-is-registered",
+      "requires": "The capability table generated from the registry names exec.wait.",
+      "why": "The skill teaches the argument shape of exec.wait; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `exec.wait` — "
+      }
+    },
+    {
+      "id": "exec-result-is-registered",
+      "requires": "The capability table generated from the registry names exec.result.",
+      "why": "The skill teaches the argument shape of exec.result; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `exec.result` — "
+      }
+    },
+    {
+      "id": "exec-watch-is-registered",
+      "requires": "The capability table generated from the registry names exec.watch.",
+      "why": "The skill teaches the argument shape of exec.watch; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `exec.watch` — "
+      }
+    },
+    {
+      "id": "land-commit-is-registered",
+      "requires": "The capability table generated from the registry names land.commit.",
+      "why": "The skill teaches the argument shape of land.commit; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `land.commit` — "
+      }
+    },
+    {
+      "id": "json-edit-is-registered",
+      "requires": "The capability table generated from the registry names json.edit.",
+      "why": "The skill teaches the argument shape of json.edit; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `json.edit` — "
+      }
+    },
+    {
+      "id": "schema-precheck-is-registered",
+      "requires": "The capability table generated from the registry names schema.precheck.",
+      "why": "The skill teaches the argument shape of schema.precheck; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `schema.precheck` — "
+      }
+    },
+    {
+      "id": "ledger-movement-is-registered",
+      "requires": "The capability table generated from the registry names ledger.movement.",
+      "why": "The skill teaches the argument shape of ledger.movement; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `ledger.movement` — "
+      }
+    },
+    {
+      "id": "reply-record-is-registered",
+      "requires": "The capability table generated from the registry names reply.record.",
+      "why": "The skill teaches the argument shape of reply.record; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `reply.record` — "
+      }
+    },
+    {
+      "id": "session-analyze-is-registered",
+      "requires": "The capability table generated from the registry names session.analyze.",
+      "why": "The skill teaches the argument shape of session.analyze; a table that no longer names it means the skill teaches a capability the facade does not answer.",
+      "check": {
+        "kind": "present",
+        "glob": ".claude/skills/harness-usage/SKILL.md",
+        "pattern": "| `session.analyze` — "
+      }
+    }
+  ]
+}

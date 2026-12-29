@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "ledger": {
+    "path": "docs/filament-import-path/ledger.json"
+  },
+  "process": {
+    "mode": "ledger",
+    "interaction": "strict"
+  }
+}

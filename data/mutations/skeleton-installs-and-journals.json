@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "ports_install_journal_installs_the_preset",
+    "file": "crates/bfi-preset/src/ports.rs",
+    "from": "installer.install(identified);",
+    "to": "let _ = installer;"
+  },
+  {
+    "fixture": "ports_install_journal_leaves_one_install_row",
+    "file": "crates/bfi-preset/src/ports.rs",
+    "from": "journal.record(STAGE_INSTALL, identified);",
+    "to": "let _ = journal;"
+  }
+]

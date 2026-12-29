@@ -1,0 +1,11 @@
+//! The pure half of the importer: a vendor bundle read into presets, a preset
+//! flattened against its parent chain, and the standalone custom filament that
+//! results. No filesystem and no clock: every input is handed in.
+//!
+//! The contract this crate fills is `docs/DESIGN.md`; nothing is implemented
+//! before the ledger step that proves it.
+
+pub mod ports;
+mod preset;
+
+pub use preset::Preset;

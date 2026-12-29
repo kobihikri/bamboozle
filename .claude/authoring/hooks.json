@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "<HookEvent>": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "<path>/karma hook <family>",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

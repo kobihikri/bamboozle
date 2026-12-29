@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "ports_compose_carries_preset",
+    "file": "crates/bfi-preset/src/ports.rs",
+    "from": "placed(installer, journal, &identified);",
+    "to": "let _ = (installer, journal);"
+  },
+  {
+    "fixture": "ports_compose_walks_the_stages_in_order",
+    "file": "crates/bfi-preset/src/ports.rs",
+    "from": "let identified = standalone(flattener, identity, pair);",
+    "to": "let _ = (flattener, identity); let identified = pair.0.clone();"
+  }
+]
