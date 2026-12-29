@@ -47,17 +47,34 @@ pub struct Listing {
 
 /// The listing the words ask for, or nothing when they ask for none.
 pub fn parse(words: &[&str]) -> Option<Listing> {
-    let [VERB, act @ (LIST | CHOOSE), flags @ ..] = words else {
-        return None;
-    };
+    let (act, flags) = asked(words)?;
     let source = sourced(flags);
     let studio = named(flags, STUDIO_DIR_FLAG).or_else(kept_by_this_system)?;
-    let choose = *act == CHOOSE;
+    let choose = act == CHOOSE;
     Some(Listing {
         source,
         studio,
         choose,
     })
+}
+
+/// The act asked for and the flags after it: the verb named, or with no
+/// verb at all the list with its ticks taken.
+fn asked<'a>(words: &'a [&'a str]) -> Option<(&'a str, &'a [&'a str])> {
+    let bare = flags_alone(words);
+    match words {
+        [VERB, act @ (LIST | CHOOSE), flags @ ..] => Some((*act, flags)),
+        flags if bare => Some((CHOOSE, flags)),
+        _ => None,
+    }
+}
+
+/// Whether the words are this command's own flags alone, each with its
+/// value; no word at all is that too.
+fn flags_alone(words: &[&str]) -> bool {
+    let own = [CATALOGUE_DIR_FLAG, CATALOGUE_URL_FLAG, STUDIO_DIR_FLAG];
+    let mut pairs = words.chunks(PAIR_WORDS);
+    pairs.all(|pair| own.contains(&pair[usize::MIN]) && pair.len() == PAIR_WORDS)
 }
 
 /// The catalogue the words name: the folder named, or else the site named,

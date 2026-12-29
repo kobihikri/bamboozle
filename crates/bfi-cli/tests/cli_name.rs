@@ -16,7 +16,7 @@ fn complaint(words: &[&str]) -> io::Result<String> {
 
 #[test]
 fn cli_name_is_in_the_usage() -> io::Result<()> {
-    let usage = complaint(&[])?;
+    let usage = complaint(&["help"])?;
 
     let both = [
         "usage: bamboozle import filament",

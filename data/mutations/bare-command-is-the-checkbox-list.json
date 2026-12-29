@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "cli_default_is_the_checkbox_list",
+    "file": "crates/bfi-cli/src/catalogue.rs",
+    "from": "flags if bare => Some((CHOOSE, flags)),",
+    "to": "flags if bare => Some((LIST, flags)),"
+  },
+  {
+    "fixture": "cli_default_leaves_an_unknown_word_to_usage",
+    "file": "crates/bfi-cli/src/catalogue.rs",
+    "from": "&& pair.len() == PAIR_WORDS)",
+    "to": "|| pair.len() == PAIR_WORDS)"
+  }
+]

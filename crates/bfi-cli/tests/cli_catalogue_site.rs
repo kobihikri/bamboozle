@@ -98,7 +98,7 @@ fn cli_catalogue_site_refuses_a_site_that_does_not_answer() -> io::Result<()> {
 
 #[test]
 fn cli_catalogue_site_is_taught_by_usage() -> io::Result<()> {
-    let ended = run(&[])?;
+    let ended = run(&["help"])?;
 
     let taught = String::from_utf8_lossy(&ended.stderr);
     assert!(
