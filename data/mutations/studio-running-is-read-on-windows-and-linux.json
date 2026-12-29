@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "listed_studio_reads_running_from_each_systems_process_list",
+    "file": "crates/bfi-studio/src/listed_studio.rs",
+    "from": "if system == WINDOWS {",
+    "to": "if system != WINDOWS {"
+  },
+  {
+    "fixture": "listed_studio_takes_no_list_as_not_running",
+    "file": "crates/bfi-studio/src/listed_studio.rs",
+    "from": "listed.unwrap_or(false)",
+    "to": "listed.unwrap_or(true)"
+  },
+  {
+    "fixture": "listed_studio_refuses_a_restart",
+    "file": "crates/bfi-studio/src/listed_studio.rs",
+    "from": "    fn quit(&self) -> io::Result<()> {\n        Err(io::Error::other(NO_RESTART))",
+    "to": "    fn quit(&self) -> io::Result<()> {\n        Ok(())"
+  }
+]

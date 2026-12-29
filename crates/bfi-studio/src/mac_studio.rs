@@ -11,7 +11,7 @@ use std::time::Duration;
 
 /// The process list, asked for one executable by its exact name.
 const PROCESS_LIST: &str = "/usr/bin/pgrep";
-const EXACT_NAME: &str = "-x";
+pub(crate) const EXACT_NAME: &str = "-x";
 /// The scripting tool a quit is asked through, as the user's own quit is.
 const SCRIPTING: &str = "/usr/bin/osascript";
 const ONE_LINE: &str = "-e";
@@ -32,7 +32,7 @@ pub struct MacStudio {
     pause: Duration,
 }
 
-fn ran(program: &str, arguments: &[&str]) -> io::Result<bool> {
+pub(crate) fn ran(program: &str, arguments: &[&str]) -> io::Result<bool> {
     let ended = Command::new(program).args(arguments).output()?;
     Ok(ended.status.success())
 }

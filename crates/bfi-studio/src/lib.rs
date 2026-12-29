@@ -10,6 +10,7 @@ mod data_dir;
 mod info;
 mod install;
 mod library;
+mod listed_studio;
 mod locate;
 mod mac_studio;
 mod printers;
@@ -25,6 +26,7 @@ pub use data_dir::{
 pub use info::{new_info, replacing_info, INFO_EXTENSION};
 pub use install::FolderInstaller;
 pub use library::SystemProfileLibrary;
+pub use listed_studio::ListedStudio;
 pub use locate::{
     logged_in_folder, user_filament_dir, APP_SECTION, CONFIGURATION, FILAMENT_KIND, NOBODY_FOLDER,
     PRESET_FOLDER_KEY,
