@@ -8,8 +8,10 @@
 mod bundle;
 mod catalogue_changes;
 mod catalogue_choice;
+mod catalogue_folder;
 mod catalogue_list;
 mod catalogue_offer;
+mod catalogue_source;
 mod flatten;
 mod identity;
 pub mod ports;
@@ -24,8 +26,10 @@ pub use bundle::FILAMENT_ID_KEY as SETTINGS_ID_KEY;
 pub use bundle::{ZipBundleReader, NOT_A_BUNDLE, NOT_A_FILAMENT, NO_VERSION, VERSION_KEY};
 pub use catalogue_changes::Changes;
 pub use catalogue_choice::chosen_for;
+pub use catalogue_folder::FolderCatalogue;
 pub use catalogue_list::{listed, toggled};
 pub use catalogue_offer::{offers, Offer};
+pub use catalogue_source::CatalogueSource;
 pub use flatten::StudioFlattener;
 pub use identity::{
     filament_id, standalone_presets, BASE_ID_KEY, FROM_KEY, ID_KEY, PRINTERS_KEY, SETTING_ID_KEY,
