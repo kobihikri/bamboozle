@@ -9,6 +9,10 @@ publish.workspace = true
 name = "bambu"
 path = "src/main.rs"
 
+[[bin]]
+name = "bamboozle"
+path = "src/main.rs"
+
 [dependencies]
 bfi-preset = { path = "../bfi-preset" }
 bfi-studio = { path = "../bfi-studio" }

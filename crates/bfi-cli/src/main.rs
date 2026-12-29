@@ -1,4 +1,4 @@
-//! `bambu import filament <bundle>.bbsflmt` — the composition root. It wires
+//! `bamboozle import filament <bundle>.bbsflmt` — the composition root. It wires
 //! the pure preset logic to the Studio writer and owns nothing else.
 
 mod args;
@@ -10,10 +10,13 @@ mod verify;
 use std::env;
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: bambu import filament <bundle>.bbsflmt [--studio-dir <dir>] \
-                     [--system-dir <dir>] [--dry-run] [--replace] [--restart] [--skip-running-check] [--journal <file>]\n       \
-                     bambu verify filament <bundle>.bbsflmt [--studio-dir <dir>] \
-                     [--system-dir <dir>] [--synced] [--journal <file>]";
+/// The name this binary was built under.
+const NAME: &str = env!("CARGO_BIN_NAME");
+/// What each verb takes, after the name and the verb.
+const IMPORT_TAKES: &str = "import filament <bundle>.bbsflmt [--studio-dir <dir>] [--system-dir <dir>] \
+                            [--dry-run] [--replace] [--restart] [--skip-running-check] [--journal <file>]";
+const VERIFY_TAKES: &str =
+    "verify filament <bundle>.bbsflmt [--studio-dir <dir>] [--system-dir <dir>] [--synced] [--journal <file>]";
 /// How many leading arguments name the program itself.
 const PROGRAM_WORDS: usize = 1;
 /// Exit codes: a refusal names its cause; a usage error names the command.
@@ -26,7 +29,7 @@ fn main() -> ExitCode {
     match args::parse(&words) {
         Some(asked) => imported(&asked),
         None => {
-            eprintln!("{USAGE}");
+            eprintln!("usage: {NAME} {IMPORT_TAKES}\n       {NAME} {VERIFY_TAKES}");
             ExitCode::from(EXIT_USAGE)
         }
     }
@@ -37,7 +40,7 @@ fn imported(asked: &args::Asked) -> ExitCode {
     match pipeline::run(asked) {
         Ok(_) => ExitCode::SUCCESS,
         Err(cause) => {
-            eprintln!("bambu: refused — {cause}");
+            eprintln!("{NAME}: refused — {cause}");
             ExitCode::from(EXIT_REFUSED)
         }
     }
