@@ -13,5 +13,5 @@ mod refusal;
 
 pub use bundle::{ZipBundleReader, NOT_A_BUNDLE, NOT_A_FILAMENT, NO_VERSION};
 pub use preset::Preset;
-pub use preset_json::{preset_from_json, NAME_KEY, PRESET_EXTENSION};
+pub use preset_json::{preset_from_json, INCLUDE_KEY, INHERITS_KEY, NAME_KEY, PRESET_EXTENSION};
 pub use refusal::Refusal;

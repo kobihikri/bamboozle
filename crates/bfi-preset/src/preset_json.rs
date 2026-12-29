@@ -7,6 +7,10 @@ use serde_json::Value;
 
 /// The key a preset's own name stands under.
 pub const NAME_KEY: &str = "name";
+/// The keys a preset names its ancestry under: the one parent it inherits
+/// from, and the templates merged in ahead of its own values.
+pub const INHERITS_KEY: &str = "inherits";
+pub const INCLUDE_KEY: &str = "include";
 /// The extension a preset file carries, in a bundle and on disk.
 pub const PRESET_EXTENSION: &str = "json";
 /// What each refusal reads as.
