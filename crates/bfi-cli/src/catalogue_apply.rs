@@ -1,0 +1,120 @@
+//! The ticks of `bamboozle catalogue choose` carried out: a ticked filament
+//! the tool has not installed is fetched and installed through the import's
+//! own stages, an installed one no longer ticked is removed, and the tool's
+//! record is kept in step with both.
+//!
+//! Every preset is fetched before anything is written, so a catalogue that
+//! cannot be reached changes nothing.
+
+use super::RECORD;
+use crate::args::{kept_by_this_system, Asked};
+use crate::journal::JsonLines;
+use crate::pipeline::{staged, StudioStages};
+use bfi_preset::ports::BundleReader;
+use bfi_preset::{chosen_for, preset_from_json, CatalogueSource, Changes, Offer, Preset, Refusal};
+use bfi_studio::{removed, while_closed, InstallRecord, MacStudio};
+use std::path::{Path, PathBuf};
+
+/// What a preset the catalogue served is called in a refusal.
+const STORED: &str = "the catalogue's preset";
+/// How each change is said once it is made.
+const INSTALLED: &str = "installed";
+const REMOVED: &str = "removed";
+
+/// Reads a vendor's stored preset as the one preset to install for the
+/// printers chosen.
+pub struct Choice {
+    printers: Vec<String>,
+}
+
+impl BundleReader for Choice {
+    fn read(&self, stored: &[u8]) -> Result<Vec<Preset>, Refusal> {
+        let read = preset_from_json(stored);
+        let preset = read.map_err(|cause| Refusal::of(STORED, &cause))?;
+        Ok(vec![chosen_for(&preset, &self.printers)])
+    }
+}
+
+/// Makes what the tool has installed in a Studio folder match the filaments
+/// ticked, each named beside the offer it comes from.
+pub fn carried_out(
+    studio: &Path,
+    source: &dyn CatalogueSource,
+    ticked: &[(String, Offer)],
+) -> Result<(), Refusal> {
+    let record = InstallRecord::at(&studio.join(RECORD));
+    let names: Vec<String> = ticked.iter().map(|(name, _)| name.clone()).collect();
+    let changes = Changes::between(&record.names(), &names);
+    let wanted = ticked
+        .iter()
+        .filter(|(name, _)| changes.install.contains(name));
+    let served = wanted.map(|(_, offer)| source.preset(&offer.path).map(|bytes| (bytes, offer)));
+    let fetched: Vec<(Vec<u8>, &Offer)> = served.collect::<Result<_, _>>()?;
+    let write = || written(studio, &record, (&fetched, &changes.remove));
+    guarded(studio, fetched.len() + changes.remove.len(), write)
+}
+
+/// Runs the write: at once when nothing changes or no running Studio reads
+/// the folder, and otherwise only while that Studio is closed.
+fn guarded<W>(studio: &Path, changes: usize, write: W) -> Result<(), Refusal>
+where
+    W: FnOnce() -> Result<(), Refusal>,
+{
+    let own = kept_by_this_system().is_some_and(|own| own == studio);
+    if own && changes != usize::MIN {
+        return while_closed(&MacStudio::on_this_machine(), false, write);
+    }
+    write()
+}
+
+/// Installs each fetched filament, then removes each one no longer ticked.
+fn written(
+    studio: &Path,
+    record: &InstallRecord,
+    work: (&[(Vec<u8>, &Offer)], &[String]),
+) -> Result<(), Refusal> {
+    let opened = JsonLines::to(None);
+    let journal = opened.map_err(|error| Refusal::of(RECORD, &error.to_string()))?;
+    let asked = unattended(studio);
+    let stages = StudioStages::of(&asked, &journal);
+    let mut installs = work.0.iter();
+    installs.try_for_each(|fetched| installed(&stages, record, fetched))?;
+    let mut removals = work.1.iter();
+    removals.try_for_each(|name| {
+        removed(stages.dir(), record, name).map(|()| println!("{REMOVED}: {name}"))
+    })
+}
+
+/// One filament installed for its offer's printers and noted in the record.
+fn installed(
+    stages: &StudioStages,
+    record: &InstallRecord,
+    (stored, offer): &(Vec<u8>, &Offer),
+) -> Result<(), Refusal> {
+    let reader = Choice {
+        printers: offer.printers.clone(),
+    };
+    let presets = staged(stages, false, (&reader, stored))?;
+    presets.iter().try_for_each(|preset| {
+        println!("{INSTALLED}: {}", preset.name());
+        let noted = record.noting(preset.name());
+        noted.map_err(|error| Refusal::of(preset.name(), &error.to_string()))
+    })
+}
+
+/// An import into a Studio folder as nobody typed it: its own system
+/// profiles, a real write, nothing replaced.
+fn unattended(studio: &Path) -> Asked {
+    Asked {
+        bundle: PathBuf::new(),
+        studio_dir: studio.to_path_buf(),
+        system_dir: studio.join("system"),
+        dry_run: false,
+        journal: None,
+        synced: false,
+        replace: false,
+        restart: false,
+        live: false,
+        verify: false,
+    }
+}

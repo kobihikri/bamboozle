@@ -2,8 +2,8 @@
   {
     "fixture": "cli_dry_run_writes_nothing",
     "file": "crates/bfi-cli/src/pipeline.rs",
-    "from": "if asked.dry_run {",
-    "to": "if asked.dry_run && asked.bundle.is_dir() {"
+    "from": "if dry_run {",
+    "to": "if dry_run && studio.dir.is_file() {"
   },
   {
     "fixture": "cli_dry_run_exit_codes",

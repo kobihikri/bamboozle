@@ -8,7 +8,7 @@
   {
     "fixture": "cli_import_real_refuses_a_missing_parent",
     "file": "crates/bfi-cli/src/pipeline.rs",
-    "from": "    import(&stages, &bytes)\n}",
-    "to": "    Ok(import(&stages, &bytes).unwrap_or_default())\n}"
+    "from": "    import(&stages, source.1)\n}",
+    "to": "    Ok(import(&stages, source.1).unwrap_or_default())\n}"
   }
 ]

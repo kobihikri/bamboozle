@@ -150,14 +150,24 @@ fn imported(asked: &Asked, journal: &JsonLines) -> Result<Vec<Preset>, Refusal> 
 fn written(asked: &Asked, journal: &JsonLines) -> Result<Vec<Preset>, Refusal> {
     let bytes = bundle_bytes(asked)?;
     let studio = StudioStages::of(asked, journal);
-    let plan = Plan::into(&studio.dir, journal);
-    let real: (&dyn Installer, &dyn Journal) = (&studio, &studio);
-    let (installer, journal) = if asked.dry_run {
+    staged(&studio, asked.dry_run, (&studio, &bytes))
+}
+
+/// One import through the stages of a Studio folder, its bytes read by the
+/// reader that understands them; a dry run plans and writes nothing.
+pub fn staged(
+    studio: &StudioStages,
+    dry_run: bool,
+    source: (&dyn BundleReader, &[u8]),
+) -> Result<Vec<Preset>, Refusal> {
+    let plan = Plan::into(&studio.dir, studio.journal);
+    let real: (&dyn Installer, &dyn Journal) = (studio, studio);
+    let (installer, journal) = if dry_run {
         (&plan as &dyn Installer, &plan as &dyn Journal)
     } else {
         real
     };
     let flattener = &StudioFlattener;
-    let stages: Stages<'_> = (&studio, &studio, flattener, &studio, installer, journal);
-    import(&stages, &bytes)
+    let stages: Stages<'_> = (source.0, studio, flattener, studio, installer, journal);
+    import(&stages, source.1)
 }
