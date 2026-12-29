@@ -6,17 +6,26 @@
 //! so resolving a chain is linear in its length.
 
 use bfi_preset::ports::ProfileLibrary;
-use bfi_preset::{preset_from_json, Preset, INCLUDE_KEY, INHERITS_KEY, PRESET_EXTENSION};
+use bfi_preset::{json_text, preset_from_json, Preset, Refusal};
+use bfi_preset::{INCLUDE_KEY, INHERITS_KEY, PRESET_EXTENSION, VERSION_KEY};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// Where Studio's own filament profiles sit under its system directory.
+/// Where Studio's own filament profiles sit under its system directory, and
+/// the file beside them that describes the set and states its version.
 const SYSTEM_FILAMENTS: &str = "BBL/filament";
+const PROFILE_SET: &str = "BBL.json";
+/// The version a profile set is given when its description states none.
+const UNSTATED: &str = "unstated";
+/// Why a preset's ancestry is refused.
+const NOT_HELD: &str = "is not among Studio's system profiles, version";
+const NOT_READ: &str = "is a system profile that does not read";
 
 /// Studio's own filament profiles, found by preset name.
 pub struct SystemProfileLibrary {
     files: BTreeMap<String, PathBuf>,
+    version: String,
 }
 
 impl SystemProfileLibrary {
@@ -24,34 +33,50 @@ impl SystemProfileLibrary {
     pub fn open(system_dir: &Path) -> Self {
         let mut files = BTreeMap::new();
         index(&system_dir.join(SYSTEM_FILAMENTS), &mut files);
-        Self { files }
+        let described = fs::read(system_dir.join(PROFILE_SET)).ok();
+        let stated = described.and_then(|bytes| json_text(&bytes, VERSION_KEY));
+        let version = stated.unwrap_or_else(|| UNSTATED.to_string());
+        Self { files, version }
+    }
+
+    /// A preset's ancestry, nearest first, or the refusal of the profile it lacks.
+    pub fn resolve(&self, preset: &Preset) -> Result<Vec<Preset>, Refusal> {
+        let mut found = Vec::new();
+        self.gather(preset, &mut found)?;
+        Ok(found)
     }
 
     /// Everything a preset draws on, nearest first: each source, then that
-    /// source's own ancestry. A source already listed is not listed again.
-    fn gather(&self, owner: &Preset, found: &mut Vec<Preset>) {
-        for name in sources(owner) {
-            let listed = found.iter().any(|ancestor| ancestor.name() == name);
-            let fresh = (!listed).then(|| self.load(&name)).flatten();
-            fresh.into_iter().for_each(|source| {
-                found.push(source.clone());
-                self.gather(&source, found);
-            });
-        }
+    /// source's own ancestry.
+    fn gather(&self, owner: &Preset, found: &mut Vec<Preset>) -> Result<(), Refusal> {
+        let names = sources(owner);
+        names.iter().try_for_each(|name| self.follow(name, found))
     }
 
-    /// The system profile of this name, when the directory holds one that reads.
-    fn load(&self, name: &str) -> Option<Preset> {
-        let bytes = fs::read(self.files.get(name)?).ok()?;
-        preset_from_json(&bytes).ok()
+    /// One source and its ancestry; a source already listed is not listed again.
+    fn follow(&self, name: &str, found: &mut Vec<Preset>) -> Result<(), Refusal> {
+        if found.iter().any(|ancestor| ancestor.name() == name) {
+            return Ok(());
+        }
+        let source = self.load(name)?;
+        found.push(source.clone());
+        self.gather(&source, found)
+    }
+
+    /// The system profile of this name, refused when the set holds none that reads.
+    fn load(&self, name: &str) -> Result<Preset, Refusal> {
+        let not_held = || Refusal::of(name, &format!("{NOT_HELD} {}", self.version));
+        let path = self.files.get(name).ok_or_else(not_held)?;
+        let unread =
+            |cause: &dyn std::fmt::Display| Refusal::of(name, &format!("{NOT_READ}: {cause}"));
+        let bytes = fs::read(path).map_err(|error| unread(&error))?;
+        preset_from_json(&bytes).map_err(|cause| unread(&cause))
     }
 }
 
 impl ProfileLibrary for SystemProfileLibrary {
     fn chain(&self, preset: &Preset) -> Vec<Preset> {
-        let mut found = Vec::new();
-        self.gather(preset, &mut found);
-        found
+        self.resolve(preset).unwrap_or_default()
     }
 }
 

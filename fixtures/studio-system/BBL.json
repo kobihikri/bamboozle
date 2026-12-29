@@ -1,0 +1,24 @@
+{
+    "name": "Bambulab",
+    "version": "02.07.00.07",
+    "force_update": "0",
+    "description": "A stand-in for Studio's profile set description: only the keys the importer reads are faithful.",
+    "filament_list": [
+        {
+            "name": "fdm_filament_common",
+            "sub_path": "filament/fdm_filament_common.json"
+        },
+        {
+            "name": "fdm_filament_pla",
+            "sub_path": "filament/fdm_filament_pla.json"
+        },
+        {
+            "name": "Generic PLA @base",
+            "sub_path": "filament/Generic PLA @base.json"
+        },
+        {
+            "name": "Generic PLA @BBL H2C 0.4 nozzle",
+            "sub_path": "filament/Generic PLA @BBL H2C 0.4 nozzle.json"
+        }
+    ]
+}

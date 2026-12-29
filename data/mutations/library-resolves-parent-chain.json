@@ -2,8 +2,8 @@
   {
     "fixture": "library_chain_reaches_the_root",
     "file": "crates/bfi-studio/src/library.rs",
-    "from": "self.gather(&source, found);",
-    "to": "let _ = &source;"
+    "from": "self.gather(&source, found)",
+    "to": "Ok(())"
   },
   {
     "fixture": "library_chain_places_includes_first",

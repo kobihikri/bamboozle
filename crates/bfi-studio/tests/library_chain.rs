@@ -5,9 +5,9 @@
 use bfi_preset::ports::ProfileLibrary;
 use bfi_preset::{Preset, INCLUDE_KEY, INHERITS_KEY};
 use bfi_studio::SystemProfileLibrary;
-use std::path::Path;
 
-const SYSTEM_PROFILES: &str = "../../fixtures/studio-system";
+mod support;
+
 /// A vendor preset shaped as the golden one is: one parent, one include.
 const VENDOR_PRESET: &str = "Vendor PLA @Bambu Lab H2C 0.4 nozzle";
 /// The template the nearest parent includes.
@@ -31,8 +31,7 @@ fn resolved() -> (&'static str, Vec<String>) {
     let preset = named
         .with_text(INHERITS_KEY, parent)
         .with(INCLUDE_KEY, includes);
-    let system_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(SYSTEM_PROFILES);
-    let chain = SystemProfileLibrary::open(&system_dir).chain(&preset);
+    let chain = SystemProfileLibrary::open(&support::system_dir()).chain(&preset);
     let names = chain.iter().map(|ancestor| ancestor.name().to_string());
     (parent, names.collect())
 }
