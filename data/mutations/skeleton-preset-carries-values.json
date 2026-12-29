@@ -2,13 +2,13 @@
   {
     "fixture": "preset_value_reads_back_what_was_set",
     "file": "crates/bfi-preset/src/preset.rs",
-    "from": "self.values.insert(key.to_string(), value);",
-    "to": ""
+    "from": "None => self.settings.push((key.to_string(), value)),",
+    "to": "None => drop(value),"
   },
   {
     "fixture": "preset_value_answers_nothing_for_an_unset_key",
     "file": "crates/bfi-preset/src/preset.rs",
-    "from": "self.values.get(key).map(Vec::as_slice)",
-    "to": "self.values.values().next().map(Vec::as_slice)"
+    "from": "let found = self.settings.iter().find(|(held, _)| held == key);",
+    "to": "let found = self.settings.iter().find(|(held, _)| held != key);"
   }
 ]

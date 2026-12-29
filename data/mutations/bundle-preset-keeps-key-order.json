@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "preset_order_lists_keys_as_written",
+    "file": "crates/bfi-preset/src/preset.rs",
+    "from": "None => self.settings.push((key.to_string(), value)),",
+    "to": "None => self.settings.insert(usize::MIN, (key.to_string(), value)),"
+  },
+  {
+    "fixture": "preset_order_rewriting_a_key_keeps_its_place",
+    "file": "crates/bfi-preset/src/preset.rs",
+    "from": "Some((_, standing)) => *standing = value,",
+    "to": "Some((_, standing)) => drop((standing, value)),"
+  },
+  {
+    "fixture": "preset_order_tells_text_from_list",
+    "file": "crates/bfi-preset/src/preset.rs",
+    "from": "let written_as_text = self.texts.contains(key).then_some(key)?;",
+    "to": "let written_as_text = key;"
+  }
+]

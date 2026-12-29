@@ -7,5 +7,7 @@
 
 pub mod ports;
 mod preset;
+mod preset_json;
 
 pub use preset::Preset;
+pub use preset_json::{preset_from_json, NAME_KEY};
