@@ -11,6 +11,7 @@ mod identity;
 pub mod ports;
 mod preset;
 mod preset_json;
+mod preset_json_records;
 mod preset_json_write;
 mod refusal;
 mod variants;
@@ -27,6 +28,7 @@ pub use preset_json::{
     json_text, json_text_within, preset_from_json, INCLUDE_KEY, INHERITS_KEY, NAME_KEY,
     PRESET_EXTENSION,
 };
+pub use preset_json_records::{records, Record};
 pub use preset_json_write::{json_row, preset_to_json};
 pub use refusal::Refusal;
 pub use variants::{NIL, VARIANT_KEY};

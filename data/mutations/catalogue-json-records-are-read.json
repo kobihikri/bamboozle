@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "json_records_are_read_by_their_text_fields",
+    "file": "crates/bfi-preset/src/preset_json_records.rs",
+    "from": "held.as_str()?.to_string()",
+    "to": "held.to_string()"
+  },
+  {
+    "fixture": "json_records_of_nothing_listed_are_none",
+    "file": "crates/bfi-preset/src/preset_json_records.rs",
+    "from": "whole.get(key)",
+    "to": "whole.get(\"models\")"
+  }
+]
