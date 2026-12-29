@@ -1,0 +1,37 @@
+//! The flatten stage made real: a preset laid over its ancestry by Studio's
+//! merge rules, so the result states every value itself.
+//!
+//! One pass over every setting of every layer: linear in the settings the
+//! chain states, each written by a lookup in the preset being built.
+
+use crate::ports::Flattener;
+use crate::Preset;
+use std::iter;
+
+/// Flattens as Studio resolves a preset: the farthest ancestor first, each
+/// nearer layer written over it, the preset itself last.
+pub struct StudioFlattener;
+
+impl Flattener for StudioFlattener {
+    fn flatten(&self, preset: &Preset, chain: &[Preset]) -> Preset {
+        let layers = chain.iter().rev().chain(iter::once(preset));
+        layers.fold(Preset::named(preset.name()), overlaid)
+    }
+}
+
+/// The preset so far with one layer written over it: every key the layer
+/// states replaces what stood, and every other key is kept.
+fn overlaid(below: Preset, layer: &Preset) -> Preset {
+    layer
+        .keys()
+        .fold(below, |merged, key| stated(merged, layer, key))
+}
+
+/// The preset with one of a layer's settings written, as text or as a list.
+fn stated(merged: Preset, layer: &Preset, key: &str) -> Preset {
+    let list = layer.value(key).unwrap_or_default();
+    match layer.text(key) {
+        Some(text) => merged.with_text(key, text),
+        None => merged.with(key, list.to_vec()),
+    }
+}
