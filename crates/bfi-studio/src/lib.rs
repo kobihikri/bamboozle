@@ -12,6 +12,7 @@ mod install;
 mod library;
 mod locate;
 mod mac_studio;
+mod printers;
 mod process;
 mod system_tool;
 
@@ -27,5 +28,6 @@ pub use locate::{
     PRESET_FOLDER_KEY,
 };
 pub use mac_studio::MacStudio;
+pub use printers::configured_printers;
 pub use process::{while_closed, StudioProcess};
 pub use system_tool::SystemTool;
