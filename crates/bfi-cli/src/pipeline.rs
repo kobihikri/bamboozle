@@ -5,9 +5,8 @@
 use bfi_preset::ports::{
     import, BundleReader, Flattener, Identity, Installer, Journal, ProfileLibrary, Stages,
 };
-use bfi_preset::{Preset, PRESET_EXTENSION};
+use bfi_preset::{Preset, Refusal, PRESET_EXTENSION};
 use bfi_studio::user_filament_dir;
-use std::cell::RefCell;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -20,7 +19,6 @@ const UNNAMED: &str = "unnamed";
 pub struct SkeletonStages {
     base_dir: PathBuf,
     preset_name: String,
-    failures: RefCell<Vec<String>>,
 }
 
 /// What could not be read or written, and why.
@@ -36,7 +34,6 @@ impl SkeletonStages {
         Self {
             base_dir: user_filament_dir(studio_dir),
             preset_name: stem.unwrap_or_else(|| UNNAMED.to_string()),
-            failures: RefCell::new(Vec::new()),
         }
     }
 
@@ -49,14 +46,14 @@ impl SkeletonStages {
 }
 
 impl BundleReader for SkeletonStages {
-    fn read(&self, _bundle: &[u8]) -> Vec<Preset> {
-        vec![Preset::named(&self.preset_name)]
+    fn read(&self, _bundle: &[u8]) -> Result<Vec<Preset>, Refusal> {
+        Ok(vec![Preset::named(&self.preset_name)])
     }
 }
 
 impl ProfileLibrary for SkeletonStages {
-    fn chain(&self, _preset: &Preset) -> Vec<Preset> {
-        Vec::new()
+    fn chain(&self, _preset: &Preset) -> Result<Vec<Preset>, Refusal> {
+        Ok(Vec::new())
     }
 }
 
@@ -67,17 +64,15 @@ impl Flattener for SkeletonStages {
 }
 
 impl Identity for SkeletonStages {
-    fn identify(&self, flat: &Preset) -> Preset {
-        flat.clone()
+    fn identify(&self, flat: &Preset) -> Vec<Preset> {
+        vec![flat.clone()]
     }
 }
 
 impl Installer for SkeletonStages {
-    fn install(&self, identified: &Preset) {
-        if let Err(error) = self.write(identified) {
-            let failed = failure(&self.base_dir, &error);
-            self.failures.borrow_mut().push(failed);
-        }
+    fn install(&self, identified: &Preset) -> Result<(), Refusal> {
+        let written = self.write(identified);
+        written.map_err(|error| Refusal::of(identified.name(), &failure(&self.base_dir, &error)))
     }
 }
 
@@ -93,9 +88,5 @@ pub fn run(studio_dir: &Path, bundle: &Path) -> Result<Vec<Preset>, String> {
     let bytes = fs::read(bundle).map_err(|error| failure(bundle, &error))?;
     let stub = SkeletonStages::new(studio_dir, bundle);
     let stages: Stages<'_> = (&stub, &stub, &stub, &stub, &stub, &stub);
-    let installed = import(&stages, &bytes);
-    match stub.failures.take().into_iter().next() {
-        Some(failed) => Err(failed),
-        None => Ok(installed),
-    }
+    import(&stages, &bytes).map_err(String::from)
 }

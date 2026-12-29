@@ -2,7 +2,7 @@
 //! beside the chain the library resolves for it.
 
 use bfi_preset::ports::{resolved, BundleReader, ProfileLibrary};
-use bfi_preset::Preset;
+use bfi_preset::{Preset, Refusal};
 
 const CHILD_NAME: &str = "Vendor PLA @BBL H2C 0.4 nozzle";
 const PARENT_NAME: &str = "Stub parent @BBL H2C";
@@ -16,14 +16,14 @@ struct Stub {
 }
 
 impl BundleReader for Stub {
-    fn read(&self, _bundle: &[u8]) -> Vec<Preset> {
-        self.yields.clone()
+    fn read(&self, _bundle: &[u8]) -> Result<Vec<Preset>, Refusal> {
+        Ok(self.yields.clone())
     }
 }
 
 impl ProfileLibrary for Stub {
-    fn chain(&self, _preset: &Preset) -> Vec<Preset> {
-        vec![Preset::named(PARENT_NAME)]
+    fn chain(&self, _preset: &Preset) -> Result<Vec<Preset>, Refusal> {
+        Ok(vec![Preset::named(PARENT_NAME)])
     }
 }
 
@@ -36,7 +36,7 @@ fn ports_read_resolve_pairs_each_preset_with_its_chain() {
     let pairs = resolved(&stub, &stub, ANY_BYTES);
 
     let expected = vec![(Preset::named(CHILD_NAME), vec![Preset::named(PARENT_NAME)])];
-    assert_eq!(pairs, expected, "each preset stands beside its chain");
+    assert_eq!(pairs, Ok(expected), "each preset stands beside its chain");
 }
 
 #[test]
@@ -46,7 +46,7 @@ fn ports_read_resolve_answers_nothing_for_an_empty_bundle() {
     let pairs = resolved(&stub, &stub, ANY_BYTES);
 
     assert!(
-        pairs.is_empty(),
+        pairs.is_ok_and(|pairs| pairs.is_empty()),
         "a bundle yielding no preset resolves no chain"
     );
 }

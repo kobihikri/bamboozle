@@ -3,7 +3,7 @@
     "fixture": "ports_flatten_identify_answers_the_identified_preset",
     "file": "crates/bfi-preset/src/ports.rs",
     "from": "identity.identify(&flat)",
-    "to": "flat"
+    "to": "vec![flat]"
   },
   {
     "fixture": "ports_flatten_identify_flattens_against_the_chain_given",

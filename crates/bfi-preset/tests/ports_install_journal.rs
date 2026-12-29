@@ -2,7 +2,7 @@
 //! and leaves exactly one journal row naming the install stage.
 
 use bfi_preset::ports::{placed, Installer, Journal, STAGE_INSTALL};
-use bfi_preset::Preset;
+use bfi_preset::{Preset, Refusal};
 use std::cell::RefCell;
 
 const STANDALONE_NAME: &str = "Vendor ABS @BBL P1S";
@@ -15,8 +15,9 @@ struct Stub {
 }
 
 impl Installer for Stub {
-    fn install(&self, identified: &Preset) {
+    fn install(&self, identified: &Preset) -> Result<(), Refusal> {
         self.installed.borrow_mut().push(identified.clone());
+        Ok(())
     }
 }
 
@@ -27,11 +28,16 @@ impl Journal for Stub {
     }
 }
 
+fn place(stub: &Stub) {
+    let done = placed(stub, stub, &Preset::named(STANDALONE_NAME));
+    assert_eq!(done, Ok(()), "the stub installer takes the preset");
+}
+
 #[test]
 fn ports_install_journal_installs_the_preset() {
     let stub = Stub::default();
 
-    placed(&stub, &stub, &Preset::named(STANDALONE_NAME));
+    place(&stub);
 
     let expected = vec![Preset::named(STANDALONE_NAME)];
     assert_eq!(
@@ -45,7 +51,7 @@ fn ports_install_journal_installs_the_preset() {
 fn ports_install_journal_leaves_one_install_row() {
     let stub = Stub::default();
 
-    placed(&stub, &stub, &Preset::named(STANDALONE_NAME));
+    place(&stub);
 
     let expected = vec![(STAGE_INSTALL.to_string(), STANDALONE_NAME.to_string())];
     assert_eq!(

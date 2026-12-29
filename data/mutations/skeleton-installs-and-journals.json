@@ -2,7 +2,7 @@
   {
     "fixture": "ports_install_journal_installs_the_preset",
     "file": "crates/bfi-preset/src/ports.rs",
-    "from": "installer.install(identified);",
+    "from": "installer.install(identified)?;",
     "to": "let _ = installer;"
   },
   {

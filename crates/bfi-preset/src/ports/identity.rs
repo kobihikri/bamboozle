@@ -2,7 +2,8 @@
 
 use crate::Preset;
 
-/// Names a flattened preset, gives it its own id and strips what marks it a child.
+/// Makes of a flattened preset the standalone presets it stands for, one
+/// for each printer: named, given the filament's id, stripped of what marks a child.
 pub trait Identity {
-    fn identify(&self, flat: &Preset) -> Preset;
+    fn identify(&self, flat: &Preset) -> Vec<Preset>;
 }

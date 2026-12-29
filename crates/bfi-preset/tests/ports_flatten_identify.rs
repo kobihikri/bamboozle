@@ -23,8 +23,8 @@ impl Flattener for Stub {
 }
 
 impl Identity for Stub {
-    fn identify(&self, flat: &Preset) -> Preset {
-        flat.clone().with(ID_KEY, vec![ID_VALUE.to_string()])
+    fn identify(&self, flat: &Preset) -> Vec<Preset> {
+        vec![flat.clone().with(ID_KEY, vec![ID_VALUE.to_string()])]
     }
 }
 
@@ -32,9 +32,15 @@ fn pair() -> (Preset, Vec<Preset>) {
     (Preset::named(CHILD_NAME), vec![Preset::named(PARENT_NAME)])
 }
 
+fn identified() -> Preset {
+    let presets = standalone(&Stub, &Stub, &pair());
+    let first = presets.into_iter().next();
+    first.unwrap_or_else(|| Preset::named(CHILD_NAME))
+}
+
 #[test]
 fn ports_flatten_identify_answers_the_identified_preset() {
-    let preset = standalone(&Stub, &Stub, &pair());
+    let preset = identified();
 
     assert_eq!(
         preset.value(ID_KEY),
@@ -45,7 +51,7 @@ fn ports_flatten_identify_answers_the_identified_preset() {
 
 #[test]
 fn ports_flatten_identify_flattens_against_the_chain_given() {
-    let preset = standalone(&Stub, &Stub, &pair());
+    let preset = identified();
 
     assert_eq!(
         preset.value(MERGED_FROM_KEY),

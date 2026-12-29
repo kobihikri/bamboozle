@@ -5,7 +5,7 @@ use bfi_preset::ports::{
     import, BundleReader, Flattener, Identity, Installer, Journal, ProfileLibrary, Stages,
     STAGE_INSTALL,
 };
-use bfi_preset::Preset;
+use bfi_preset::{Preset, Refusal};
 use std::cell::RefCell;
 
 const CARRIED_NAME: &str = "Vendor TPU @BBL A1";
@@ -33,16 +33,16 @@ impl Stub {
 }
 
 impl BundleReader for Stub {
-    fn read(&self, _bundle: &[u8]) -> Vec<Preset> {
+    fn read(&self, _bundle: &[u8]) -> Result<Vec<Preset>, Refusal> {
         self.reach(READ);
-        vec![Preset::named(CARRIED_NAME)]
+        Ok(vec![Preset::named(CARRIED_NAME)])
     }
 }
 
 impl ProfileLibrary for Stub {
-    fn chain(&self, _preset: &Preset) -> Vec<Preset> {
+    fn chain(&self, _preset: &Preset) -> Result<Vec<Preset>, Refusal> {
         self.reach(RESOLVE);
-        Vec::new()
+        Ok(Vec::new())
     }
 }
 
@@ -54,16 +54,17 @@ impl Flattener for Stub {
 }
 
 impl Identity for Stub {
-    fn identify(&self, flat: &Preset) -> Preset {
+    fn identify(&self, flat: &Preset) -> Vec<Preset> {
         self.reach(IDENTIFY);
-        flat.clone()
+        vec![flat.clone()]
     }
 }
 
 impl Installer for Stub {
-    fn install(&self, identified: &Preset) {
+    fn install(&self, identified: &Preset) -> Result<(), Refusal> {
         self.reach(STAGE_INSTALL);
         self.installed.borrow_mut().push(identified.clone());
+        Ok(())
     }
 }
 
@@ -75,7 +76,7 @@ impl Journal for Stub {
 
 fn imported(stub: &Stub) -> Vec<Preset> {
     let stages: Stages<'_> = (stub, stub, stub, stub, stub, stub);
-    import(&stages, UNREAD_BYTES)
+    import(&stages, UNREAD_BYTES).unwrap_or_default()
 }
 
 #[test]

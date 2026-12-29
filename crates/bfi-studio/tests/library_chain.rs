@@ -31,7 +31,8 @@ fn resolved() -> (&'static str, Vec<String>) {
     let preset = named
         .with_text(INHERITS_KEY, parent)
         .with(INCLUDE_KEY, includes);
-    let chain = SystemProfileLibrary::open(&support::system_dir()).chain(&preset);
+    let library = SystemProfileLibrary::open(&support::system_dir());
+    let chain = library.chain(&preset).unwrap_or_default();
     let names = chain.iter().map(|ancestor| ancestor.name().to_string());
     (parent, names.collect())
 }

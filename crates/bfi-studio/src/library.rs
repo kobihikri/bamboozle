@@ -75,8 +75,8 @@ impl SystemProfileLibrary {
 }
 
 impl ProfileLibrary for SystemProfileLibrary {
-    fn chain(&self, preset: &Preset) -> Vec<Preset> {
-        self.resolve(preset).unwrap_or_default()
+    fn chain(&self, preset: &Preset) -> Result<Vec<Preset>, Refusal> {
+        self.resolve(preset)
     }
 }
 
