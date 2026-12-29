@@ -16,3 +16,11 @@
 - `filament_vendor` differs by design: the dialog's vendor.
 
 **Bound.** `name`, `filament_id` and `filament_settings_id` follow the dialog's naming and are outside the comparison.
+
+## The vendor preset itself, as Studio resolves it
+
+`studio-resolved.json` is Studio 02.09.02.65's own resolution of `Polymaker HT-PLA Pro @Bambu Lab H2C 0.4 nozzle`: the preset was imported through Import Configs, chosen as the only project filament for the H2C with a 0.4 nozzle, and the project saved. `scripts/oracle-capture.sh <project>.3mf` writes the fixture from that project: its value at every key Studio's standalone filament states, without `name`, `from` and `version`, which a project states about itself. `scripts/oracle-check.sh` holds the fixture to its manifest line and to being that preset's resolution.
+
+**What it shows that the parent alone could not.** The vendor preset names two variants and its parent three. Studio lays the preset's values over the parent by variant name: a `nil` slot takes the parent's value for that variant, a variant the preset does not name keeps the parent's, and a value with one slot stands for every variant the preset names (`filament_flow_ratio` `["1.02","nil"]` over `["0.99","0.99","0.99"]` gives `["1.02","0.99","0.99"]`; `long_retractions_when_ec` `["0"]` over `["1","1","1"]` gives `["0","0","1"]`). Two keys the project holds at two slots, not three: `filament_long_retractions_when_cut` and `filament_retract_length_nc`.
+
+**Bound.** A project is not a standalone filament file: it carries no `filament_id`, `inherits`, `compatible_printers` or `idle_temperature` of the filament. The reference speaks for the values, not for those keys.
