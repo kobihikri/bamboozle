@@ -11,8 +11,8 @@ use bfi_preset::ports::{
 };
 use bfi_preset::{standalone_presets, Preset, Refusal, StudioFlattener, ZipBundleReader};
 use bfi_studio::{
-    logged_in_folder, new_info, replacing_info, user_filament_dir, FolderInstaller,
-    SystemProfileLibrary, INFO_EXTENSION,
+    logged_in_folder, new_info, replacing_info, user_filament_dir, while_closed, FolderInstaller,
+    MacStudio, SystemProfileLibrary, INFO_EXTENSION,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -134,8 +134,20 @@ pub fn run(asked: &Asked) -> Result<Vec<Preset>, Refusal> {
     done.and_then(|presets| journal.kept().then_some(presets).ok_or(lost))
 }
 
-/// The import itself, every stage recording through the journal handed in.
+/// The import, run only while the Studio that reads the folder is closed: a
+/// folder no running Studio reads, and a dry run, are not held to that.
 fn imported(asked: &Asked, journal: &JsonLines) -> Result<Vec<Preset>, Refusal> {
+    if !asked.live || asked.dry_run {
+        return written(asked, journal);
+    }
+    let mut done = Vec::new();
+    let keep = || written(asked, journal).map(|presets| done = presets);
+    while_closed(&MacStudio::on_this_machine(), asked.restart, keep)?;
+    Ok(done)
+}
+
+/// The import itself, every stage recording through the journal handed in.
+fn written(asked: &Asked, journal: &JsonLines) -> Result<Vec<Preset>, Refusal> {
     let bytes = bundle_bytes(asked)?;
     let studio = StudioStages::of(asked, journal);
     let plan = Plan::into(&studio.dir, journal);

@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "cli_import_golden_equals_studio",
+    "file": "crates/bfi-cli/src/pipeline.rs",
+    "from": "let chain = self.library.resolve(preset)?;",
+    "to": "let chain = self.library.resolve(preset).map(|_| Vec::new())?;"
+  }
+]

@@ -31,6 +31,7 @@ fn cli_platform_finds_studio_unasked() -> io::Result<()> {
     let mut unasked = Command::new(env!("CARGO_BIN_EXE_bambu"));
     unasked.args(["import", "filament"]).arg(golden_bundle());
     unasked.arg("--system-dir").arg(system_profiles());
+    unasked.arg("--skip-running-check");
 
     let done = done_at_home(&mut unasked, &home)?;
 

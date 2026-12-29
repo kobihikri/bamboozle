@@ -11,8 +11,17 @@ const VERIFY: &str = "verify";
 const VERBS: &[&str] = &[IMPORT, VERIFY];
 const SYNCED_FLAG: &str = "--synced";
 const REPLACE_FLAG: &str = "--replace";
+const RESTART_FLAG: &str = "--restart";
+/// Leave to write without asking whether Studio runs.
+const UNCHECKED_FLAG: &str = "--skip-running-check";
 /// The flags that stand alone.
-const BARE_FLAGS: &[&str] = &[DRY_RUN_FLAG, SYNCED_FLAG, REPLACE_FLAG];
+const BARE_FLAGS: &[&str] = &[
+    DRY_RUN_FLAG,
+    SYNCED_FLAG,
+    REPLACE_FLAG,
+    RESTART_FLAG,
+    UNCHECKED_FLAG,
+];
 const STUDIO_DIR_FLAG: &str = "--studio-dir";
 const SYSTEM_DIR_FLAG: &str = "--system-dir";
 const DRY_RUN_FLAG: &str = "--dry-run";
@@ -35,6 +44,11 @@ pub struct Asked {
     pub synced: bool,
     /// Whether a custom filament that changed since its import is overwritten.
     pub replace: bool,
+    /// Whether a running Studio may be quit before the write and reopened after.
+    pub restart: bool,
+    /// Whether the folder written is the one Studio on this system reads, and
+    /// the write is to be held until that Studio is closed.
+    pub live: bool,
     /// Whether what stands is to be verified instead of written.
     pub verify: bool,
 }
@@ -56,8 +70,7 @@ fn flagged(bundle: &str, flags: &[&str]) -> Option<Asked> {
     let bare = |flag: &str| flags.contains(&flag);
     let valued = flags.iter().filter(|word| !BARE_FLAGS.contains(word));
     let pairs = paired(&valued.copied().collect::<Vec<&str>>())?;
-    let named = value(&pairs, STUDIO_DIR_FLAG).map(PathBuf::from);
-    let studio_dir = named.or_else(kept_by_this_system)?;
+    let (studio_dir, own) = studio_folder(&pairs)?;
     let stated = value(&pairs, SYSTEM_DIR_FLAG).map(PathBuf::from);
     let system_dir = stated.unwrap_or_else(|| studio_dir.join(SYSTEM_FOLDER));
     let journal = value(&pairs, JOURNAL_FLAG).map(PathBuf::from);
@@ -69,8 +82,20 @@ fn flagged(bundle: &str, flags: &[&str]) -> Option<Asked> {
         journal,
         synced: bare(SYNCED_FLAG),
         replace: bare(REPLACE_FLAG),
+        restart: bare(RESTART_FLAG),
+        live: own && !bare(UNCHECKED_FLAG),
         verify: false,
     })
+}
+
+/// The Studio folder to write, named or else this system's own, and whether
+/// it is this system's own: the one a running Studio reads.
+fn studio_folder(pairs: &[(&str, &str)]) -> Option<(PathBuf, bool)> {
+    let own = kept_by_this_system();
+    let named = value(pairs, STUDIO_DIR_FLAG).map(PathBuf::from);
+    let studio_dir = named.or_else(|| own.clone())?;
+    let live = own.is_some_and(|own| own == studio_dir);
+    Some((studio_dir, live))
 }
 
 /// Studio's data directory where this system keeps it for the user running

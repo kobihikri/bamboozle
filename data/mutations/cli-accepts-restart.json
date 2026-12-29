@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "cli_restart_is_accepted",
+    "file": "crates/bfi-cli/src/args.rs",
+    "from": "const RESTART_FLAG: &str = \"--restart\";",
+    "to": "const RESTART_FLAG: &str = \"--restarts\";"
+  },
+  {
+    "fixture": "cli_restart_is_named_in_the_usage",
+    "file": "crates/bfi-cli/src/main.rs",
+    "from": "[--replace] [--restart] [--skip-running-check]",
+    "to": "[--replace] [--skip-running-check]"
+  }
+]
