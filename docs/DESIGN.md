@@ -166,16 +166,26 @@ signed. Unsigned, each platform warns the user on first run.
 ```
 bambu import filament <bundle>.bbsflmt [--dry-run] [--replace] [--restart]
                                        [--studio-dir <dir>] [--system-dir <dir>]
-bambu verify filament <filament name> [--studio-dir <dir>]
+                                       [--journal <file>]
+bambu verify filament <bundle>.bbsflmt [--synced] [--studio-dir <dir>]
+                                       [--system-dir <dir>] [--journal <file>]
 ```
 
 - `--dry-run` prints the plan — parents resolved, id, files — and writes nothing.
-- `verify` re-reads what an import wrote and exits 1 when Studio or the cloud
-  changed a value, lost the file, or never assigned a cloud `setting_id`.
+- `verify` takes the bundle the import took: it works out again what that
+  import would write and holds each preset that stands against it. It exits 1
+  when a value the import wrote no longer stands or the file is gone, and,
+  with `--synced`, when the cloud assigned no `setting_id`. Keys Studio added
+  to the file are not held against it. Nothing is stored between the two
+  commands.
 - Exit codes: 0 done, 1 refused or verification failed, 2 usage.
 
 Every decision — parent chosen, id derived, file written, refusal — is one row
-of a JSON-lines journal through a single injected logging port.
+of a JSON-lines journal through a single injected logging port. The journal is
+the file `--journal` names; without the flag none is kept.
+
+As built so far, `--studio-dir` is required, and `--replace` and `--restart`
+are not yet accepted by the command.
 
 ## What "all the way" means, and its limits
 

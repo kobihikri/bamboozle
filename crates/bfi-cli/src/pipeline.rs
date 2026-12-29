@@ -5,6 +5,7 @@
 use crate::args::Asked;
 use crate::journal::{preset_path, JsonLines};
 use crate::plan::Plan;
+use crate::verify::verified;
 use bfi_preset::ports::{
     import, BundleReader, Identity, Installer, Journal, ProfileLibrary, Stages,
 };
@@ -38,7 +39,7 @@ fn now() -> u64 {
 }
 
 impl<'a> StudioStages<'a> {
-    fn of(asked: &Asked, journal: &'a JsonLines) -> Self {
+    pub fn of(asked: &Asked, journal: &'a JsonLines) -> Self {
         let user = logged_in_folder(&asked.studio_dir);
         let info = new_info(user.as_deref(), now());
         let dir = user_filament_dir(&asked.studio_dir);
@@ -50,6 +51,11 @@ impl<'a> StudioStages<'a> {
             info,
             journal,
         }
+    }
+
+    /// Where this Studio keeps custom filaments.
+    pub fn dir(&self) -> &Path {
+        &self.dir
     }
 }
 
@@ -95,14 +101,21 @@ fn refusal_at(place: &Path, cause: &dyn ToString) -> Refusal {
     Refusal::of(&place.to_string_lossy(), &cause.to_string())
 }
 
-/// Runs the import that was asked for, answering the presets installed, or
+/// The bundle the command line named, read whole.
+pub fn bundle_bytes(asked: &Asked) -> Result<Vec<u8>, Refusal> {
+    let read = fs::read(&asked.bundle);
+    read.map_err(|error| refusal_at(&asked.bundle, &error))
+}
+
+/// Runs the import or the verification that was asked for, answering the presets installed, or
 /// planned on a dry run, or why nothing was; a refusal is journaled too.
 pub fn run(asked: &Asked) -> Result<Vec<Preset>, Refusal> {
     let named = asked.journal.as_deref();
     let place = named.unwrap_or(Path::new(NO_JOURNAL));
     let opened = JsonLines::to(named);
     let journal = opened.map_err(|error| refusal_at(place, &error))?;
-    let done = imported(asked, &journal);
+    let act = if asked.verify { verified } else { imported };
+    let done = act(asked, &journal);
     let done = done.inspect_err(|refusal| journal.refused(refusal));
     let lost = refusal_at(place, &JOURNAL_LOST);
     done.and_then(|presets| journal.kept().then_some(presets).ok_or(lost))
@@ -110,8 +123,7 @@ pub fn run(asked: &Asked) -> Result<Vec<Preset>, Refusal> {
 
 /// The import itself, every stage recording through the journal handed in.
 fn imported(asked: &Asked, journal: &JsonLines) -> Result<Vec<Preset>, Refusal> {
-    let read = fs::read(&asked.bundle);
-    let bytes = read.map_err(|error| refusal_at(&asked.bundle, &error))?;
+    let bytes = bundle_bytes(asked)?;
     let studio = StudioStages::of(asked, journal);
     let plan = Plan::into(&studio.dir, journal);
     let real: (&dyn Installer, &dyn Journal) = (&studio, &studio);

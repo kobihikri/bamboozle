@@ -3,8 +3,13 @@
 use bfi_studio::FILAMENT_KIND as FILAMENT;
 use std::path::PathBuf;
 
-/// The words of the one command this binary answers.
+/// The verbs this binary answers: the first writes, the second reads back.
 const IMPORT: &str = "import";
+const VERIFY: &str = "verify";
+const VERBS: &[&str] = &[IMPORT, VERIFY];
+const SYNCED_FLAG: &str = "--synced";
+/// The flags that stand alone.
+const BARE_FLAGS: &[&str] = &[DRY_RUN_FLAG, SYNCED_FLAG];
 const STUDIO_DIR_FLAG: &str = "--studio-dir";
 const SYSTEM_DIR_FLAG: &str = "--system-dir";
 const DRY_RUN_FLAG: &str = "--dry-run";
@@ -23,16 +28,29 @@ pub struct Asked {
     pub system_dir: PathBuf,
     pub dry_run: bool,
     pub journal: Option<PathBuf>,
+    /// Whether a verification demands that the cloud assigned a setting id.
+    pub synced: bool,
+    /// Whether what stands is to be verified instead of written.
+    pub verify: bool,
 }
 
 /// The import the words ask for, or nothing when they ask for no command
 /// this binary knows.
 pub fn parse(words: &[&str]) -> Option<Asked> {
-    let [IMPORT, FILAMENT, bundle, flags @ ..] = words else {
+    let [verb, FILAMENT, bundle, flags @ ..] = words else {
         return None;
     };
+    let known = VERBS.iter().position(|known| known == verb)?;
+    let asked = flagged(bundle, flags)?;
+    let verify = known != usize::MIN;
+    Some(Asked { verify, ..asked })
+}
+
+/// What the words after the verb ask for, as an import would take them.
+fn flagged(bundle: &str, flags: &[&str]) -> Option<Asked> {
     let dry_run = flags.contains(&DRY_RUN_FLAG);
-    let valued = flags.iter().filter(|word| **word != DRY_RUN_FLAG);
+    let synced = flags.contains(&SYNCED_FLAG);
+    let valued = flags.iter().filter(|word| !BARE_FLAGS.contains(word));
     let pairs = paired(&valued.copied().collect::<Vec<&str>>())?;
     let studio_dir = PathBuf::from(value(&pairs, STUDIO_DIR_FLAG)?);
     let stated = value(&pairs, SYSTEM_DIR_FLAG).map(PathBuf::from);
@@ -45,6 +63,8 @@ pub fn parse(words: &[&str]) -> Option<Asked> {
         system_dir,
         dry_run,
         journal,
+        synced,
+        verify: false,
     })
 }
 
