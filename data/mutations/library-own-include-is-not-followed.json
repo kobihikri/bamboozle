@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "library_own_include_is_not_followed",
+    "file": "crates/bfi-studio/src/library.rs",
+    "from": "parent.try_for_each(|name| self.follow(name, &mut found))?;",
+    "to": "self.gather(preset, &mut found)?;"
+  },
+  {
+    "fixture": "library_own_include_spares_the_parents_templates",
+    "file": "crates/bfi-studio/src/library.rs",
+    "from": "includes.cloned().chain(parent).collect()",
+    "to": "parent.into_iter().collect()"
+  }
+]

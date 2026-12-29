@@ -12,10 +12,10 @@ mod support;
 const VENDOR_PRESET: &str = "Vendor PLA @Bambu Lab H2C 0.4 nozzle";
 /// The template the nearest parent includes.
 const PARENT_TEMPLATE: &str = "fdm_filament_template_direct_dual_e3d";
-/// The vendor preset's ancestry, nearest first: its own include, its parent,
-/// that parent's include, then each parent up to the root.
-const ANCESTRY: [&str; 6] = [
-    "fdm_filament_template_direct_dual",
+/// The vendor preset's ancestry, nearest first: its parent, that parent's
+/// include, then each parent up to the root. Its own include is not among
+/// them: Studio follows includes for system profiles only.
+const ANCESTRY: [&str; 5] = [
     "Generic PLA @BBL H2C 0.4 nozzle",
     PARENT_TEMPLATE,
     "Generic PLA @base",
@@ -25,8 +25,8 @@ const ANCESTRY: [&str; 6] = [
 
 /// The vendor preset's nearest parent, and the names the library answers for it.
 fn resolved() -> (&'static str, Vec<String>) {
-    let [own_template, parent, ..] = ANCESTRY;
-    let includes = vec![own_template.to_string()];
+    let [parent, ..] = ANCESTRY;
+    let includes = vec!["fdm_filament_template_direct_dual".to_string()];
     let named = Preset::named(VENDOR_PRESET);
     let preset = named
         .with_text(INHERITS_KEY, parent)

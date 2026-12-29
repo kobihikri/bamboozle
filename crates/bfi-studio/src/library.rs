@@ -44,10 +44,16 @@ impl SystemProfileLibrary {
         self.files.keys().cloned().collect()
     }
 
-    /// A preset's ancestry, nearest first, or the refusal of the profile it lacks.
+    /// A preset's ancestry, nearest first, or the refusal of the profile it
+    /// lacks: its parent and all the parent draws on. The templates the preset
+    /// names itself must be held, and are not followed: Studio follows them for
+    /// system profiles only.
     pub fn resolve(&self, preset: &Preset) -> Result<Vec<Preset>, Refusal> {
         let mut found = Vec::new();
-        self.gather(preset, &mut found)?;
+        let own = preset.value(INCLUDE_KEY).unwrap_or_default();
+        own.iter().try_for_each(|name| self.load(name).map(drop))?;
+        let mut parent = preset.text(INHERITS_KEY).into_iter();
+        parent.try_for_each(|name| self.follow(name, &mut found))?;
         Ok(found)
     }
 
