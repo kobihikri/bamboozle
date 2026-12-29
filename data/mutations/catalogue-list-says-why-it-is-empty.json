@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "cli_catalogue_empty_names_a_studio_with_no_printer",
+    "file": "crates/bfi-cli/src/catalogue.rs",
+    "from": "if rows == usize::MIN {",
+    "to": "if rows != usize::MIN {"
+  },
+  {
+    "fixture": "cli_catalogue_empty_names_a_catalogue_with_nothing_for_the_printers",
+    "file": "crates/bfi-cli/src/catalogue.rs",
+    "from": "usize::from(printers == usize::MIN)",
+    "to": "usize::from(printers != usize::MIN)"
+  }
+]

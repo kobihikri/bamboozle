@@ -34,6 +34,10 @@ pub const RECORD: &str = "bamboozle/installed.txt";
 /// What a user is told before the first line is read.
 const PROMPT: &str = "type row numbers to tick or untick, then an empty line to apply";
 
+/// Why a list has no row.
+const NO_PRINTER: &str = "no printer is set up in this Bambu Studio folder, so nothing is offered; add a printer in Bambu Studio first";
+const NO_OFFER: &str = "the catalogue offers nothing for the printers set up in Bambu Studio";
+
 /// One listing, as the command line asked for it.
 pub struct Listing {
     source: Box<dyn CatalogueSource>,
@@ -83,8 +87,10 @@ fn named(flags: &[&str], flag: &str) -> Option<PathBuf> {
 pub fn run(listing: &Listing) -> Result<(), Refusal> {
     let source = listing.source.as_ref();
     let settings = fs::read(listing.studio.join(CONFIGURATION)).unwrap_or_default();
-    let offered = offers(&source.index()?, &configured_printers(&settings));
+    let printers = configured_printers(&settings);
+    let offered = offers(&source.index()?, &printers);
     let rows: Vec<(String, Offer)> = offered.iter().flat_map(filaments).collect();
+    explained(rows.len(), printers.len());
     let installed = InstallRecord::at(&listing.studio.join(RECORD)).names();
     let standing = rows.iter().map(|(name, _)| installed.contains(name));
     let ticks: Vec<bool> = standing.collect();
@@ -96,6 +102,16 @@ pub fn run(listing: &Listing) -> Result<(), Refusal> {
     let kept = rows.into_iter().zip(settled).filter(|(_, tick)| *tick);
     let ticked: Vec<(String, Offer)> = kept.map(|(row, _)| row).collect();
     carried_out(&listing.studio, source, &ticked)
+}
+
+/// Says aside why no row is listed, when none is: no printer is set up, or
+/// the catalogue has nothing for those that are.
+fn explained(rows: usize, printers: usize) {
+    let causes = [NO_OFFER, NO_PRINTER];
+    let cause = causes[usize::from(printers == usize::MIN)];
+    if rows == usize::MIN {
+        eprintln!("{cause}");
+    }
 }
 
 /// The rows printed as the checkbox list.
