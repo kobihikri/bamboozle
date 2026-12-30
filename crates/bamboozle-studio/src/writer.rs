@@ -31,13 +31,13 @@ const NOT_NOTED: &str = "was installed, but could not be noted as this tool's";
 /// The user's filament folder of one Studio, written as Studio writes it.
 /// Contract: docs/contracts/preset-writer.md
 pub struct FolderWriter {
-    system: PathBuf,
-    record: InstallRecord,
+    pub(crate) system: PathBuf,
+    pub(crate) record: InstallRecord,
     place: Option<fn(&Path, &Path) -> io::Result<()>>,
 }
 
 /// Where a preset and its info file stand in a folder.
-fn pair(dir: &Path, name: &str) -> [PathBuf; PAIR] {
+pub fn pair(dir: &Path, name: &str) -> [PathBuf; PAIR] {
     let preset = preset_file(dir, name);
     let info = preset.with_extension(INFO_EXTENSION);
     [preset, info]
@@ -45,7 +45,7 @@ fn pair(dir: &Path, name: &str) -> [PathBuf; PAIR] {
 
 /// The info file a preset is written beside: a later stamp of the one
 /// standing, or a new one for the user logged in.
-fn info(studio: &Studio, standing: Option<String>) -> String {
+pub fn info(studio: &Studio, standing: Option<String>) -> String {
     let now = SystemTime::now().duration_since(UNIX_EPOCH);
     let now = now.map(|since| since.as_secs()).unwrap_or_default();
     let later = standing.map(|standing| replacing_info(&standing, now));
@@ -54,7 +54,7 @@ fn info(studio: &Studio, standing: Option<String>) -> String {
 
 /// The files a write touched: each that stood is changed, each that did
 /// not is created.
-fn touched(pair: [PathBuf; PAIR], stood: [bool; PAIR]) -> Files {
+pub fn touched(pair: [PathBuf; PAIR], stood: [bool; PAIR]) -> Files {
     let each = pair.into_iter().zip(stood);
     let (changed, created): (Vec<_>, Vec<_>) = each.partition(|(_, stood)| *stood);
     let paths = |files: Vec<(PathBuf, bool)>| files.into_iter().map(|(file, _)| file).collect();
@@ -88,7 +88,7 @@ impl FolderWriter {
 
     /// Refuses a name a preset of the user's own holds: one that stands
     /// and the tool's record does not name.
-    fn free(&self, name: &str, stands: bool) -> Result<(), Cause> {
+    pub(crate) fn free(&self, name: &str, stands: bool) -> Result<(), Cause> {
         let ours = self.record.names().iter().any(|noted| noted == name);
         let free = ours || !stands;
         free.then_some(()).ok_or_else(|| Cause::of(name, USERS_OWN))

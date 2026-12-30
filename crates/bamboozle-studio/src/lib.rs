@@ -43,3 +43,4 @@ pub use record::InstallRecord;
 pub use removal::removed;
 pub use system_tool::SystemTool;
 pub use writer::FolderWriter;
+pub use writer_dry::DryRun;

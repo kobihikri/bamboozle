@@ -10,11 +10,13 @@ use std::path::{Path, PathBuf};
 mod made_folder;
 mod scratch;
 mod support;
-use made_folder::{add, files, gone, read, studio, systems, within};
+use bamboozle_studio::DryRun;
+use made_folder::{add, answers, files, gone, read, snapshot, studio, systems, within, writer};
 
 /// Two filaments of a made-up vendor, and two prices one is sold at.
 const MATTE: &str = "Maker Matte PLA @Bambu Lab H2C 0.4 nozzle";
 const SILK: &str = "Maker Silk PLA @Bambu Lab H2C 0.4 nozzle";
+const GLOSS: &str = "Maker Gloss PLA @Bambu Lab H2C 0.4 nozzle";
 const CHEAP: &str = "21.25";
 const DEAR: &str = "23.75";
 /// What Studio's own file of a user's filament states, whatever it holds:
@@ -147,10 +149,7 @@ fn an_interrupted_write_leaves_no_partial_file() {
 
     assert!(refused.contains(CUT), "why: {refused}");
     assert_eq!(within(&studio.filaments), Vec::<PathBuf>::new());
-    assert!(
-        noted.is_err(),
-        "nothing was installed, so nothing is removed"
-    );
+    assert!(noted.is_err(), "nothing installed, so nothing to remove");
 }
 
 // contract: WRI-6
@@ -166,4 +165,31 @@ fn verify_answers_per_change() {
     let each = vec![true, false, false, true, false];
     assert!(added, "the one addition applied");
     assert_eq!(held, Some((each, NOTHING)));
+}
+
+// contract: WRI-1, WRI-2, WRI-6, WRI-7, WRI-8
+#[test]
+fn the_dry_run_reports_and_leaves_the_folder_unchanged() -> io::Result<()> {
+    let (real, studio) = studio("writer-dry");
+    let (dry, [users, _]) = (DryRun::of(writer(&studio)), files(&studio, SILK));
+    let set_up = real.apply(&studio, &add(MATTE, CHEAP)).is_ok();
+    fs::write(&users, USERS_OWN)?;
+    let adds = [
+        add(MATTE, DEAR),
+        add(SILK, CHEAP),
+        add(GLOSS, CHEAP),
+        add(&systems(), CHEAP),
+    ];
+    let changes = adds.into_iter().chain([gone(MATTE), gone(SILK)]).collect();
+    let (plan, before) = (Plan { changes }, snapshot(&studio.data));
+
+    let would = answers(&dry, &studio, &plan);
+    let (held, after) = (dry.verify(&studio, &plan).ok(), snapshot(&studio.data));
+    let did = answers(&real, &studio, &plan);
+
+    let each = vec![true, false, true, false, true, false];
+    assert!(set_up && before == after, "nothing written");
+    assert_eq!(would, did, "as the writer then answers");
+    assert_eq!(held, Some((each, NOTHING)));
+    Ok(())
 }

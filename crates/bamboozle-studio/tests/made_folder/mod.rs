@@ -3,10 +3,11 @@
 //! vendor's files ask for and the files they leave.
 
 use bamboozle_preset::PRESET_EXTENSION;
-use bamboozle_run::{Change, Preset, Studio};
+use bamboozle_run::{Answer, Change, Files, Plan, Preset, PresetWriter, Studio};
 use bamboozle_studio::{FolderWriter, INFO_EXTENSION};
 use std::fs;
 use std::io;
+use std::iter;
 use std::path::{Path, PathBuf};
 
 use crate::scratch::scratch;
@@ -26,8 +27,26 @@ pub fn studio(case: &str) -> (FolderWriter, Studio) {
     let data = scratch(case);
     drop(fs::remove_dir_all(&data));
     let filaments = data.join(FILAMENTS);
-    let writer = FolderWriter::keeping(&system_dir(), &data.join(RECORD));
-    (writer, Studio { data, filaments })
+    let studio = Studio { data, filaments };
+    (writer(&studio), studio)
+}
+
+/// A writer over a Studio folder made here, keeping the tool's record in it.
+pub fn writer(studio: &Studio) -> FolderWriter {
+    FolderWriter::keeping(&system_dir(), &studio.data.join(RECORD))
+}
+
+/// What a writer answers to each change of a plan, in the plan's order.
+pub fn answers(writer: &dyn PresetWriter, studio: &Studio, plan: &Plan) -> Vec<Answer<Files>> {
+    let changes = plan.changes.iter();
+    changes.map(|change| writer.apply(studio, change)).collect()
+}
+
+/// A folder and everything under it, each path beside the bytes it holds.
+pub fn snapshot(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+    let below = within(dir).into_iter().flat_map(|path| snapshot(&path));
+    let own = (dir.to_path_buf(), fs::read(dir).unwrap_or_default());
+    iter::once(own).chain(below).collect()
 }
 
 /// Every entry of a folder, in name order; none when it does not stand.

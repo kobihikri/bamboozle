@@ -19,12 +19,17 @@ const NOT_THE_TOOLS: &str = "was not installed by this tool, so it is left alone
 /// What a removal the disk refused reads as.
 const NOT_REMOVED: &str = "was not removed";
 
+/// Whether a filament may be removed: only one the record names.
+pub fn allowed(record: &InstallRecord, name: &str) -> Result<(), Refusal> {
+    let recorded = record.names().iter().any(|noted| noted == name);
+    let allowed = recorded.then_some(());
+    allowed.ok_or_else(|| Refusal::of(name, NOT_THE_TOOLS))
+}
+
 /// Removes a filament from a folder, or says why it stands. Only a filament
 /// the record names is removed; a file of it already gone is no failure.
 pub fn removed(dir: &Path, record: &InstallRecord, name: &str) -> Result<(), Refusal> {
-    let recorded = record.names().iter().any(|noted| noted == name);
-    let allowed = recorded.then_some(());
-    allowed.ok_or_else(|| Refusal::of(name, NOT_THE_TOOLS))?;
+    allowed(record, name)?;
     let mut files = [PRESET_EXTENSION, INFO_EXTENSION].into_iter();
     let gone = files.try_for_each(|extension| absent(&dir.join(format!("{name}.{extension}"))));
     let settled = gone.and_then(|()| record.forgetting(name));

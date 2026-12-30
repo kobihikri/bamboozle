@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "the_dry_run_reports_and_leaves_the_folder_unchanged",
+    "file": "crates/bamboozle-studio/src/writer_dry.rs",
+    "from": "allowed(&self.writer.record, name)?;",
+    "to": "crate::removal::removed(&studio.filaments, &self.writer.record, name)?;"
+  },
+  {
+    "fixture": "the_dry_run_reports_and_leaves_the_folder_unchanged",
+    "file": "crates/bamboozle-studio/src/writer_dry.rs",
+    "from": "self.writer.free(name, standing.is_some())?;",
+    "to": "drop(self.writer.free(name, standing.is_some()));"
+  },
+  {
+    "fixture": "the_dry_run_reports_and_leaves_the_folder_unchanged",
+    "file": "crates/bamboozle-studio/src/writer_dry.rs",
+    "from": "let written = json.len() + info(studio, beside).len();",
+    "to": "let written = json.len();"
+  },
+  {
+    "fixture": "the_dry_run_reports_and_leaves_the_folder_unchanged",
+    "file": "crates/bamboozle-studio/src/writer_dry.rs",
+    "from": "held(&library, dir, name).map(|()| (touched(pair, stood), bytes))",
+    "to": "Ok((touched(pair, stood), bytes))"
+  }
+]
