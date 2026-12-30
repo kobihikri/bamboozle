@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "measured_records_names_the_port_and_the_strategy",
+    "file": "crates/bfi-run/src/measured.rs",
+    "from": "let (port, strategy) = named;",
+    "to": "let (strategy, port) = named;"
+  },
+  {
+    "fixture": "measured_records_keeps_the_bytes_an_answer_moved",
+    "file": "crates/bfi-run/src/measured.rs",
+    "from": "Ok((value, bytes)) => (Ok(value), bytes),",
+    "to": "Ok((value, _)) => (Ok(value), u64::MIN),"
+  },
+  {
+    "fixture": "measured_records_marks_a_failure_and_passes_it_on",
+    "file": "crates/bfi-run/src/measured.rs",
+    "from": "answered: result.is_ok(),",
+    "to": "answered: true,"
+  }
+]
