@@ -9,6 +9,8 @@ use crate::state::State;
 pub struct Outcome {
     /// The state the run ended in.
     pub ended: State,
+    /// Every state the run was in, in the order it entered them.
+    pub visited: Vec<State>,
     /// The names of the changes that were applied and verified.
     pub held: Vec<String>,
     /// The changes that failed, each by name with its reason.
