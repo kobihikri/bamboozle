@@ -1,0 +1,68 @@
+[
+  {
+    "fixture": "each_vendor_answers_its_name_hosts_and_licence",
+    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "from": "WORDS.split_whitespace().next().unwrap_or_default()",
+    "to": "WORDS.split_whitespace().last().unwrap_or_default()"
+  },
+  {
+    "fixture": "each_vendor_answers_its_name_hosts_and_licence",
+    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "from": "host.map(str::to_string).into_iter().collect()",
+    "to": "host.map(str::to_string).into_iter().skip(usize::MAX).collect()"
+  },
+  {
+    "fixture": "offers_are_one_per_filament_for_the_printers_set_up",
+    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "from": "families.find(|family| carries(word, family))",
+    "to": "families.find(|family| !carries(word, family))"
+  },
+  {
+    "fixture": "offers_are_one_per_filament_for_the_printers_set_up",
+    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "from": "let its = its.filter(|(_, name)| entry.printers.contains(name));",
+    "to": "let its = its.filter(|(_, name)| !name.is_empty());"
+  },
+  {
+    "fixture": "offers_are_one_per_filament_for_the_printers_set_up",
+    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "from": "offer.nozzles.extend((!listed).then(|| nozzle.clone()));",
+    "to": "offer.nozzles.extend((listed || !listed).then(|| nozzle.clone()));"
+  },
+  {
+    "fixture": "offers_are_one_per_filament_for_the_printers_set_up",
+    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "from": "Ok((offers, size(index)))",
+    "to": "Ok((offers, u64::MIN))"
+  },
+  {
+    "fixture": "a_preset_is_named_in_the_promised_form_and_inherits_as_published",
+    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "from": "[bare, material.to_string()][usize::from(own)].clone()",
+    "to": "[bare, material.to_string()][usize::from(!own)].clone()"
+  },
+  {
+    "fixture": "a_preset_is_named_in_the_promised_form_and_inherits_as_published",
+    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "from": "let renamed = preset_to_json(&preset.with_text(NAME_KEY, name));",
+    "to": "let renamed = preset_to_json(&preset.with_text(INHERITS_KEY, name));"
+  },
+  {
+    "fixture": "a_preset_is_named_in_the_promised_form_and_inherits_as_published",
+    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "from": "let inherits = preset.text(INHERITS_KEY).unwrap_or_default().to_string();",
+    "to": "let inherits = preset.text(NAME_KEY).unwrap_or_default().to_string();"
+  },
+  {
+    "fixture": "a_preset_is_named_in_the_promised_form_and_inherits_as_published",
+    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "from": "Ok((made, size(&stored)))",
+    "to": "Ok((made, u64::MIN))"
+  },
+  {
+    "fixture": "a_package_of_another_shape_is_refused_with_a_reason",
+    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "from": ".ok_or_else(foreign)",
+    "to": ".ok_or_else(foreign).or(Ok(package.bytes.as_slice()))"
+  }
+]

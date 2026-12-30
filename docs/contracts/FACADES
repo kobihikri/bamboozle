@@ -16,6 +16,7 @@ bamboozle-run facade Glyphs
 bamboozle-tui facade draw
 
 bamboozle-catalogue legacy SiteCatalogue
+bamboozle-catalogue facade Polymaker
 bamboozle-preset legacy BASE_ID_KEY
 bamboozle-preset legacy CatalogueSource
 bamboozle-preset legacy Changes

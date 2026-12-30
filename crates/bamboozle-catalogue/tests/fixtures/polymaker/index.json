@@ -1,0 +1,73 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-12-10T07:26:36.239Z",
+  "materials": ["PolyLite PLA", "Polymaker HT-PLA", "Polymaker PETG"],
+  "brands": ["BBL"],
+  "models": ["H2D", "X1"],
+  "slicers": ["BambuStudio", "OrcaSlicer"],
+  "presets": [
+    {
+      "material": "PolyLite PLA",
+      "brand": "BBL",
+      "model": "H2D",
+      "slicer": "BambuStudio",
+      "path": "preset/PolyLite PLA/BBL/H2D/BambuStudio/PolyLite PLA @BBL H2D.json",
+      "filename": "PolyLite PLA @BBL H2D.json",
+      "updatedAt": "2026-08-14T15:28:59+08:00",
+      "compatiblePrinters": [
+        { "brand": "BBL", "model": "H2D", "fullName": "Bambu Lab H2D 0.4 nozzle" },
+        { "brand": "BBL", "model": "H2D", "fullName": "Bambu Lab H2D 0.6 nozzle" }
+      ]
+    },
+    {
+      "material": "PolyLite PLA",
+      "brand": "BBL",
+      "model": "H2D",
+      "slicer": "OrcaSlicer",
+      "path": "preset/PolyLite PLA/BBL/H2D/OrcaSlicer/PolyLite PLA @BBL H2D.json",
+      "filename": "PolyLite PLA @BBL H2D.json",
+      "updatedAt": "2026-08-14T15:28:59+08:00",
+      "compatiblePrinters": [
+        { "brand": "BBL", "model": "H2D", "fullName": "Bambu Lab H2D 0.8 nozzle" }
+      ]
+    },
+    {
+      "material": "PolyLite PLA",
+      "brand": "BBL",
+      "model": "H2S",
+      "slicer": "BambuStudio",
+      "path": "preset/PolyLite PLA/BBL/H2S/BambuStudio/PolyLite PLA @BBL H2S.json",
+      "filename": "PolyLite PLA @BBL H2S.json",
+      "updatedAt": "2026-08-14T15:28:59+08:00",
+      "compatiblePrinters": [
+        { "brand": "BBL", "model": "H2S", "fullName": "Bambu Lab H2S 0.4 nozzle" },
+        { "brand": "BBL", "model": "H2D", "fullName": "Bambu Lab H2D 0.4 nozzle" }
+      ]
+    },
+    {
+      "material": "Polymaker PETG",
+      "brand": "BBL",
+      "model": "X1",
+      "slicer": "BambuStudio",
+      "path": "preset/Polymaker PETG/BBL/X1/BambuStudio/Polymaker PETG @BBL X1.json",
+      "filename": "Polymaker PETG @BBL X1.json",
+      "updatedAt": "2026-08-14T15:28:59+08:00",
+      "compatiblePrinters": [
+        { "brand": "BBL", "model": "X1C", "fullName": "Bambu Lab X1 Carbon 0.4 nozzle" }
+      ]
+    },
+    {
+      "material": "Polymaker HT-PLA",
+      "brand": "BBL",
+      "model": "H2D",
+      "slicer": "BambuStudio",
+      "path": "preset/Polymaker HT-PLA/BBL/H2D/BambuStudio/Polymaker HT-PLA @BBL H2D.json",
+      "filename": "Polymaker HT-PLA @BBL H2D.json",
+      "updatedAt": "2026-08-14T15:28:59+08:00",
+      "compatiblePrinters": [
+        { "brand": "BBL", "model": "H2D", "fullName": "Bambu Lab H2D 0.4 nozzle" }
+      ],
+      "missingExtruderVariants": ["Direct Drive High Flow"]
+    }
+  ]
+}
