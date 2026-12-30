@@ -9,6 +9,7 @@ pub const ANNOUNCE: &str = "face.announce";
 pub const CHOOSE: &str = "face.choose";
 pub const REVIEW: &str = "face.review";
 pub const CLOSE: &str = "face.close_studio";
+pub const RETRY: &str = "face.retry";
 pub const RESULT: &str = "face.result";
 
 impl Face for Script {
@@ -29,6 +30,10 @@ impl Face for Script {
     fn close_studio(&self) -> bool {
         self.note(CLOSE);
         !self.running.borrow().is_empty()
+    }
+    fn retry(&self, _reason: &str) -> bool {
+        self.note(RETRY);
+        self.retries.borrow_mut().pop_front().unwrap_or(false)
     }
     fn show(&self, _record: &Record) {}
     fn result(&self, _outcome: &Outcome) {

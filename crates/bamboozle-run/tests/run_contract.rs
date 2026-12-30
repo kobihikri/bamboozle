@@ -7,6 +7,8 @@ mod support;
 mod records;
 #[path = "run_contract/result.rs"]
 mod result;
+#[path = "run_contract/retries.rs"]
+mod retries;
 #[path = "run_contract/states.rs"]
 mod states;
 #[path = "run_contract/waits.rs"]

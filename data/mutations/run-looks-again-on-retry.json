@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_failed_look_is_tried_again_when_the_face_asks",
+    "file": "crates/bamboozle-run/src/retry.rs",
+    "from": "again.then(|| {",
+    "to": "(!again).then(|| {"
+  },
+  {
+    "fixture": "a_run_whose_locator_finds_no_studio_ends_failed_with_its_reason",
+    "file": "crates/bamboozle-run/src/retry.rs",
+    "from": "again.then(|| {",
+    "to": "(!again).then(|| {"
+  }
+]

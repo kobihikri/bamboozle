@@ -3,7 +3,7 @@
 use bamboozle_run::{Offer, State, Task, Tick, Verdict};
 
 use crate::support::script::{self, Script};
-use crate::support::script_face::{ANNOUNCE, CHOOSE, REVIEW};
+use crate::support::script_face::{ANNOUNCE, CHOOSE, RETRY, REVIEW};
 use crate::support::script_studio::{APPLY, VERIFY};
 use crate::support::script_vendor::{preset_name, PACKAGE};
 
@@ -172,5 +172,5 @@ fn a_run_whose_locator_finds_no_studio_ends_failed_with_its_reason() {
         [State::Starting, State::Looking, State::Failed]
     );
     assert_eq!(reasons, [script::NO_STUDIO]);
-    assert_eq!(world.said(), [script::FIND]);
+    assert_eq!(world.said(), [script::FIND, RETRY]);
 }

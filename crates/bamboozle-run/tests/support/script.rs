@@ -7,6 +7,8 @@ use bamboozle_run::{
     Task, Tick, Verdict,
 };
 
+use super::script_face::RETRY;
+
 pub const NO_STUDIO: &str = "the stand-in locator found no Studio";
 pub const FIND: &str = "locator.find";
 pub const PRINTERS: &str = "locator.printers";
@@ -31,6 +33,9 @@ pub struct Script {
     pub choices: RefCell<VecDeque<Vec<Tick>>>,
     /// What the person says to each plan; none left means quit.
     pub verdicts: RefCell<VecDeque<Verdict>>,
+    /// What the person says to each failure shown; none left means no. A
+    /// missing Studio is there once the person has been asked.
+    pub retries: RefCell<VecDeque<bool>>,
     /// Whether Studio runs, each time the run asks; none left means closed.
     pub running: RefCell<VecDeque<bool>>,
     /// The presets whose writing fails.
@@ -77,7 +82,8 @@ pub fn refusal(reason: &str) -> Refusal {
 impl StudioLocator for Script {
     fn find(&self) -> Answer<Studio> {
         self.note(FIND);
-        if self.no_studio {
+        let asked = self.said().iter().any(|call| call == RETRY);
+        if self.no_studio && !asked {
             return Err(refusal(NO_STUDIO));
         }
         let studio = Studio {

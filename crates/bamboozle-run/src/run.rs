@@ -5,6 +5,7 @@ use crate::look::look;
 use crate::machine::next;
 use crate::outcome::Outcome;
 use crate::ports::Ports;
+use crate::retry::retry;
 use crate::review::review;
 use crate::state::State;
 use crate::task::Task;
@@ -22,6 +23,7 @@ const HANDLERS: &[(State, Handler)] = &[
     (State::WaitingForStudio, wait),
     (State::Applying, apply),
     (State::Verifying, verify),
+    (State::Failed, retry),
 ];
 
 /// What one state does to the walk, answering the event that moves it on.
