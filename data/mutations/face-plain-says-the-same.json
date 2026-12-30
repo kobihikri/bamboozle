@@ -1,0 +1,44 @@
+[
+  {
+    "fixture": "both_faces_say_the_same_sentences_for_the_same_run",
+    "file": "crates/bamboozle-cli/src/face_plain.rs",
+    "from": "(self.say)(&sentences::within(folder));",
+    "to": "drop(folder);"
+  },
+  {
+    "fixture": "both_faces_say_the_same_sentences_for_the_same_run",
+    "file": "crates/bamboozle-cli/src/face_guided.rs",
+    "from": "says: sentences::said(record),",
+    "to": "says: record.port.to_string(),"
+  },
+  {
+    "fixture": "plain_lines_never_wait_for_a_key",
+    "file": "crates/bamboozle-cli/src/face_plain.rs",
+    "from": "Some(self.ticks.clone())",
+    "to": "Some(Vec::new())"
+  },
+  {
+    "fixture": "the_guided_face_moves_ticks_and_leaves_by_its_keys",
+    "file": "crates/bamboozle-cli/src/choosing.rs",
+    "from": "ticked[*at] = !ticked[*at];",
+    "to": "ticked[*at] = true;"
+  },
+  {
+    "fixture": "the_guided_face_moves_ticks_and_leaves_by_its_keys",
+    "file": "crates/bamboozle-cli/src/choosing.rs",
+    "from": "return None;",
+    "to": "return Some(Vec::new());"
+  },
+  {
+    "fixture": "each_face_asks_to_close_studio_and_to_try_again",
+    "file": "crates/bamboozle-cli/src/face_guided.rs",
+    "from": "self.pressed(&[AGAIN, LEAVE]) == AGAIN",
+    "to": "self.pressed(&[AGAIN, LEAVE]) == LEAVE"
+  },
+  {
+    "fixture": "each_face_asks_to_close_studio_and_to_try_again",
+    "file": "crates/bamboozle-cli/src/face_plain.rs",
+    "from": "(self.say)(&sentences::failed(reason));",
+    "to": "drop(reason);"
+  }
+]

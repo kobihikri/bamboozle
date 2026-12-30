@@ -114,3 +114,5 @@ bamboozle-tui facade Family
 bamboozle-tui facade Row
 bamboozle-tui facade Marks
 bamboozle-tui facade Manner
+bamboozle-cli facade Guided
+bamboozle-cli facade Plain

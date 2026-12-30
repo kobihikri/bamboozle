@@ -59,7 +59,9 @@ version = "0.4.1"
 dependencies = [
  "bamboozle-catalogue",
  "bamboozle-preset",
+ "bamboozle-run",
  "bamboozle-studio",
+ "bamboozle-tui",
  "crossterm",
 ]
 
