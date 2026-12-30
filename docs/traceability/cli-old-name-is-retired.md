@@ -8,4 +8,4 @@
 
 **Carried with it.** Every end-to-end test starts the command as `bamboozle`; `cli_dry_run_exit_codes` expects the usage under that name. `cli_platform.rs` and `cli_verify.rs` changed only in the name of the binary they start.
 
-**Bound.** The crate folders and the repository are still named for the first capability (`bfi-*`, bambu-filament-profile-importer); only the command is renamed.
+**Bound.** This promise covers the command's name alone. The crate folders (`bamboozle-*`) and the repository (`bamboozle`) have since been renamed too; neither still carries the name of the first capability.
