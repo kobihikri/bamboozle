@@ -1,0 +1,32 @@
+[
+  {
+    "fixture": "every_port_call_leaves_one_record_in_call_order",
+    "file": "crates/bamboozle-run/src/call.rs",
+    "from": "ports.face.show(record);",
+    "to": "ports.face.show(&Record::default());"
+  },
+  {
+    "fixture": "every_port_call_leaves_one_record_in_call_order",
+    "file": "crates/bamboozle-run/src/call.rs",
+    "from": "let name = NAMES.split_whitespace().nth(asked as usize);",
+    "to": "let name = NAMES.split_whitespace().nth(asked as usize + usize::from(true));"
+  },
+  {
+    "fixture": "a_record_carries_the_clocks_microseconds_and_the_calls_bytes",
+    "file": "crates/bamboozle-run/src/call.rs",
+    "from": "let micros = ports.clock.now().saturating_sub(started);",
+    "to": "let micros = started;"
+  },
+  {
+    "fixture": "a_record_carries_the_clocks_microseconds_and_the_calls_bytes",
+    "file": "crates/bamboozle-run/src/call.rs",
+    "from": "bytes: answer.as_ref().map_or(u64::MIN, |(_, bytes)| *bytes),",
+    "to": "bytes: u64::MIN,"
+  },
+  {
+    "fixture": "a_failed_call_is_recorded_as_failed_with_its_reason",
+    "file": "crates/bamboozle-run/src/call.rs",
+    "from": "answered: answer.is_ok(),",
+    "to": "answered: true,"
+  }
+]

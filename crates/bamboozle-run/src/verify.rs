@@ -1,4 +1,5 @@
 use crate::apply::named;
+use crate::call::{call, Asked};
 use crate::event::Event;
 use crate::walk::Walk;
 
@@ -22,8 +23,9 @@ pub(crate) fn verify(walk: &mut Walk) -> Option<Event> {
 /// The writer's answer per change; a refusal is kept with its reason and
 /// counts as nothing held.
 fn answers(walk: &mut Walk) -> Vec<bool> {
-    match walk.ports.writer.verify(&walk.studio, &walk.plan) {
-        Ok((kept, _)) => kept,
+    let asked = || walk.ports.writer.verify(&walk.studio, &walk.plan);
+    match call(walk.ports, Asked::Verify, asked) {
+        Ok(kept) => kept,
         Err(refusal) => {
             walk.failed.push((VERIFYING.to_string(), refusal));
             Vec::new()

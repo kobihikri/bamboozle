@@ -9,6 +9,8 @@ use crate::port_studio_locator::StudioLocator;
 /// The strategies one run is composed of, chosen at the composition site.
 /// Contract: docs/contracts/run.md
 pub struct Ports<'a> {
+    /// The name of the strategy chosen for each port, by the port's name.
+    pub strategies: &'a [(&'static str, &'static str)],
     pub locator: &'a dyn StudioLocator,
     /// One catalogue per vendor the run offers.
     pub catalogues: &'a [&'a dyn Catalogue],

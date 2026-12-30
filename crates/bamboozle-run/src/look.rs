@@ -1,3 +1,4 @@
+use crate::call::{call, Asked};
 use crate::event::Event;
 use crate::offer::Offer;
 use crate::package::Package;
@@ -29,7 +30,8 @@ fn read(walk: &mut Walk) -> Result<(), Refusal> {
     let vendors = walk.ports.catalogues.iter();
     let shelves = vendors.map(|vendor| gather(walk, *vendor, &printers));
     let shelves: Result<Vec<Shelf>, Refusal> = shelves.collect();
-    let (installed, _) = walk.ports.recorder.installed(&studio)?;
+    let asked = || walk.ports.recorder.installed(&studio);
+    let installed = call(walk.ports, Asked::Installed, asked)?;
     stock(walk, shelves?);
     walk.installed = installed;
     walk.studio = studio;
@@ -50,8 +52,10 @@ fn stock(walk: &mut Walk, shelves: Vec<Shelf>) {
 }
 
 fn studio(walk: &Walk) -> Result<(Studio, Vec<Printer>), Refusal> {
-    let (studio, _) = walk.ports.locator.find()?;
-    let (printers, _) = walk.ports.locator.printers(&studio)?;
+    let ports = walk.ports;
+    let studio = call(ports, Asked::Find, || ports.locator.find())?;
+    let asked = || ports.locator.printers(&studio);
+    let printers = call(ports, Asked::Printers, asked)?;
     Ok((studio, printers))
 }
 
@@ -61,7 +65,9 @@ fn gather(walk: &Walk, vendor: &dyn Catalogue, printers: &[Printer]) -> Result<S
     let ports = walk.ports;
     let whose = ports.acquisition.whose(vendor);
     ports.face.announce(&vendor.hosts(), &whose);
-    let (package, _) = ports.acquisition.package(vendor)?;
-    let (offers, _) = vendor.offers(&package, printers)?;
+    let fetched = || ports.acquisition.package(vendor);
+    let package = call(ports, Asked::Package, fetched)?;
+    let read = || vendor.offers(&package, printers);
+    let offers = call(ports, Asked::Offers, read)?;
     Ok((package, offers))
 }

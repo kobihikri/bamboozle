@@ -40,7 +40,8 @@ impl PresetWriter for Script {
 }
 
 impl Recorder for Script {
-    fn keep(&self, _record: &Record) -> Result<(), Refusal> {
+    fn keep(&self, record: &Record) -> Result<(), Refusal> {
+        self.kept.borrow_mut().push(record.clone());
         Ok(())
     }
     fn path(&self) -> PathBuf {

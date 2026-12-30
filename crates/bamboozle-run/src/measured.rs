@@ -19,6 +19,7 @@ pub fn measured<T, E>(
         micros: started.elapsed().as_micros(),
         bytes,
         answered: result.is_ok(),
+        ..Record::default()
     };
     (result, record)
 }

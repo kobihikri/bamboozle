@@ -8,6 +8,8 @@ pub const WHOSE: &str = "the stand-in manufacturer's own files";
 pub const PACKAGE: &str = "acquisition.package";
 pub const OFFERS: &str = "catalogue.offers";
 pub const PRESET: &str = "catalogue.preset";
+/// The bytes the stand-in says its package moved.
+pub const PACKAGE_BYTES: u64 = 4096;
 const PACKAGE_NAME: &str = "stand-in.zip";
 const INHERITED: &str = "Generic stand-in";
 
@@ -59,7 +61,7 @@ impl Acquisition for Script {
             bytes: Vec::new(),
             source: HOST.to_string(),
         };
-        Ok((package, NO_BYTES))
+        Ok((package, PACKAGE_BYTES))
     }
     fn whose(&self, _vendor: &dyn Catalogue) -> String {
         WHOSE.to_string()

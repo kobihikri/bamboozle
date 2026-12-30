@@ -1,3 +1,4 @@
+use crate::call::{call, Asked};
 use crate::change::Change;
 use crate::plan::Plan;
 use crate::preset::Preset;
@@ -39,8 +40,8 @@ fn wanted(walk: &Walk) -> Vec<Result<Preset, Refusal>> {
 fn preset(walk: &Walk, tick: &Tick) -> Option<Result<Preset, Refusal>> {
     let owner = *walk.owners.get(tick.offer)?;
     let (vendor, package) = (walk.ports.catalogues[owner], &walk.packages[owner]);
-    let asked = vendor.preset(package, (&walk.offers[tick.offer], &tick.nozzle));
-    Some(asked.map(|(preset, _)| preset))
+    let asked = || vendor.preset(package, (&walk.offers[tick.offer], &tick.nozzle));
+    Some(call(walk.ports, Asked::Preset, asked))
 }
 
 /// The installed presets the ticks no longer ask for.

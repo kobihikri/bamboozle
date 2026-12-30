@@ -1,10 +1,10 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::path::PathBuf;
 
 use bamboozle_run::{
-    run, Answer, Catalogue, Clock, Offer, Outcome, Ports, Printer, Refusal, Studio, StudioLocator,
-    Task, Tick, Verdict,
+    run, Answer, Catalogue, Clock, Offer, Outcome, Ports, Printer, Record, Refusal, Studio,
+    StudioLocator, Task, Tick, Verdict,
 };
 
 use super::script_face::RETRY;
@@ -15,7 +15,11 @@ pub const PRINTERS: &str = "locator.printers";
 pub const IS_RUNNING: &str = "locator.is_running";
 pub const FOLDER: &str = "stand-in-studio";
 pub const NO_BYTES: u64 = 0;
-const NO_TIME: u128 = 0;
+pub const STRATEGY: &str = "stand-in";
+/// The ports the stand-in names its strategy for.
+const PORTS: &str = "locator acquisition catalogue recorder writer";
+/// How far the stand-in clock moves each time it is read.
+pub const STEP: u128 = 7;
 
 /// One scripted world: what each port answers when the run asks, and a log
 /// of what the run asked, in order.
@@ -42,13 +46,22 @@ pub struct Script {
     pub failing: Vec<String>,
     /// Every call the run made, in order.
     pub calls: RefCell<Vec<String>>,
+    /// Every record the run asked the recorder to keep, in order.
+    pub kept: RefCell<Vec<Record>>,
+    /// Every record the run showed the person, in order.
+    pub shown: RefCell<Vec<Record>>,
+    /// The last time the clock answered.
+    pub time: Cell<u128>,
 }
 
 impl Script {
     /// Runs the task with this script playing every port.
     pub fn run(&self, task: &Task) -> Outcome {
         let vendors: &[&dyn Catalogue] = &[self];
+        let named = PORTS.split_whitespace().map(|port| (port, STRATEGY));
+        let strategies: Vec<_> = named.collect();
         let ports = Ports {
+            strategies: &strategies,
             locator: self,
             catalogues: vendors,
             acquisition: self,
@@ -105,6 +118,7 @@ impl StudioLocator for Script {
 
 impl Clock for Script {
     fn now(&self) -> u128 {
-        NO_TIME
+        self.time.set(self.time.get() + STEP);
+        self.time.get()
     }
 }

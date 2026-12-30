@@ -1,3 +1,4 @@
+use crate::call::{call, Asked};
 use crate::change::Change;
 use crate::event::Event;
 use crate::walk::Walk;
@@ -9,7 +10,8 @@ use crate::walk::Walk;
 pub(crate) fn apply(walk: &mut Walk) -> Option<Event> {
     let changes = walk.plan.changes.clone();
     for change in &changes {
-        let written = walk.ports.writer.apply(&walk.studio, change);
+        let asked = || walk.ports.writer.apply(&walk.studio, change);
+        let written = call(walk.ports, Asked::Apply, asked);
         if let Err(refusal) = written {
             walk.failed.push((named(change).to_string(), refusal));
         }

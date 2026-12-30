@@ -1,3 +1,4 @@
+use crate::call::{call, Asked};
 use crate::event::Event;
 use crate::walk::Walk;
 
@@ -16,6 +17,7 @@ pub(crate) fn wait(walk: &mut Walk) -> Option<Event> {
 /// Whether Studio is seen closed; an answer that cannot be read counts as
 /// running, so nothing is written on a guess.
 pub(crate) fn closed(walk: &Walk) -> bool {
-    let asked = walk.ports.locator.is_running();
-    matches!(asked, Ok((false, _)))
+    let asked = || walk.ports.locator.is_running();
+    let runs = call(walk.ports, Asked::IsRunning, asked);
+    matches!(runs, Ok(false))
 }

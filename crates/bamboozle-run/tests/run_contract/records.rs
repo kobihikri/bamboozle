@@ -1,1 +1,76 @@
-//! Tests of the run contract arrive with the steps that owe them.
+//! What a run records of its calls: clauses RUN-9 to RUN-11, CLK-1 and CLK-2.
+
+use bamboozle_run::{Record, Task, Verdict};
+
+use crate::states::{tick, two_offers, FIRST};
+use crate::support::script::{self, Script, STEP};
+use crate::support::script_vendor::{PACKAGE, PACKAGE_BYTES};
+
+/// The ports whose calls are recorded; the face is not one of them.
+const RECORDED: [&str; 5] = [
+    "locator.",
+    "acquisition.",
+    "catalogue.",
+    "recorder.",
+    "writer.",
+];
+
+/// A whole run with one change approved: every port is asked something.
+fn whole_run() -> Script {
+    let world = two_offers();
+    world.choices.replace([tick(FIRST)].into());
+    world.verdicts.replace([Verdict::Approved].into());
+    world.run(&Task::default());
+    world
+}
+
+/// The call a record stands for, spelled as the stand-in logs its calls.
+fn spelled(record: &Record) -> String {
+    [record.port, record.operation].join(".")
+}
+
+// contract: RUN-9, RUN-11
+#[test]
+fn every_port_call_leaves_one_record_in_call_order() {
+    let world = whole_run();
+
+    let said = world.said();
+    let to_a_port = |call: &&String| RECORDED.iter().any(|port| call.starts_with(port));
+    let made: Vec<&String> = said.iter().filter(to_a_port).collect();
+    let kept: Vec<String> = world.kept.borrow().iter().map(spelled).collect();
+    assert_eq!(kept.iter().collect::<Vec<_>>(), made);
+    assert_eq!(*world.shown.borrow(), *world.kept.borrow());
+    assert!(world
+        .kept
+        .borrow()
+        .iter()
+        .all(|record| record.strategy == script::STRATEGY));
+}
+
+// contract: RUN-10, CLK-1, CLK-2
+#[test]
+fn a_record_carries_the_clocks_microseconds_and_the_calls_bytes() {
+    let world = whole_run();
+
+    let kept = world.kept.borrow();
+    let fetched = kept.iter().find(|record| spelled(record) == PACKAGE);
+    assert!(kept.iter().all(|record| record.micros == STEP));
+    assert_eq!(fetched.map(|record| record.bytes), Some(PACKAGE_BYTES));
+}
+
+// contract: RUN-10
+#[test]
+fn a_failed_call_is_recorded_as_failed_with_its_reason() {
+    let world = Script {
+        no_studio: true,
+        ..Script::default()
+    };
+
+    world.run(&Task::default());
+
+    let kept = world.kept.borrow();
+    let reasons: Vec<Option<&str>> = kept.iter().map(|record| record.reason.as_deref()).collect();
+    assert_eq!(reasons, [Some(script::NO_STUDIO)]);
+    assert!(kept.iter().all(|record| !record.answered));
+    assert!(kept.iter().all(|record| record.bytes == script::NO_BYTES));
+}
