@@ -7,7 +7,7 @@ use crate::walk::Walk;
 /// touches, and moves on by what the person says to it.
 pub(crate) fn review(walk: &mut Walk) -> Option<Event> {
     walk.plan = plan_of(walk);
-    let said = walk.ports.face.review(&walk.plan, &walk.folder);
+    let said = walk.ports.face.review(&walk.plan, &walk.studio.filaments);
     Some(match said {
         Verdict::Approved => Event::Approved,
         Verdict::Back => Event::WentBack,

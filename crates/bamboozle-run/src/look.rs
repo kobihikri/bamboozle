@@ -32,7 +32,7 @@ fn read(walk: &mut Walk) -> Result<(), Refusal> {
     let (installed, _) = walk.ports.recorder.installed(&studio)?;
     stock(walk, shelves?);
     walk.installed = installed;
-    walk.folder = studio.filaments;
+    walk.studio = studio;
     Ok(())
 }
 

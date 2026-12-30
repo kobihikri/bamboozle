@@ -3,6 +3,7 @@
 //! table, as `docs/design/algorithm.md` declares.
 
 mod answer;
+mod apply;
 mod change;
 mod choose;
 mod event;
@@ -37,6 +38,7 @@ mod studio;
 mod task;
 mod tick;
 mod verdict;
+mod verify;
 mod walk;
 
 pub use answer::Answer;

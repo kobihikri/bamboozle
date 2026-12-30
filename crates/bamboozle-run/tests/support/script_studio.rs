@@ -26,6 +26,7 @@ impl Script {
 impl PresetWriter for Script {
     fn apply(&self, _studio: &Studio, change: &Change) -> Answer<Files> {
         self.note(APPLY);
+        self.note(change_name(change));
         if self.fails(change) {
             return Err(refusal(WRITE_FAILED));
         }

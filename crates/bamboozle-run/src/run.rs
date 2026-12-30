@@ -1,3 +1,4 @@
+use crate::apply::apply;
 use crate::choose::choose;
 use crate::event::Event;
 use crate::look::look;
@@ -7,6 +8,7 @@ use crate::ports::Ports;
 use crate::review::review;
 use crate::state::State;
 use crate::task::Task;
+use crate::verify::verify;
 use crate::walk::Walk;
 
 /// What each state does, answering the event that moves the run on. A state
@@ -16,6 +18,8 @@ const HANDLERS: &[(State, Handler)] = &[
     (State::Looking, look),
     (State::Choosing, choose),
     (State::Reviewing, review),
+    (State::Applying, apply),
+    (State::Verifying, verify),
 ];
 
 /// What one state does to the walk, answering the event that moves it on.

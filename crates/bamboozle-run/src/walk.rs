@@ -6,6 +6,7 @@ use crate::plan::Plan;
 use crate::ports::Ports;
 use crate::refusal::Refusal;
 use crate::state::State;
+use crate::studio::Studio;
 use crate::tick::Tick;
 
 /// One run in progress: its ports and what it has gathered so far.
@@ -15,8 +16,8 @@ pub(crate) struct Walk<'a> {
     pub visited: Vec<State>,
     /// What failed, by name, with its reason.
     pub failed: Vec<(String, Refusal)>,
-    /// The folder holding the user's own filament presets.
-    pub folder: PathBuf,
+    /// The Studio found, with the folder of the user's own filament presets.
+    pub studio: Studio,
     /// Each vendor's package, in the order of the catalogues.
     pub packages: Vec<Package>,
     /// What the vendors offer for the printers found.
@@ -34,11 +35,13 @@ pub(crate) struct Walk<'a> {
 impl<'a> Walk<'a> {
     /// A run that has not yet left its first state.
     pub fn starting(ports: &'a Ports<'a>) -> Walk<'a> {
+        let (data, filaments) = (PathBuf::new(), PathBuf::new());
+        let nowhere = Studio { data, filaments };
         Walk {
             ports,
             visited: vec![State::Starting],
             failed: Vec::new(),
-            folder: PathBuf::new(),
+            studio: nowhere,
             packages: Vec::new(),
             offers: Vec::new(),
             owners: Vec::new(),
