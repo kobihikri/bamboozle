@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "the_result_of_a_dry_run_says_that_nothing_was_written",
+    "file": "crates/bamboozle-tui/src/ending.rs",
+    "from": "let did = DID[usize::from(view.manner.dry_run)];",
+    "to": "let did = DID[usize::MIN];"
+  },
+  {
+    "fixture": "the_result_of_a_dry_run_says_that_nothing_was_written",
+    "file": "crates/bamboozle-tui/src/own_words.rs",
+    "from": "(State::Done, ended),",
+    "to": "(State::Left, ended),"
+  }
+]

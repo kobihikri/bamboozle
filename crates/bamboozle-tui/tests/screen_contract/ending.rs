@@ -2,7 +2,7 @@
 //! Studio runs.
 
 use bamboozle_run::State;
-use bamboozle_tui::{Call, View};
+use bamboozle_tui::{Call, Manner, View};
 
 use crate::{drawn, rows};
 
@@ -18,6 +18,11 @@ const PLANNED: usize = 3;
 const COLUMN: usize = 76;
 const BYTES: u64 = 512;
 const MILLIS: u64 = 38;
+/// What the result of a dry run ends its sentence with, how it begins, and
+/// how it counts the changes it did not write.
+const WROTE_NOTHING: &str = "nothing was written.";
+const ENDED: &str = "Done";
+const WOULD: &str = "3 planned · 3 would be done · 0 failed";
 
 /// A call that has finished, with its figures.
 fn wrote(says: &str) -> Call {
@@ -100,4 +105,26 @@ fn the_audit_lines_open_behind_one_key() {
     assert!(!line(&summary, "d details").is_empty());
     assert!(line(&details, WROTE_NEXT).ends_with("38 ms"));
     assert!(line(&details, "Not touched").ends_with(UNTOUCHED));
+}
+
+// contract: SCR-24
+#[test]
+fn the_result_of_a_dry_run_says_that_nothing_was_written() {
+    let wrote = View {
+        planned: PLANNED,
+        ..View::at(State::Done)
+    };
+    let manner = Manner {
+        dry_run: true,
+        ..Manner::default()
+    };
+    let dry = View {
+        manner,
+        ..wrote.clone()
+    };
+
+    assert!(line(&dry, WROTE_NOTHING).starts_with(ENDED));
+    assert!(!line(&dry, WOULD).is_empty());
+    assert!(line(&wrote, WROTE_NOTHING).is_empty());
+    assert!(line(&wrote, WOULD).is_empty());
 }

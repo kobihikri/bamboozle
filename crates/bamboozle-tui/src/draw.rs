@@ -4,11 +4,12 @@ use bamboozle_run::State;
 use ratatui::layout::Rect;
 
 use crate::applying::applying;
-use crate::choosing::{changes, choosing, question};
+use crate::choosing::choosing;
 use crate::chrome::chrome;
 use crate::ending::ending;
 use crate::looking::looking;
-use crate::reviewing::{reviewing, waiting, words};
+use crate::own_words::words_of;
+use crate::reviewing::{reviewing, waiting};
 use crate::small::{ask, tightness, too_small, NO_CHANGES, NO_HELPER};
 use crate::view::View;
 
@@ -36,8 +37,6 @@ const LEFT_GOES: &[(State, u16)] = &[
     (State::Reviewing, NO_CHANGES),
 ];
 
-const HELPER: &str = "Nothing is lost if you stop now.";
-
 /// Draws one state's own part into the body of the frame.
 type Body = fn(&View, Rect, &mut Frame);
 
@@ -63,18 +62,4 @@ fn says(view: &View, tight: u16) -> (Option<String>, String, bool) {
     let kept = goes.is_none_or(|(_, at)| tight < *at);
     let left = [left].into_iter().filter(|_| kept).collect();
     (asked, left, writes)
-}
-
-/// The same words, before the window has its say.
-fn words_of(view: &View) -> (Option<String>, String, bool) {
-    if view.state == State::Applying {
-        return (None, HELPER.to_string(), false);
-    }
-    if view.state == State::Choosing {
-        return (question(view), changes(view), false);
-    }
-    if view.state == State::Reviewing {
-        return words(view);
-    }
-    Default::default()
 }
