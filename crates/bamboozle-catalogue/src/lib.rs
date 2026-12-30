@@ -2,8 +2,11 @@
 //! through the catalogue port `bamboozle-preset` declares. Nothing else in the
 //! workspace reaches the network.
 
+mod fetch;
 mod polymaker;
 mod site;
+mod site_fetch;
 
+pub use fetch::Fetch;
 pub use polymaker::Polymaker;
 pub use site::SiteCatalogue;

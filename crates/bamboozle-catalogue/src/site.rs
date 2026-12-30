@@ -15,7 +15,7 @@ const USUAL_LIMIT: u64 = 4 * 1024 * 1024;
 /// How long one file is waited for unless a catalogue is told otherwise.
 const USUAL_PATIENCE: Duration = Duration::from_secs(30);
 /// What an address reached over TLS begins with.
-const SECURE: &str = "https://";
+pub(crate) const SECURE: &str = "https://";
 /// What stands between the parts of an address.
 const BETWEEN: char = '/';
 /// The bytes of a path that are sent as they are.

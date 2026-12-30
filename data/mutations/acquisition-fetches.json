@@ -1,0 +1,44 @@
+[
+  {
+    "fixture": "fetch_answers_the_package_and_where_it_came_from",
+    "file": "crates/bamboozle-catalogue/src/fetch.rs",
+    "from": "let moved = u64::try_from(bytes.len()).unwrap_or(u64::MAX);",
+    "to": "let moved = u64::MIN;"
+  },
+  {
+    "fixture": "fetch_answers_the_package_and_where_it_came_from",
+    "file": "crates/bamboozle-catalogue/src/fetch.rs",
+    "from": "let source = [vendor.page(), vendor.package_name()].concat();",
+    "to": "let source = [vendor.page(), vendor.page()].concat();"
+  },
+  {
+    "fixture": "fetch_contacts_only_the_named_hosts",
+    "file": "crates/bamboozle-catalogue/src/fetch.rs",
+    "from": "let asked = named.then_some((self.patience, self.limit));",
+    "to": "let asked = (named || !named).then_some((self.patience, self.limit));"
+  },
+  {
+    "fixture": "fetch_contacts_only_the_named_hosts",
+    "file": "crates/bamboozle-catalogue/src/site_fetch.rs",
+    "from": ".max_redirects(u32::MIN)",
+    "to": ".max_redirects(u32::from(true))"
+  },
+  {
+    "fixture": "fetch_gives_up_at_its_limits_naming_them",
+    "file": "crates/bamboozle-catalogue/src/site_fetch.rs",
+    "from": "Error::Timeout(_) => format!(\"{TOO_SLOW} {} ms\", patience.as_millis()),",
+    "to": "Error::Timeout(_) => format!(\"{UNREACHABLE} {} ms\", patience.as_millis()),"
+  },
+  {
+    "fixture": "fetch_gives_up_at_its_limits_naming_them",
+    "file": "crates/bamboozle-catalogue/src/site_fetch.rs",
+    "from": "let body = response.body_mut().with_config().limit(limit);",
+    "to": "let body = response.body_mut().with_config().limit(limit.saturating_mul(limit));"
+  },
+  {
+    "fixture": "a_sites_refusal_is_told_apart_from_unreachable",
+    "file": "crates/bamboozle-catalogue/src/site_fetch.rs",
+    "from": "Error::StatusCode(status) => format!(\"{REFUSED} {status}\"),",
+    "to": "Error::StatusCode(status) => format!(\"{UNREACHABLE} {status}\"),"
+  }
+]
