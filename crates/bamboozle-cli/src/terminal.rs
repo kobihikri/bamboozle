@@ -1,52 +1,37 @@
-//! The checkbox screen on a real terminal: keys turned into moves and
-//! toggles of the pure screen, its lines drawn a frame at a time. The
-//! terminal is put back as it was however the screen is left.
+//! The guided screen on a real terminal. Raw mode and the alternate screen
+//! are taken when it opens and given back however it is left; a key press
+//! becomes the name the screen's footer gives it; each view is drawn by the
+//! screen crate at the size the terminal has at that moment, and drawn
+//! again whenever the window changes.
 
-use bamboozle_preset::{Screen, ScreenRow};
+use std::cell::RefCell;
+use std::io::{self, IsTerminal, Stdout, Write};
+
+use bamboozle_tui::{Canvas, View};
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use crossterm::{cursor, queue, terminal};
-use std::io::{self, IsTerminal, Write};
-use std::ops::ControlFlow;
 
-/// What the screen's banner says: the tool and its version, and what the
-/// screen is for.
-const TITLE: &str = concat!("bamboozle ", env!("CARGO_PKG_VERSION"));
-const ABOUT: &str = "Vendor filament profiles for your Bambu Studio printers";
-/// The keys that move the cursor, each with its rows down and boxes right.
-const MOVES: [(KeyCode, (isize, isize)); 4] = [
-    (KeyCode::Up, (-1, 0)),
-    (KeyCode::Down, (1, 0)),
-    (KeyCode::Left, (0, -1)),
-    (KeyCode::Right, (0, 1)),
+/// Each key acted on, and the name the screen's footer gives each, in the
+/// same order.
+const KEYS: [KeyCode; 7] = [
+    KeyCode::Up,
+    KeyCode::Down,
+    KeyCode::Char(' '),
+    KeyCode::Char('r'),
+    KeyCode::Char('q'),
+    KeyCode::Esc,
+    KeyCode::Enter,
 ];
-/// The keys that leave with nothing changed, beside Ctrl-C.
-const CANCELS: [KeyCode; 2] = [KeyCode::Esc, KeyCode::Char('q')];
+const NAMES: &str = "up down space r q esc enter";
+/// The key that interrupts when held with Control, and what it is heard
+/// as: raw mode keeps the terminal from raising the interrupt itself.
 const INTERRUPT: KeyCode = KeyCode::Char('c');
-const TOGGLE: KeyCode = KeyCode::Char(' ');
+const LEAVING: &str = "q";
 
-/// The terminal held for the screen: raw mode, the alternate screen and a
-/// hidden cursor, each undone when this is dropped.
-struct Held;
-
-impl Held {
-    fn taken() -> io::Result<Self> {
-        terminal::enable_raw_mode()?;
-        let held = Self;
-        let mut out = io::stdout();
-        queue!(out, terminal::EnterAlternateScreen, cursor::Hide)?;
-        out.flush()?;
-        Ok(held)
-    }
-}
-
-impl Drop for Held {
-    fn drop(&mut self) {
-        let mut out = io::stdout();
-        let shown = queue!(out, cursor::Show, terminal::LeaveAlternateScreen);
-        let restored = shown.and_then(|()| out.flush());
-        let cooked = terminal::disable_raw_mode();
-        debug_assert!(restored.and(cooked).is_ok(), "the terminal is put back");
-    }
+/// The terminal held for the guided screen, and the view it shows.
+pub struct Screen {
+    canvas: RefCell<Canvas<Stdout>>,
+    shown: RefCell<Option<View>>,
 }
 
 /// Whether keys can be read and a screen drawn: both ends are a terminal.
@@ -54,74 +39,79 @@ pub fn interactive() -> bool {
     io::stdin().is_terminal() && io::stdout().is_terminal()
 }
 
-/// The rows as the user left them when they applied, or nothing when they
-/// cancelled.
-pub fn picked(rows: Vec<ScreenRow>) -> io::Result<Option<Vec<ScreenRow>>> {
-    let _held = Held::taken()?;
-    let mut flow = ControlFlow::Continue(Screen::over(rows));
-    while let ControlFlow::Continue(screen) = flow {
-        flow = turn(screen)?;
-    }
-    Ok(flow.break_value().flatten())
-}
-
-/// One frame drawn and one key answered: the screen after it, or how it
-/// was left.
-fn turn(screen: Screen) -> io::Result<ControlFlow<Option<Vec<ScreenRow>>, Screen>> {
-    drawn(&screen)?;
-    let key = pressed()?;
-    Ok(after(screen, key))
-}
-
-/// The next key pressed; anything else that happens, a release or a resize
-/// among them, is no key and only draws the screen again.
-fn pressed() -> io::Result<Option<KeyEvent>> {
-    let happened = event::read()?;
-    let key = match happened {
-        Event::Key(key) => Some(key),
-        _ => None,
-    };
-    Ok(key.filter(|key| key.kind == KeyEventKind::Press))
-}
-
-/// Whether a key leaves with nothing changed.
-fn cancels(key: &KeyEvent) -> bool {
-    let interrupted = key.code == INTERRUPT && key.modifiers.contains(KeyModifiers::CONTROL);
-    interrupted || CANCELS.contains(&key.code)
-}
-
-/// The screen after one key, or how it was left.
-fn after(screen: Screen, key: Option<KeyEvent>) -> ControlFlow<Option<Vec<ScreenRow>>, Screen> {
-    let code = key.map(|key| key.code);
-    if key.as_ref().is_some_and(cancels) {
-        return ControlFlow::Break(None);
-    }
-    if code == Some(KeyCode::Enter) {
-        return ControlFlow::Break(Some(screen.into_rows()));
-    }
-    ControlFlow::Continue(stepped(screen, code))
-}
-
-/// The screen after a key that toggles or moves; any other key changes nothing.
-fn stepped(screen: Screen, code: Option<KeyCode>) -> Screen {
-    if code == Some(TOGGLE) {
-        return screen.toggled();
-    }
-    let by = MOVES.iter().find(|(moving, _)| Some(*moving) == code);
-    match by {
-        Some((_, by)) => screen.moved(*by),
-        None => screen,
-    }
-}
-
-/// One frame: the banner, the keys and the table, in the terminal's height.
-fn drawn(screen: &Screen) -> io::Result<()> {
-    let (_, height) = terminal::size()?;
+/// Wipes the terminal, so that what is drawn next is drawn whole.
+fn wiped() -> io::Result<()> {
     let mut out = io::stdout();
-    let home = cursor::MoveTo(u16::MIN, u16::MIN);
-    queue!(out, terminal::Clear(terminal::ClearType::All), home)?;
-    let frame = screen.frame((TITLE, ABOUT), usize::from(height));
-    let mut lines = frame.iter();
-    lines.try_for_each(|line| write!(out, "{line}\r\n"))?;
+    queue!(out, terminal::Clear(terminal::ClearType::All))?;
     out.flush()
+}
+
+/// The name of a key: the footer's, or nothing for a key no state acts on.
+fn named(key: &KeyEvent) -> String {
+    let interrupted = key.code == INTERRUPT && key.modifiers.contains(KeyModifiers::CONTROL);
+    let place = KEYS.iter().position(|code| *code == key.code);
+    let name = place.and_then(|place| NAMES.split_whitespace().nth(place));
+    [name.unwrap_or_default(), LEAVING][usize::from(interrupted)].to_string()
+}
+
+impl Screen {
+    /// Takes the terminal: raw mode, the alternate screen, no cursor.
+    pub fn open() -> io::Result<Self> {
+        let canvas = RefCell::new(Canvas::on(io::stdout())?);
+        terminal::enable_raw_mode()?;
+        let shown = RefCell::new(None);
+        let screen = Self { canvas, shown };
+        let mut out = io::stdout();
+        queue!(out, terminal::EnterAlternateScreen, cursor::Hide)?;
+        wiped().map(|()| screen)
+    }
+
+    /// Shows a view, and keeps it to draw again when the window changes.
+    pub fn show(&self, view: &View) {
+        self.shown.replace(Some(view.clone()));
+        drop(self.painted());
+    }
+
+    /// Draws the view last shown, at the size the terminal has now. A
+    /// terminal that cannot be drawn on cannot be told so either: the next
+    /// key read fails on it and is heard as leaving.
+    fn painted(&self) -> io::Result<()> {
+        let size = terminal::size()?;
+        let shown = self.shown.borrow();
+        let drawn = |view| self.canvas.borrow_mut().show(view, size);
+        shown.as_ref().map_or(Ok(()), drawn)
+    }
+
+    /// The name of the next key pressed. A release is no key; a change of
+    /// the window draws the same view again and is no key either.
+    pub fn key(&self) -> String {
+        loop {
+            let lost = |_| Some(LEAVING.to_string());
+            let heard = event::read().map_or_else(lost, |event| self.heard(&event));
+            if let Some(name) = heard {
+                return name;
+            }
+        }
+    }
+
+    /// What one event is heard as: a key's name, or nothing.
+    fn heard(&self, event: &Event) -> Option<String> {
+        match event {
+            Event::Key(key) => (key.kind == KeyEventKind::Press).then(|| named(key)),
+            Event::Resize(..) => {
+                drop(wiped().and_then(|()| self.painted()));
+                None
+            }
+            _ => None,
+        }
+    }
+}
+
+impl Drop for Screen {
+    fn drop(&mut self) {
+        let mut out = io::stdout();
+        let shown = queue!(out, cursor::Show, terminal::LeaveAlternateScreen);
+        drop(shown.and_then(|()| out.flush()));
+        drop(terminal::disable_raw_mode());
+    }
 }

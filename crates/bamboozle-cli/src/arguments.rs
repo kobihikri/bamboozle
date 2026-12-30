@@ -42,7 +42,7 @@ pub fn parse(words: &[&str]) -> Option<Arguments> {
     while let Some(word) = left.next() {
         asked.given(word, &mut left)?;
     }
-    (!words.is_empty()).then_some(asked)
+    Some(asked)
 }
 
 impl Arguments {

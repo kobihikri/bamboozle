@@ -5,12 +5,14 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 use std::time::Instant;
 
-use bamboozle_cli::Plain;
+use bamboozle_cli::{Guided, Plain};
 use bamboozle_run::{run, Catalogue, Clock, Face, Outcome, Ports, Task};
+use bamboozle_tui::View;
 
 use crate::arguments::{help, Arguments, DRY_RUN, HELP};
 use crate::chosen::{chosen, Chosen};
 use crate::exit::code;
+use crate::terminal::{interactive, Screen};
 
 /// The ports whose calls are recorded, and the strategy composed for each.
 const RECORDED: &str = "locator catalogue acquisition writer recorder";
@@ -47,13 +49,34 @@ pub fn guided(asked: &Arguments) -> ExitCode {
     code(&told(asked))
 }
 
-/// Composes the face, runs, shows the result, and answers how it ended.
+/// Runs on the guided screen in a terminal that can be taken, in plain
+/// lines otherwise or when asked to.
 fn told(asked: &Arguments) -> Outcome {
+    let chosen = chosen(asked);
+    let wanted = !asked.plainly() && interactive();
+    match wanted.then(Screen::open) {
+        Some(Ok(screen)) => on_screen(asked.has(DRY_RUN), &chosen, &screen),
+        _ => plainly(asked, &chosen),
+    }
+}
+
+/// Composes the guided face over the screen, runs and shows the result.
+fn on_screen(dry: bool, chosen: &Chosen, screen: &Screen) -> Outcome {
+    let (show, key) = (|view: &View| screen.show(view), || screen.key());
+    let face = Guided::new(&show, &key);
+    let outcome = ran(&face, dry, chosen);
+    face.result(&outcome);
+    outcome
+}
+
+/// Composes the plain face, runs, shows the result, and answers how it
+/// ended.
+fn plainly(asked: &Arguments, chosen: &Chosen) -> Outcome {
     let dry = asked.has(DRY_RUN);
     let mark = if dry { DRY } else { PLAINLY };
     let say = |line: &str| said(&[mark, line].concat());
     let face = Plain::new(asked.flags(), &say);
-    let outcome = ran(&face, dry, &chosen(asked));
+    let outcome = ran(&face, dry, chosen);
     if dry {
         say(&format!(
             "{} would be written; nothing was",
@@ -66,7 +89,7 @@ fn told(asked: &Arguments) -> Outcome {
 }
 
 /// Runs on the strategies chosen, each call recorded under its name.
-fn ran(face: &Plain, dry: bool, chosen: &Chosen) -> Outcome {
+fn ran(face: &dyn Face, dry: bool, chosen: &Chosen) -> Outcome {
     let strategies = composed(dry);
     let catalogues: &[&dyn Catalogue] = &[&chosen.polymaker, &chosen.esun];
     let ports = Ports {

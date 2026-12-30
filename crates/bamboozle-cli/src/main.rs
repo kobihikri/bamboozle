@@ -7,6 +7,7 @@ mod arrivals;
 mod chosen;
 mod compose;
 mod exit;
+mod terminal;
 
 use std::env;
 use std::process::ExitCode;
@@ -25,8 +26,9 @@ fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(PROGRAM_WORDS).collect();
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let versioned = (words == [VERSION_FLAG]).then(version);
-    let plainly = || arguments::parse(&words).filter(arguments::Arguments::plainly);
-    let guided = || plainly().map(|asked| compose::guided(&asked));
+    let shown = |asked: &arguments::Arguments| asked.plainly() || terminal::interactive();
+    let understood = || arguments::parse(&words).filter(shown);
+    let guided = || understood().map(|asked| compose::guided(&asked));
     let answered = versioned.or_else(guided);
     answered.unwrap_or_else(|| usage(&words))
 }
