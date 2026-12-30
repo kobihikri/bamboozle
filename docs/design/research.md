@@ -53,12 +53,14 @@ Ueeshop platform). Section 2, General Conditions, says: "You agree not to
 reproduce, duplicate, copy, sell, resell or exploit any portion of the
 Service ... without express written permission by us." Nothing on the
 download page itself grants more than "free, no account needed". The
-"Intellectual Property Rights" page is empty. What follows for the tool:
-it must never carry or republish eSUN's files; at most it fetches the
-package from eSUN's own site onto the user's machine when the user asks,
-as their browser would. Whether even that needs eSUN's written leave is
-the owner's call, not a finding. Sections 5 to 19, section 12 "Prohibited
-Uses" among them, were not read.
+"Intellectual Property Rights" page is empty.
+
+The terms were then read whole, all nineteen sections, and recorded in
+`docs/research/2026-12-30-esun-terms/RESEARCH.md`. Section 12 forbids
+using the site to "spider, crawl, or scrape". What follows for the tool:
+it never carries or republishes eSUN's files, and eSUN's package is
+brought, not fetched: the person downloads it from eSUN's page and the
+tool finds it.
 
 Not yet known: the package's address and whether it is stable, other
 nozzle sizes, and the vendor field's value. The page answers a script with 403, so a plain
