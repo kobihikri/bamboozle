@@ -44,6 +44,12 @@ N` with N no larger than at the phase before, and phase 7 brings N to zero.
 
 ## Phases and steps
 
+**Superseded on 2026-12-30.** The list below is the first design. The plan in
+force is the ledger itself, read as `docs/design/ledger-steps.md` (rendered by
+`jq -r -f scripts/ledger-page.jq docs/bamboozle-guided-path/ledger.json`):
+ten phases from the ground to production, with the screens drawn and approved
+by the owner before the rest is built on them.
+
 Every step's proof is a contract suite (or a check script where the promise
 is about the tree). A step that writes production code names its contract.
 

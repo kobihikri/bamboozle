@@ -10,6 +10,21 @@ set -eu
 cd "$(dirname "$0")/.."
 
 mode="${1:-}"
+
+# --legacy-free <crate>[,<crate>]: nothing of those crates is left on the lists
+# of tests and exports that predate the contracts.
+if [ "$mode" = "--legacy-free" ]; then
+  left=0
+  for crate in $(echo "${2:?name the crates}" | tr ',' ' '); do
+    tests="$(grep -c "^crates/$crate/" docs/contracts/LEGACY-TESTS || :)" # wait-exempt: no-capability a count of zero is the green case
+    exports="$(grep -c "^$crate legacy " docs/contracts/FACADES || :)" # wait-exempt: no-capability a count of zero is the green case
+    [ "$tests" -eq 0 ] && [ "$exports" -eq 0 ] && continue
+    echo "check-contracts: $crate still has $tests test file(s) and $exports export(s) that predate the contracts"
+    left=1
+  done
+  [ "$left" -eq 0 ] && echo "check-contracts: nothing of ${2} predates the contracts"
+  exit "$left"
+fi
 DIR=docs/contracts
 OWED='command run studio-locator catalogue acquisition preset-writer recorder face screen clock-and-glyphs'
 LEDGER="$(jq -r '.ledger.path' .claude/harness.json)"
