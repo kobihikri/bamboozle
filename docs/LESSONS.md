@@ -22,12 +22,19 @@ sync; it is not known to be the cloud's rule.
 
 ## The printer and a custom filament
 
-*Not observed.* Whether a printer's filament slot, once set to a filament this
-tool installed, is afterwards named by that filament in Studio's device view,
-or falls back to a generic one, has not been checked: the check sets a slot on
-a real printer, and the printer was printing whenever it was due. Until it is
-done, nothing here says a custom filament made by this tool can be assigned
-to a slot.
+*Observed once, on an idle H2C with Studio 02.09.02.65.* A filament this tool
+installed can be chosen for a filament slot in Studio's device view, and the
+slot is afterwards named by it: set to Polymaker HT-PLA Pro, the slot read
+back as Polymaker HT-PLA Pro with its own 210-230 °C nozzle range, not as a
+generic filament.
+
+Where to look for it surprised: the slot's chooser lists the tool's filament
+under its vendor on the **System presets** tab, by the filament's short name
+without the `@printer` part; its Filament Manager tab says "No filaments".
+The slot's tile keeps only the short type label, PLA.
+
+Not observed: a slice or a print with the slot so set, or the slot after
+Studio or the printer restarts.
 
 ## The Studio version the rules were read from
 

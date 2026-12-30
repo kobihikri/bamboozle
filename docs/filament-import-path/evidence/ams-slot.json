@@ -1,1 +1,20 @@
-{}
+{
+  "attestedBy": "Claude, operating Bambu Studio's own window on the owner's Mac with the owner's approval; the owner turned the printer on",
+  "date": "2026-12-30",
+  "studio": "02.09.02.65",
+  "printer": "Bambu Lab H2C, idle",
+  "slot": "B of the left filament unit, holding green PLA, set to Generic PLA High Speed beforehand",
+  "observed": [
+    "Device view, slot B, Materials Setting, filament chooser: the System presets tab lists a vendor Polymaker with Polymaker HT-PLA Pro under it; the Filament Manager tab says No filaments",
+    "Chosen and confirmed, the dialog read Polymaker HT-PLA Pro with Nozzle Temperature 210-230 C; Generic PLA High Speed had read 190-240 C",
+    "After Confirm sent it to the printer and the dialog was opened again, slot B read Polymaker HT-PLA Pro, 210-230 C: the slot is named by the filament, not by a generic one",
+    "The slot's tile in the device view kept the short label PLA throughout",
+    "Slot B was then set back to Generic PLA High Speed and read back as that, 190-240 C"
+  ],
+  "notObserved": [
+    "a slice or a print with the slot set to the filament",
+    "the slot after Studio or the printer was restarted",
+    "the printer's own screen"
+  ],
+  "holds": true
+}
