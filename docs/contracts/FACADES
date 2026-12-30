@@ -18,6 +18,7 @@ bamboozle-tui facade draw
 bamboozle-catalogue legacy SiteCatalogue
 bamboozle-catalogue facade Polymaker
 bamboozle-catalogue facade Fetch
+bamboozle-catalogue facade Bring
 bamboozle-preset legacy BASE_ID_KEY
 bamboozle-preset legacy CatalogueSource
 bamboozle-preset legacy Changes

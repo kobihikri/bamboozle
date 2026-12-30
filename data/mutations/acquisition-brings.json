@@ -1,0 +1,38 @@
+[
+  {
+    "fixture": "bring_finds_the_newest_package_by_its_published_name",
+    "file": "crates/bamboozle-catalogue/src/bring.rs",
+    "from": "let last = dated.max_by_key(|(changed, _)| *changed);",
+    "to": "let last = dated.min_by_key(|(changed, _)| *changed);"
+  },
+  {
+    "fixture": "bring_finds_the_newest_package_by_its_published_name",
+    "file": "crates/bamboozle-catalogue/src/bring.rs",
+    "from": "name.starts_with(opens) && name.ends_with(kind)",
+    "to": "name.ends_with(kind)"
+  },
+  {
+    "fixture": "bring_finds_the_newest_package_by_its_published_name",
+    "file": "crates/bamboozle-catalogue/src/bring.rs",
+    "from": "let moved = u64::try_from(bytes.len()).unwrap_or(u64::MAX);",
+    "to": "let moved = u64::MIN;"
+  },
+  {
+    "fixture": "bring_refuses_naming_the_folder_and_the_page",
+    "file": "crates/bamboozle-catalogue/src/bring.rs",
+    "from": "{DOWNLOAD_AT} {page}\");",
+    "to": "{DOWNLOAD_AT} {wanted}\");"
+  },
+  {
+    "fixture": "bring_refuses_naming_the_folder_and_the_page",
+    "file": "crates/bamboozle-catalogue/src/bring.rs",
+    "from": "format!(\"{looked} {NOT_THERE}",
+    "to": "format!(\"{wanted} {NOT_THERE}"
+  },
+  {
+    "fixture": "bring_never_contacts_the_network",
+    "file": "crates/bamboozle-catalogue/src/bring.rs",
+    "from": "let found = newest(&self.folder, wanted);",
+    "to": "let found = newest(&self.folder, wanted); drop(std::net::TcpStream::connect(page.trim_start_matches(\"http://\").trim_end_matches('/')));"
+  }
+]
