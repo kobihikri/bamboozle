@@ -1,6 +1,7 @@
 //! Fails the build when a guardrail of the repository is broken: a test on
 //! no contract clause, a facade naming no contract, an export nobody declared,
-//! a quality limit broken by something new.
+//! a quality limit broken by something new, a strategy built outside the
+//! composition site or measuring for itself.
 //! The guardrails are the shell checks the local gate also runs.
 
 use std::path::Path;
@@ -18,10 +19,11 @@ const WATCHED: [&str; 6] = [
     "scripts",
     ".claude/harness.json",
 ];
-const GUARDRAILS: [&str; 3] = [
+const GUARDRAILS: [&str; 4] = [
     "scripts/check-facades.sh",
     "scripts/check-contracts.sh",
     "scripts/check-quality.sh",
+    "scripts/check-strategies.sh",
 ];
 
 fn main() -> ExitCode {
