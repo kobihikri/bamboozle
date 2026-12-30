@@ -7,6 +7,8 @@
 
 use crate::catalogue_rows::ScreenRow;
 
+#[path = "catalogue_screen_frame.rs"]
+mod frame;
 #[path = "catalogue_screen_table.rs"]
 mod table;
 
