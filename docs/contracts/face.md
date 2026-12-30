@@ -11,3 +11,5 @@ feeds both the same run and compares what they said.
 - **FACE-5** (face-plain-says-the-same) `result(outcome)` shows the counts, the failures with their reasons and the audit file's path.
 - **FACE-6** (face-plain-says-the-same) For the same run, both strategies say the same sentences, from one table of sentences.
 - **FACE-7** (face-plain-says-the-same) Plain lines never wait for a key: its answers come from the flags it was built with.
+- **FACE-8** (face-plain-says-the-same) `close_studio` asks to have Bambu Studio closed and answers whether to look again or to leave.
+- **FACE-9** (face-plain-says-the-same) `retry(reason)` shows why a step failed and answers whether to try it again.

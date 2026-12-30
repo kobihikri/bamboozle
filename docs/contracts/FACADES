@@ -110,3 +110,5 @@ bamboozle-run facade Verdict
 bamboozle-run facade Outcome
 bamboozle-run facade Ports
 bamboozle-tui facade View
+bamboozle-run facade Task
+bamboozle-run facade Fate

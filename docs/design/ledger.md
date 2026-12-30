@@ -55,7 +55,7 @@ is about the tree). A step that writes production code names its contract.
 ### 2. Contracts declared (the skeleton: every facade exists and refuses)
 4. `contracts-are-written` — ten documents under `docs/contracts/`, each clause numbered; a check holds that every clause is cited by a test or by an open step.
    Then, by the owner's ruling that the build itself must fail on a broken guardrail: `build-fails-on-a-test-off-contract` and `build-fails-on-an-undeclared-export`.
-5. `facades-exist-and-refuse` — every facade compiles and answers "not built"; the command's suite runs and fails on clause 1.
+5. `facades-exist-and-refuse` — every facade compiles and answers "not built". Done as thirteen steps, one per port or group of words (`docs/traceability/ports-are-declared.md`), and the umbrella step removed with its ruling. The contract suites arrive with the steps that owe their clauses.
 
 ### 3. The command and the run, on stand-ins
 6. `run-visits-the-states` — run suite: the happy path, back from review, quit, Studio open then closed.
