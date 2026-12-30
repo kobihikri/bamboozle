@@ -17,7 +17,7 @@ for crate in $crates; do
   packages="$packages -p $crate"
 done
 # shellcheck disable=SC2086
-cargo llvm-cov $packages --summary-only > "$table" 2> target/crate-coverage.log || {
+cargo llvm-cov $packages --summary-only --show-missing-lines > "$table" 2> target/crate-coverage.log || {
   echo "check-crate-coverage: the tests did not pass under measurement, see target/crate-coverage.log"
   exit 1
 }
@@ -29,6 +29,8 @@ for crate in $crates; do
   echo "$rows" | awk '$3 > 0 { print "  " $3 " of " $2 " lines missed in " $1 }'
   count="$(echo "$rows" | awk '{ sum += $3 } END { print sum + 0 }')"
   echo "check-crate-coverage: $crate has $count line(s) no test runs"
+  # The line numbers, so the missing contract clause can be found from here.
+  awk -v part="/$crate/src/" 'index($1, part) && $1 ~ /:$/ { print "  lines " $0 }' "$table"
   missed=$((missed + count))
 done
 
