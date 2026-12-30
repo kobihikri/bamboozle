@@ -1,7 +1,7 @@
 //! The vendor contract suite: `docs/contracts/catalogue.md`, held against
 //! every vendor's strategy, each given a package shaped like its own.
 
-use bamboozle_preset::{json_text, NAME_KEY};
+use bamboozle_preset::{json_text, preset_from_json, NAME_KEY, PRINTERS_KEY};
 use bamboozle_run::{Offer, Package, Printer};
 
 mod rows;
@@ -17,6 +17,8 @@ const FOREIGN: [&str; 4] = [
 ];
 /// The word a vendor's files of another kind carry.
 const ANOTHER_KIND: &str = "Process";
+/// What stands before the printer in a preset's name.
+const FOR: char = '@';
 
 /// The printers of a row: the one set up alone, or a stranger with the
 /// same nozzle sizes.
@@ -138,5 +140,25 @@ fn refuses(row: &Row, foreign: &str) {
 fn a_package_of_another_shape_is_refused_with_a_reason() {
     for row in rows() {
         FOREIGN.iter().for_each(|foreign| refuses(&row, foreign));
+    }
+}
+
+/// Holds that an offer's preset lists the printer asked, at the size asked.
+fn fits(row: &Row, offer: &Offer) {
+    let nozzle = offer.nozzles.last().cloned().unwrap_or_default();
+    let made = row.catalogue.preset(&row.package, (offer, &nozzle)).ok();
+    let file = made.and_then(|(preset, _)| preset_from_json(preset.body.as_bytes()).ok());
+    let listed = file.and_then(|file| file.value(PRINTERS_KEY).map(|listed| listed.to_vec()));
+    let promised = promised(row, offer, &nozzle);
+    let (_, asked) = promised.rsplit_once(FOR).unwrap_or_default();
+    let listed = listed.unwrap_or_default();
+    assert!(listed.iter().any(|listed| listed == asked), "{listed:?}");
+}
+
+// contract: CAT-8
+#[test]
+fn a_preset_lists_the_printer_it_was_asked_for() {
+    for row in rows() {
+        row.offers.iter().for_each(|offer| fits(&row, offer));
     }
 }

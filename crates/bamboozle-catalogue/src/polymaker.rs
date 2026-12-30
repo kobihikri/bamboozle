@@ -128,7 +128,7 @@ impl Catalogue for Polymaker {
         let path = path(package, &offer.material, &printer)?;
         let read = self.files.preset(&path);
         let stored = read.map_err(|cause| refusal(cause.to_string()))?;
-        let made = made(&name, &stored)?;
+        let made = made((&name, &printer), &stored)?;
         Ok((made, size(&stored)))
     }
 }

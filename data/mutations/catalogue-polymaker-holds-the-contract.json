@@ -44,8 +44,8 @@
   {
     "fixture": "a_preset_is_named_in_the_promised_form_and_inherits_as_published",
     "file": "crates/bamboozle-catalogue/src/preset_form.rs",
-    "from": "let renamed = preset_to_json(&preset.with_text(NAME_KEY, name));",
-    "to": "let renamed = preset_to_json(&preset.with_text(INHERITS_KEY, name));"
+    "from": "let fitted = listing(preset, printer).with_text(NAME_KEY, name);",
+    "to": "let fitted = listing(preset, printer).with_text(INHERITS_KEY, name);"
   },
   {
     "fixture": "a_preset_is_named_in_the_promised_form_and_inherits_as_published",

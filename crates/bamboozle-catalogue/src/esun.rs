@@ -89,8 +89,8 @@ impl Catalogue for Esun {
     fn preset(&self, package: &Package, wanted: (&Offer, &str)) -> Answer<Preset> {
         let (offer, _) = wanted;
         let stored = stored(package, offer)?;
-        let (name, _) = named(vendor(), wanted);
-        let made = made(&name, &stored)?;
+        let (name, printer) = named(vendor(), wanted);
+        let made = made((&name, &printer), &stored)?;
         Ok((made, size(&package.bytes)))
     }
 }

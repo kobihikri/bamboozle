@@ -2,7 +2,8 @@
 //! installed under, the family a filament's name carries, and a stored
 //! preset made into the one that is installed. Each linear in its text.
 
-use bamboozle_preset::{preset_from_json, preset_to_json, INHERITS_KEY, NAME_KEY};
+use bamboozle_preset::{preset_from_json, preset_to_json, Preset as Stored};
+use bamboozle_preset::{INHERITS_KEY, NAME_KEY, PRINTERS_KEY};
 use bamboozle_run::{Offer, Preset, Refusal};
 
 /// The nozzle size a preset is for when its vendor names none, and the
@@ -64,12 +65,23 @@ pub(crate) fn family(material: &str) -> String {
     found.next().unwrap_or_default().to_string()
 }
 
-/// A stored preset under the name it is installed by, inheriting what the
-/// file inherits.
-pub(crate) fn made(name: &str, stored: &[u8]) -> Result<Preset, Refusal> {
+/// A stored preset listing this printer among those it is for, whatever
+/// its file lists.
+fn listing(preset: Stored, printer: &str) -> Stored {
+    let mut listed = preset.value(PRINTERS_KEY).unwrap_or_default().to_vec();
+    let held = listed.iter().any(|held| held == printer);
+    listed.extend((!held).then(|| printer.to_string()));
+    preset.with(PRINTERS_KEY, listed)
+}
+
+/// A stored preset under the name it is installed by, for the printer
+/// asked, inheriting what the file inherits.
+pub(crate) fn made(named: (&str, &str), stored: &[u8]) -> Result<Preset, Refusal> {
+    let (name, printer) = named;
     let whole = preset_from_json(stored).and_then(|preset| {
         let inherits = preset.text(INHERITS_KEY).unwrap_or_default().to_string();
-        let renamed = preset_to_json(&preset.with_text(NAME_KEY, name));
+        let fitted = listing(preset, printer).with_text(NAME_KEY, name);
+        let renamed = preset_to_json(&fitted);
         renamed.map(|body| (inherits, body))
     });
     let kept = whole.map_err(|cause| refusal(format!("{name}: {cause}")));
