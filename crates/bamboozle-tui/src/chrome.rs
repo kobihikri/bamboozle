@@ -70,17 +70,19 @@ const PAGES: &[(State, &str, &str, &[&str])] = &[
 ];
 
 /// Draws the frame every state shares, laid out from the frame's own size.
-pub(crate) fn chrome(state: State, frame: &mut Frame) {
+/// It answers the area left for the state's own part.
+pub(crate) fn chrome(state: State, frame: &mut Frame) -> Rect {
     let Some((_, step, says, keys)) = PAGES.iter().find(|page| page.0 == state) else {
-        return;
+        return Rect::default();
     };
     let column = frame.area().inner(Margin::new(SIDE, NONE));
-    let [header, _, sentence, _, rule, footer] = Layout::vertical(ROWS).areas(column);
+    let [header, _, sentence, body, rule, footer] = Layout::vertical(ROWS).areas(column);
     frame.render_widget(Paragraph::new(WORDMARK), header);
     frame.render_widget(right(step.to_string()), header);
     frame.render_widget(Paragraph::new(*says).style(bold()), sentence);
     frame.render_widget(Paragraph::new(ruled(rule)), rule);
     frame.render_widget(right(keys.join(&SPACE.repeat(BETWEEN_KEYS))), footer);
+    body
 }
 
 fn right(text: String) -> Paragraph<'static> {

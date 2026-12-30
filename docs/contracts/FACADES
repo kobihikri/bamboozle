@@ -112,3 +112,4 @@ bamboozle-run facade Ports
 bamboozle-tui facade View
 bamboozle-run facade Task
 bamboozle-run facade Fate
+bamboozle-tui facade Call

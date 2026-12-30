@@ -1,0 +1,1357 @@
+{
+  "slice": "One command imports a vendor .bbsflmt filament bundle into Bambu Studio as a standalone custom filament that the slicer and the printer both identify by its own id",
+  "skeleton": "preflight",
+  "phases": [
+    {
+      "id": "preflight",
+      "title": "The tree is green before the slice starts, so this slice's failures are its own",
+      "demo": "the gate is green on the tree this slice begins from, and its verdict is recorded",
+      "skeleton": "filament-import-preflight"
+    },
+    {
+      "id": "skeleton",
+      "title": "The whole path walked end to end with stubs, so every later phase fills a seam that already exists",
+      "demo": "`bambu import filament` run on the golden bundle leaves a preset file in a scratch Studio directory",
+      "skeleton": "skeleton-ports-carry-a-preset"
+    },
+    {
+      "id": "bundle",
+      "title": "A vendor bundle is read into its filament presets, and anything else is refused by name",
+      "demo": "the golden bundle yields its one preset, and a malformed bundle is refused naming the entry",
+      "skeleton": "bundle-yields-filament-presets"
+    },
+    {
+      "id": "library",
+      "title": "A preset's ancestry is resolved from Studio's own system profiles",
+      "demo": "the golden preset's five ancestors are listed in merge order",
+      "skeleton": "library-resolves-parent-chain"
+    },
+    {
+      "id": "flatten",
+      "title": "The chain is merged by Studio's rules into one explicit preset, held equal to Studio's own resolution",
+      "demo": "the flattened golden preset differs from Studio's resolution in no key",
+      "skeleton": "oracle-captured-from-studio"
+    },
+    {
+      "id": "identity",
+      "title": "The flattened preset becomes a standalone custom filament with the id Studio would give it",
+      "demo": "the golden preset stands with no parent, named per printer, under one P-id",
+      "skeleton": "identity-id-follows-studio-rule"
+    },
+    {
+      "id": "install",
+      "title": "The custom filament is placed where Studio keeps them, so that a launch and a cloud sync leave it standing",
+      "demo": "a scratch Studio folder holds the preset and its .info, and every unsafe write is refused by name",
+      "skeleton": "install-locates-the-user-folder"
+    },
+    {
+      "id": "cli",
+      "title": "The one command composes the proven stages, explains itself, and can check its own work",
+      "demo": "import, dry run and verify all answer for the golden bundle against a scratch Studio directory",
+      "skeleton": "cli-import-wires-the-real-stages"
+    },
+    {
+      "id": "live",
+      "title": "The golden filament is imported for real and identified by the slicer, the cloud and the printer",
+      "demo": "Polymaker HT-PLA Pro is selectable in Studio and on the H2C's AMS slot, and recognised afterwards",
+      "skeleton": "live-golden-import-survives-a-launch"
+    },
+    {
+      "id": "closing",
+      "title": "The steps every slice ends with: the release probed, what was learned recorded, the work landed",
+      "demo": "the installed bambu binary answers, the lessons are recorded, and the slice stands committed",
+      "skeleton": "filament-import-release"
+    }
+  ],
+  "steps": [
+    {
+      "id": "filament-import-preflight",
+      "title": "The tree is green before this slice writes a line",
+      "status": "current",
+      "proof": "sh scripts/verdict-stands.sh",
+      "demo": "the gate answers green on the tree this slice begins from",
+      "phase": "preflight",
+      "after": [],
+      "consumes": [],
+      "produces": [],
+      "surface": [
+        "scripts/local-ci.sh",
+        "scripts/verdict-stands.sh",
+        ".gitignore",
+        "docs/traceability/filament-import-preflight.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": []
+    },
+    {
+      "id": "skeleton-ports-carry-a-preset",
+      "title": "The five stages — read, resolve, flatten, identify, install — stand as ports a stub pipeline composes, carrying one preset value from end to end",
+      "status": "open",
+      "proof": "karma proof-filter ports_compose",
+      "demo": "a stub of every stage, composed in order, hands a preset through unchanged",
+      "phase": "skeleton",
+      "after": [
+        "filament-import-preflight"
+      ],
+      "consumes": [],
+      "produces": [
+        "port:BundleReader",
+        "port:ProfileLibrary",
+        "port:Flattener",
+        "port:Identity",
+        "port:Installer",
+        "port:Journal",
+        "type:Preset"
+      ],
+      "surface": [
+        "crates/bfi-preset/src/lib.rs",
+        "crates/bfi-preset/src/ports.rs",
+        "crates/bfi-preset/tests/ports_compose.rs",
+        "crates/bfi-preset/Cargo.toml",
+        "docs/traceability/skeleton-ports-carry-a-preset.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "ports_compose_carries_preset",
+          "fires": "a stage dropped from the composition, so the installer receives nothing",
+          "spares": "all five stub stages composed in order"
+        }
+      ],
+      "expectedRed": "unresolved import `bfi_preset::ports`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-preset/src/ports.rs",
+          "from": "installer.install(&identified)"
+        }
+      ]
+    },
+    {
+      "id": "skeleton-fixtures-hold-their-digests",
+      "title": "The golden sample and the Studio system profiles it needs are pinned by digest, so the golden cannot drift without a proof turning red",
+      "status": "open",
+      "proof": "karma proof-filter fixtures_manifest",
+      "demo": "a changed byte in any golden file is named by the manifest check",
+      "phase": "skeleton",
+      "after": [
+        "skeleton-ports-carry-a-preset"
+      ],
+      "consumes": [],
+      "produces": [
+        "file:fixtures/MANIFEST.sha256"
+      ],
+      "surface": [
+        "fixtures/MANIFEST.sha256",
+        "crates/bfi-preset/tests/fixtures_manifest.rs",
+        "docs/traceability/skeleton-fixtures-hold-their-digests.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "fixtures_manifest_matches",
+          "fires": "a golden file whose bytes differ from its recorded digest",
+          "spares": "every listed file hashing to its recorded digest"
+        }
+      ],
+      "expectedRed": "fixtures/MANIFEST.sha256: No such file or directory",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-preset/tests/fixtures_manifest.rs",
+          "from": "assert_eq!(recorded, actual"
+        }
+      ]
+    },
+    {
+      "id": "skeleton-golden-import-lands",
+      "title": "`bambu import filament` walks the golden bundle through every stubbed stage and leaves a preset file in a scratch Studio directory",
+      "status": "open",
+      "proof": "karma proof-filter skeleton_golden_import",
+      "demo": "the command run on the golden bundle exits 0 and a preset file stands under the scratch directory's filament/base",
+      "phase": "skeleton",
+      "after": [
+        "skeleton-fixtures-hold-their-digests"
+      ],
+      "consumes": [
+        "port:BundleReader",
+        "port:ProfileLibrary",
+        "port:Flattener",
+        "port:Identity",
+        "port:Installer",
+        "type:Preset"
+      ],
+      "produces": [
+        "cli:import-filament"
+      ],
+      "surface": [
+        "crates/bfi-cli/src/main.rs",
+        "crates/bfi-cli/src/pipeline.rs",
+        "crates/bfi-cli/tests/skeleton_golden_import.rs",
+        "crates/bfi-cli/Cargo.toml",
+        "docs/traceability/skeleton-golden-import-lands.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "skeleton_golden_import_writes_a_preset",
+          "fires": "the binary refusing every invocation, as the scaffold does",
+          "spares": "import of the golden bundle into a scratch --studio-dir"
+        }
+      ],
+      "expectedRed": "assertion failed: status.success()",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-cli/src/pipeline.rs",
+          "from": "installer.install("
+        }
+      ]
+    },
+    {
+      "id": "bundle-yields-filament-presets",
+      "title": "A .bbsflmt is read into its filament presets, folder paths and bundle_structure.json ignored exactly as Studio ignores them",
+      "status": "open",
+      "proof": "karma proof-filter bundle_reads",
+      "demo": "the golden bundle yields one preset named `Polymaker HT-PLA Pro @Bambu Lab H2C 0.4 nozzle`",
+      "phase": "bundle",
+      "after": [
+        "skeleton-golden-import-lands"
+      ],
+      "consumes": [
+        "port:BundleReader",
+        "file:fixtures/MANIFEST.sha256"
+      ],
+      "produces": [
+        "impl:ZipBundleReader"
+      ],
+      "surface": [
+        "crates/bfi-preset/src/bundle.rs",
+        "crates/bfi-preset/tests/bundle_reads.rs",
+        "crates/bfi-preset/src/lib.rs",
+        "crates/bfi-preset/Cargo.toml",
+        "docs/traceability/bundle-yields-filament-presets.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "bundle_reads_golden_preset",
+          "fires": "a reader returning bundle_structure.json as a preset, or none at all",
+          "spares": "the golden bundle: one preset under Polymaker/"
+        },
+        {
+          "name": "bundle_reads_keeps_key_order",
+          "fires": "keys re-sorted on the way in",
+          "spares": "keys in the order the vendor wrote them"
+        }
+      ],
+      "expectedRed": "unresolved import `bfi_preset::bundle`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-preset/src/bundle.rs",
+          "from": "name == BUNDLE_STRUCTURE"
+        },
+        {
+          "file": "crates/bfi-preset/src/bundle.rs",
+          "from": "preserve_order"
+        }
+      ]
+    },
+    {
+      "id": "bundle-refuses-what-is-not-a-filament",
+      "title": "A bundle holding a printer or process preset, a preset without a version, or bytes that are no zip is refused naming the entry and the reason",
+      "status": "open",
+      "proof": "karma proof-filter bundle_refuses",
+      "demo": "each malformed bundle is refused with the entry and cause in the message, and nothing is yielded",
+      "phase": "bundle",
+      "after": [
+        "bundle-yields-filament-presets"
+      ],
+      "consumes": [
+        "impl:ZipBundleReader"
+      ],
+      "produces": [
+        "type:Refusal"
+      ],
+      "surface": [
+        "crates/bfi-preset/src/bundle.rs",
+        "crates/bfi-preset/src/refusal.rs",
+        "crates/bfi-preset/tests/bundle_refuses.rs",
+        "crates/bfi-preset/src/lib.rs",
+        "docs/traceability/bundle-refuses-what-is-not-a-filament.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "bundle_refuses_non_filament_preset",
+          "fires": "an entry carrying printer_settings_id",
+          "spares": "an entry carrying filament_settings_id"
+        },
+        {
+          "name": "bundle_refuses_missing_version",
+          "fires": "a preset with no version key",
+          "spares": "a preset with version 2.7.0.7"
+        },
+        {
+          "name": "bundle_refuses_non_zip",
+          "fires": "a file of plain text named .bbsflmt",
+          "spares": "the golden bundle"
+        }
+      ],
+      "expectedRed": "unresolved import `bfi_preset::refusal`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-preset/src/bundle.rs",
+          "from": "has(\"filament_settings_id\")"
+        },
+        {
+          "file": "crates/bfi-preset/src/bundle.rs",
+          "from": "version.is_none()"
+        },
+        {
+          "file": "crates/bfi-preset/src/bundle.rs",
+          "from": "ZipArchive::new"
+        }
+      ]
+    },
+    {
+      "id": "library-resolves-parent-chain",
+      "title": "A preset's whole ancestry — each parent, and each include template before its owner's values — is resolved by name from Studio's system profile directory",
+      "status": "open",
+      "proof": "karma proof-filter library_chain",
+      "demo": "the golden preset's chain reads Generic PLA @BBL H2C 0.4 nozzle, its template, Generic PLA @base, fdm_filament_pla, fdm_filament_common",
+      "phase": "library",
+      "after": [
+        "bundle-refuses-what-is-not-a-filament"
+      ],
+      "consumes": [
+        "port:ProfileLibrary",
+        "type:Preset"
+      ],
+      "produces": [
+        "impl:SystemProfileLibrary"
+      ],
+      "surface": [
+        "crates/bfi-studio/src/library.rs",
+        "crates/bfi-studio/tests/library_chain.rs",
+        "crates/bfi-studio/src/lib.rs",
+        "crates/bfi-studio/Cargo.toml",
+        "docs/traceability/library-resolves-parent-chain.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "library_chain_reaches_the_root",
+          "fires": "a chain stopping at the first parent",
+          "spares": "the golden chain ending at fdm_filament_common"
+        },
+        {
+          "name": "library_chain_places_includes_first",
+          "fires": "an include template merged after its owner",
+          "spares": "fdm_filament_template_direct_dual_e3d ahead of its owner's own values"
+        }
+      ],
+      "expectedRed": "unresolved import `bfi_studio::library`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-studio/src/library.rs",
+          "from": "while let Some(parent)"
+        },
+        {
+          "file": "crates/bfi-studio/src/library.rs",
+          "from": "includes.chain("
+        }
+      ]
+    },
+    {
+      "id": "library-refuses-missing-parent",
+      "title": "A preset whose parent or include Studio's system profiles do not hold is refused naming the missing preset and the profile set's version",
+      "status": "open",
+      "proof": "karma proof-filter library_missing_parent",
+      "demo": "a bundle built for a printer this Studio does not know is refused by the parent's name",
+      "phase": "library",
+      "after": [
+        "library-resolves-parent-chain"
+      ],
+      "consumes": [
+        "impl:SystemProfileLibrary",
+        "type:Refusal"
+      ],
+      "produces": [],
+      "surface": [
+        "crates/bfi-studio/src/library.rs",
+        "crates/bfi-studio/tests/library_missing_parent.rs",
+        "docs/traceability/library-refuses-missing-parent.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "library_missing_parent_is_named",
+          "fires": "inherits naming a preset absent from the system directory",
+          "spares": "inherits naming Generic PLA @BBL H2C 0.4 nozzle"
+        }
+      ],
+      "expectedRed": "assertion failed: refusal.message.contains",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-studio/src/library.rs",
+          "from": "ok_or_else(|| Refusal::missing_parent"
+        }
+      ]
+    },
+    {
+      "id": "oracle-captured-from-studio",
+      "title": "What Studio itself resolves for the golden preset is captured from a Studio-saved project into the fixture the flattener is held to",
+      "status": "open",
+      "proof": "sh scripts/oracle-check.sh",
+      "demo": "studio-resolved.json stands beside the golden bundle, naming the Studio version that produced it",
+      "phase": "flatten",
+      "after": [
+        "library-refuses-missing-parent"
+      ],
+      "consumes": [
+        "file:fixtures/MANIFEST.sha256"
+      ],
+      "produces": [
+        "file:studio-resolved.json"
+      ],
+      "surface": [
+        "scripts/oracle-check.sh",
+        "scripts/oracle-capture.sh",
+        "fixtures/golden/polymaker-ht-pla-pro-h2c/studio-resolved.json",
+        "fixtures/MANIFEST.sha256",
+        "docs/traceability/oracle-captured-from-studio.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": []
+    },
+    {
+      "id": "flatten-child-values-override",
+      "title": "A key the child states replaces the parent's value, and a key the child leaves out keeps the parent's",
+      "status": "open",
+      "proof": "karma proof-filter flatten_override",
+      "demo": "a two-preset chain flattens to the child's stated values over the parent's remainder",
+      "phase": "flatten",
+      "after": [
+        "oracle-captured-from-studio"
+      ],
+      "consumes": [
+        "port:Flattener",
+        "type:Preset"
+      ],
+      "produces": [
+        "impl:StudioFlattener"
+      ],
+      "surface": [
+        "crates/bfi-preset/src/flatten.rs",
+        "crates/bfi-preset/tests/flatten_override.rs",
+        "crates/bfi-preset/src/lib.rs",
+        "docs/traceability/flatten-child-values-override.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "flatten_override_child_wins",
+          "fires": "the parent's value surviving a key the child states",
+          "spares": "filament_density stated by the child"
+        },
+        {
+          "name": "flatten_override_parent_kept",
+          "fires": "a parent key dropped because the child is silent",
+          "spares": "fan_min_speed stated only by the parent"
+        }
+      ],
+      "expectedRed": "unresolved import `bfi_preset::flatten`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-preset/src/flatten.rs",
+          "from": "merged.insert(key.clone(), value.clone())"
+        },
+        {
+          "file": "crates/bfi-preset/src/flatten.rs",
+          "from": "parent.iter()"
+        }
+      ]
+    },
+    {
+      "id": "flatten-aligns-variants-by-name",
+      "title": "Per-variant values are aligned by extruder variant name, so a child declaring two variants over a parent with three writes exactly the two it names",
+      "status": "open",
+      "proof": "karma proof-filter flatten_variants",
+      "demo": "a two-variant child over the three-variant H2C parent leaves the third variant at the parent's value",
+      "phase": "flatten",
+      "after": [
+        "flatten-child-values-override"
+      ],
+      "consumes": [
+        "impl:StudioFlattener"
+      ],
+      "produces": [
+        "rule:variant-alignment"
+      ],
+      "surface": [
+        "crates/bfi-preset/src/flatten.rs",
+        "crates/bfi-preset/src/variants.rs",
+        "crates/bfi-preset/tests/flatten_variants.rs",
+        "crates/bfi-preset/src/lib.rs",
+        "docs/traceability/flatten-aligns-variants-by-name.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "flatten_variants_align_by_name",
+          "fires": "values copied by position into the wrong variant",
+          "spares": "a child listing High Flow before Standard"
+        },
+        {
+          "name": "flatten_variants_keep_unnamed",
+          "fires": "the parent's third variant truncated away",
+          "spares": "Direct Drive E3D High Flow named only by the parent"
+        }
+      ],
+      "expectedRed": "unresolved import `bfi_preset::variants`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-preset/src/variants.rs",
+          "from": "child_variants[i] == parent_variants[j]"
+        },
+        {
+          "file": "crates/bfi-preset/src/variants.rs",
+          "from": "parent_values.clone()"
+        }
+      ]
+    },
+    {
+      "id": "flatten-nil-takes-the-parent-value",
+      "title": "A nil slot resolves to the parent's value for that variant, and no nil survives for a key the chain defines",
+      "status": "open",
+      "proof": "karma proof-filter flatten_nil",
+      "demo": "filament_flow_ratio [1.02, nil] over the H2C parent flattens to 1.02 and the parent's two values",
+      "phase": "flatten",
+      "after": [
+        "flatten-aligns-variants-by-name"
+      ],
+      "consumes": [
+        "rule:variant-alignment"
+      ],
+      "produces": [
+        "rule:nil-resolution"
+      ],
+      "surface": [
+        "crates/bfi-preset/src/variants.rs",
+        "crates/bfi-preset/tests/flatten_nil.rs",
+        "docs/traceability/flatten-nil-takes-the-parent-value.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "flatten_nil_falls_back_to_parent",
+          "fires": "the text nil written into the standalone preset",
+          "spares": "nil in the High Flow slot of filament_max_volumetric_speed"
+        },
+        {
+          "name": "flatten_nil_kept_where_chain_is_silent",
+          "fires": "a nil invented into a value for a key no ancestor defines a number for",
+          "spares": "filament_retraction_speed nil throughout the chain"
+        }
+      ],
+      "expectedRed": "assertion `left == right` failed",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-preset/src/variants.rs",
+          "from": "if value == NIL"
+        },
+        {
+          "file": "crates/bfi-preset/src/variants.rs",
+          "from": "parent_slot.is_some()"
+        }
+      ]
+    },
+    {
+      "id": "flatten-golden-equals-studio",
+      "title": "The golden preset flattened against the fixture system profiles equals, key for key, what Studio resolved",
+      "status": "open",
+      "proof": "karma proof-filter flatten_golden",
+      "demo": "the flattened HT-PLA Pro preset and Studio's own resolution differ in no key",
+      "phase": "flatten",
+      "after": [
+        "flatten-nil-takes-the-parent-value"
+      ],
+      "consumes": [
+        "rule:nil-resolution",
+        "file:studio-resolved.json",
+        "impl:ZipBundleReader"
+      ],
+      "produces": [
+        "proof:flatten-is-studio-equal"
+      ],
+      "surface": [
+        "crates/bfi-preset/tests/flatten_golden.rs",
+        "crates/bfi-preset/src/flatten.rs",
+        "docs/traceability/flatten-golden-equals-studio.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "flatten_golden_equals_studio_resolved",
+          "fires": "any key whose flattened value differs from studio-resolved.json",
+          "spares": "the full golden chain"
+        }
+      ],
+      "expectedRed": "keys differing from Studio",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-preset/src/flatten.rs",
+          "from": "apply_includes("
+        }
+      ]
+    },
+    {
+      "id": "identity-id-follows-studio-rule",
+      "title": "The filament id is P and the first seven hex digits of md5 over the filament name, joined to the user id by @ when one is logged in, salted by attempt on a collision",
+      "status": "open",
+      "proof": "karma proof-filter identity_id",
+      "demo": "a known name and user id produce the id Studio produces for them",
+      "phase": "identity",
+      "after": [
+        "flatten-golden-equals-studio"
+      ],
+      "consumes": [
+        "port:Identity"
+      ],
+      "produces": [
+        "rule:filament-id"
+      ],
+      "surface": [
+        "crates/bfi-preset/src/identity.rs",
+        "crates/bfi-preset/tests/identity_id.rs",
+        "crates/bfi-preset/src/lib.rs",
+        "crates/bfi-preset/Cargo.toml",
+        "docs/traceability/identity-id-follows-studio-rule.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "identity_id_matches_known_vectors",
+          "fires": "an id hashed from the preset name instead of the filament name",
+          "spares": "md5 vectors for a name with and without a user id"
+        },
+        {
+          "name": "identity_id_salts_a_collision",
+          "fires": "two different names sharing one id",
+          "spares": "an id already owned by another name, retried with #1"
+        }
+      ],
+      "expectedRed": "unresolved import `bfi_preset::identity`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-preset/src/identity.rs",
+          "from": "format!(\"{name}@{user}\")"
+        },
+        {
+          "file": "crates/bfi-preset/src/identity.rs",
+          "from": "taken.contains(&id)"
+        }
+      ]
+    },
+    {
+      "id": "identity-yields-standalone-presets",
+      "title": "Each compatible printer gets one preset named `<filament> @<printer>` with no parent, no cloud ids and the shared filament id",
+      "status": "open",
+      "proof": "karma proof-filter identity_shape",
+      "demo": "the golden preset becomes a standalone preset whose name, id and empty inherits Studio reads as a custom filament",
+      "phase": "identity",
+      "after": [
+        "identity-id-follows-studio-rule"
+      ],
+      "consumes": [
+        "rule:filament-id",
+        "type:Preset"
+      ],
+      "produces": [
+        "impl:CustomFilamentIdentity"
+      ],
+      "surface": [
+        "crates/bfi-preset/src/identity.rs",
+        "crates/bfi-preset/tests/identity_shape.rs",
+        "docs/traceability/identity-yields-standalone-presets.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "identity_shape_is_standalone",
+          "fires": "inherits, setting_id, base_id or include left on the preset",
+          "spares": "a flattened preset given its identity"
+        },
+        {
+          "name": "identity_shape_shares_one_id",
+          "fires": "two printers of one material given different ids",
+          "spares": "a preset compatible with two printers"
+        }
+      ],
+      "expectedRed": "assertion failed: preset.get(\"inherits\")",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-preset/src/identity.rs",
+          "from": "preset.remove(\"setting_id\")"
+        },
+        {
+          "file": "crates/bfi-preset/src/identity.rs",
+          "from": "let id = self.id_for(filament)"
+        }
+      ]
+    },
+    {
+      "id": "install-locates-the-user-folder",
+      "title": "The custom filament folder is found from Studio's own configuration: the logged-in user's preset folder, or default when nobody is logged in",
+      "status": "open",
+      "proof": "karma proof-filter install_locates",
+      "demo": "a scratch data directory with a preset_folder resolves to user/<folder>/filament/base",
+      "phase": "install",
+      "after": [
+        "identity-yields-standalone-presets"
+      ],
+      "consumes": [],
+      "produces": [
+        "rule:user-folder"
+      ],
+      "surface": [
+        "crates/bfi-studio/src/locate.rs",
+        "crates/bfi-studio/tests/install_locates.rs",
+        "crates/bfi-studio/src/lib.rs",
+        "docs/traceability/install-locates-the-user-folder.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "install_locates_logged_in_folder",
+          "fires": "the default folder chosen while a user is logged in",
+          "spares": "BambuStudio.conf carrying a preset_folder"
+        },
+        {
+          "name": "install_locates_default_folder",
+          "fires": "a refusal when no user is logged in",
+          "spares": "BambuStudio.conf with no preset_folder"
+        }
+      ],
+      "expectedRed": "unresolved import `bfi_studio::locate`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-studio/src/locate.rs",
+          "from": "unwrap_or(DEFAULT_FOLDER)"
+        },
+        {
+          "file": "crates/bfi-studio/src/locate.rs",
+          "from": "join(\"base\")"
+        }
+      ]
+    },
+    {
+      "id": "install-writes-preset-and-info",
+      "title": "A new custom filament is written as a preset and its .info — empty setting id, empty sync marker — through a temporary file and a rename, never partially",
+      "status": "open",
+      "proof": "karma proof-filter install_writes",
+      "demo": "after an install the folder holds the preset and its .info, and no temporary file",
+      "phase": "install",
+      "after": [
+        "install-locates-the-user-folder"
+      ],
+      "consumes": [
+        "rule:user-folder",
+        "port:Installer",
+        "impl:CustomFilamentIdentity"
+      ],
+      "produces": [
+        "impl:StudioInstaller"
+      ],
+      "surface": [
+        "crates/bfi-studio/src/install.rs",
+        "crates/bfi-studio/src/info.rs",
+        "crates/bfi-studio/tests/install_writes.rs",
+        "crates/bfi-studio/src/lib.rs",
+        "docs/traceability/install-writes-preset-and-info.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "install_writes_preset_and_info",
+          "fires": "a preset written without its .info",
+          "spares": "one standalone preset installed into an empty folder"
+        },
+        {
+          "name": "install_writes_atomically",
+          "fires": "a temporary file left behind, or the final path written in place",
+          "spares": "an install interrupted before the rename leaving the folder as it was"
+        }
+      ],
+      "expectedRed": "unresolved import `bfi_studio::install`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-studio/src/install.rs",
+          "from": "write_info(&info_path"
+        },
+        {
+          "file": "crates/bfi-studio/src/install.rs",
+          "from": "fs::rename(&tmp, &path)"
+        }
+      ]
+    },
+    {
+      "id": "install-refuses-name-collisions",
+      "title": "A name already held by a system preset, an inheriting user preset or a different standalone preset is refused by name unless replacement is stated, and an identical re-import changes nothing",
+      "status": "open",
+      "proof": "karma proof-filter install_collision",
+      "demo": "importing over the ordinary vendor import is refused naming it, and the same bundle imported twice writes nothing the second time",
+      "phase": "install",
+      "after": [
+        "install-writes-preset-and-info"
+      ],
+      "consumes": [
+        "impl:StudioInstaller",
+        "type:Refusal",
+        "impl:SystemProfileLibrary"
+      ],
+      "produces": [
+        "rule:collision"
+      ],
+      "surface": [
+        "crates/bfi-studio/src/install.rs",
+        "crates/bfi-studio/src/collision.rs",
+        "crates/bfi-studio/tests/install_collision.rs",
+        "crates/bfi-studio/src/lib.rs",
+        "docs/traceability/install-refuses-name-collisions.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "install_collision_refuses_inheriting_twin",
+          "fires": "a user preset with a parent silently overwritten",
+          "spares": "an empty folder"
+        },
+        {
+          "name": "install_collision_refuses_system_name",
+          "fires": "a system preset's name accepted",
+          "spares": "a name no system preset holds"
+        },
+        {
+          "name": "install_collision_same_bytes_is_noop",
+          "fires": "a second identical import rewriting the file or its .info",
+          "spares": "a first import"
+        }
+      ],
+      "expectedRed": "unresolved import `bfi_studio::collision`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-studio/src/collision.rs",
+          "from": "existing.has_parent()"
+        },
+        {
+          "file": "crates/bfi-studio/src/collision.rs",
+          "from": "library.contains(name)"
+        },
+        {
+          "file": "crates/bfi-studio/src/collision.rs",
+          "from": "existing == incoming"
+        }
+      ]
+    },
+    {
+      "id": "install-outranks-the-cloud-copy",
+      "title": "Replacing a preset the cloud already holds stamps an update marker and a time later than the one on disk, so the cloud copy cannot win the next sync",
+      "status": "open",
+      "proof": "karma proof-filter install_outranks",
+      "demo": "a replaced preset's .info reads sync_info update with a time past the previous one, even when the local clock is behind it",
+      "phase": "install",
+      "after": [
+        "install-refuses-name-collisions"
+      ],
+      "consumes": [
+        "rule:collision"
+      ],
+      "produces": [
+        "rule:cloud-outrank"
+      ],
+      "surface": [
+        "crates/bfi-studio/src/info.rs",
+        "crates/bfi-studio/tests/install_outranks.rs",
+        "docs/traceability/install-outranks-the-cloud-copy.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "install_outranks_later_than_existing",
+          "fires": "the local clock's time written while the existing stamp is ahead of it",
+          "spares": "an existing .info stamped eight hours ahead of the clock"
+        },
+        {
+          "name": "install_outranks_keeps_setting_id",
+          "fires": "the cloud setting id dropped on replacement",
+          "spares": "an existing .info carrying a setting id"
+        }
+      ],
+      "expectedRed": "assertion failed: new.updated_time > old.updated_time",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-studio/src/info.rs",
+          "from": "max(now, existing.updated_time + 1)"
+        },
+        {
+          "file": "crates/bfi-studio/src/info.rs",
+          "from": "setting_id: existing.setting_id.clone()"
+        }
+      ]
+    },
+    {
+      "id": "install-refuses-a-running-studio",
+      "title": "The installer refuses while Bambu Studio runs, and under --restart quits it, installs, and reopens it",
+      "status": "open",
+      "proof": "karma proof-filter install_running",
+      "demo": "an import attempted while Studio is open is refused naming the running process",
+      "phase": "install",
+      "after": [
+        "install-outranks-the-cloud-copy"
+      ],
+      "consumes": [
+        "impl:StudioInstaller",
+        "type:Refusal"
+      ],
+      "produces": [
+        "port:StudioProcess"
+      ],
+      "surface": [
+        "crates/bfi-studio/src/process.rs",
+        "crates/bfi-studio/src/install.rs",
+        "crates/bfi-studio/tests/install_running.rs",
+        "crates/bfi-studio/src/lib.rs",
+        "docs/traceability/install-refuses-a-running-studio.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "install_running_is_refused",
+          "fires": "a write performed while the process probe reports Studio running",
+          "spares": "the probe reporting no Studio"
+        },
+        {
+          "name": "install_running_restart_orders_quit_write_open",
+          "fires": "a write before the quit, or no reopen after it",
+          "spares": "--restart with the probe reporting Studio running"
+        }
+      ],
+      "expectedRed": "unresolved import `bfi_studio::process`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-studio/src/install.rs",
+          "from": "if process.is_running()"
+        },
+        {
+          "file": "crates/bfi-studio/src/install.rs",
+          "from": "process.reopen()"
+        }
+      ]
+    },
+    {
+      "id": "cli-import-wires-the-real-stages",
+      "title": "The command composes the proven stages in place of the skeleton's stubs, and the golden bundle lands as the preset Studio would resolve, under its own id",
+      "status": "open",
+      "proof": "karma proof-filter cli_import_golden",
+      "demo": "`bambu import filament` on the golden bundle writes Polymaker HT-PLA Pro for the H2C, equal to Studio's resolution, into a scratch Studio directory",
+      "phase": "cli",
+      "after": [
+        "install-refuses-a-running-studio"
+      ],
+      "consumes": [
+        "impl:ZipBundleReader",
+        "impl:SystemProfileLibrary",
+        "impl:StudioFlattener",
+        "impl:CustomFilamentIdentity",
+        "impl:StudioInstaller",
+        "port:StudioProcess",
+        "file:studio-resolved.json",
+        "cli:import-filament"
+      ],
+      "produces": [
+        "cli:import-filament-real"
+      ],
+      "surface": [
+        "crates/bfi-cli/src/pipeline.rs",
+        "crates/bfi-cli/src/main.rs",
+        "crates/bfi-cli/tests/cli_import_golden.rs",
+        "crates/bfi-cli/Cargo.toml",
+        "docs/traceability/cli-import-wires-the-real-stages.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "cli_import_golden_equals_studio",
+          "fires": "a stub stage still wired, so the written preset keeps inherits or a nil",
+          "spares": "the golden bundle imported with --studio-dir and --system-dir at the fixtures"
+        }
+      ],
+      "expectedRed": "assertion failed: written.get(\"inherits\")",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-cli/src/pipeline.rs",
+          "from": "StudioFlattener::new("
+        }
+      ]
+    },
+    {
+      "id": "cli-dry-run-and-exit-codes",
+      "title": "--dry-run prints the plan and writes nothing, a refusal exits 1 naming its cause, and a usage error exits 2",
+      "status": "open",
+      "proof": "karma proof-filter cli_dry_run",
+      "demo": "the plan — parents, id, files — is printed for the golden bundle while the scratch directory stays empty",
+      "phase": "cli",
+      "after": [
+        "cli-import-wires-the-real-stages"
+      ],
+      "consumes": [
+        "cli:import-filament-real",
+        "type:Refusal"
+      ],
+      "produces": [
+        "cli:exit-codes"
+      ],
+      "surface": [
+        "crates/bfi-cli/src/main.rs",
+        "crates/bfi-cli/src/args.rs",
+        "crates/bfi-cli/tests/cli_dry_run.rs",
+        "docs/traceability/cli-dry-run-and-exit-codes.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "cli_dry_run_writes_nothing",
+          "fires": "any file created under the scratch directory",
+          "spares": "an import without --dry-run"
+        },
+        {
+          "name": "cli_dry_run_exit_codes",
+          "fires": "a refusal exiting 0, or a missing argument exiting 1",
+          "spares": "exit 0 on the golden bundle"
+        }
+      ],
+      "expectedRed": "unresolved import `args`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-cli/src/main.rs",
+          "from": "if args.dry_run"
+        },
+        {
+          "file": "crates/bfi-cli/src/main.rs",
+          "from": "ExitCode::from(1)"
+        }
+      ]
+    },
+    {
+      "id": "cli-journal-records-every-decision",
+      "title": "Each decision — parent resolved, id derived, file written, refusal — is one JSON-lines row through the one injected journal, and a dry run writes no written row",
+      "status": "open",
+      "proof": "karma proof-filter cli_journal",
+      "demo": "the journal of a golden import can be read back to say which parent, which id and which files",
+      "phase": "cli",
+      "after": [
+        "cli-dry-run-and-exit-codes"
+      ],
+      "consumes": [
+        "port:Journal",
+        "cli:exit-codes"
+      ],
+      "produces": [
+        "file:journal.jsonl"
+      ],
+      "surface": [
+        "crates/bfi-cli/src/journal.rs",
+        "crates/bfi-cli/src/pipeline.rs",
+        "crates/bfi-cli/tests/cli_journal.rs",
+        "crates/bfi-cli/src/main.rs",
+        "docs/traceability/cli-journal-records-every-decision.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "cli_journal_rows_read_back",
+          "fires": "a decision taken with no row written",
+          "spares": "a golden import followed by a read of the journal"
+        },
+        {
+          "name": "cli_journal_dry_run_writes_no_written_row",
+          "fires": "a written row recorded by a dry run",
+          "spares": "a real import recording one written row per file"
+        }
+      ],
+      "expectedRed": "unresolved import `journal`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-cli/src/pipeline.rs",
+          "from": "journal.record(Decision::IdDerived"
+        },
+        {
+          "file": "crates/bfi-cli/src/pipeline.rs",
+          "from": "journal.record(Decision::Written"
+        }
+      ]
+    },
+    {
+      "id": "cli-verify-reads-an-import-back",
+      "title": "`bambu verify filament` re-reads what an import wrote and exits 1 when a value changed, the file is gone, or no cloud setting id was assigned",
+      "status": "open",
+      "proof": "karma proof-filter cli_verify",
+      "demo": "verify exits 0 on an untouched import and names the changed key when a value was reverted",
+      "phase": "cli",
+      "after": [
+        "cli-journal-records-every-decision"
+      ],
+      "consumes": [
+        "file:journal.jsonl",
+        "rule:cloud-outrank"
+      ],
+      "produces": [
+        "cli:verify-filament"
+      ],
+      "surface": [
+        "crates/bfi-cli/src/verify.rs",
+        "crates/bfi-cli/src/main.rs",
+        "crates/bfi-cli/src/args.rs",
+        "crates/bfi-cli/tests/cli_verify.rs",
+        "docs/traceability/cli-verify-reads-an-import-back.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "cli_verify_names_a_reverted_value",
+          "fires": "filament_flow_ratio rewritten to the parent's value after the import, verified green",
+          "spares": "an untouched import"
+        },
+        {
+          "name": "cli_verify_demands_a_setting_id_when_asked",
+          "fires": "--synced passing while .info carries no setting id",
+          "spares": "an .info carrying a setting id and no sync marker"
+        }
+      ],
+      "expectedRed": "unresolved import `verify`",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-cli/src/verify.rs",
+          "from": "installed != recorded"
+        },
+        {
+          "file": "crates/bfi-cli/src/verify.rs",
+          "from": "info.setting_id.is_empty()"
+        }
+      ]
+    },
+    {
+      "id": "live-golden-import-survives-a-launch",
+      "title": "Polymaker HT-PLA Pro, imported into the real Studio folder on this machine, is unchanged and cloud-registered after Studio has launched and synced",
+      "status": "open",
+      "proof": "sh scripts/e2e/live-verify.sh",
+      "demo": "Polymaker HT-PLA Pro is in Studio's filament list for the H2C with the vendor's values after a restart",
+      "phase": "live",
+      "after": [
+        "cli-verify-reads-an-import-back"
+      ],
+      "consumes": [
+        "cli:import-filament-real",
+        "cli:verify-filament"
+      ],
+      "produces": [
+        "evidence:live-import"
+      ],
+      "surface": [
+        "scripts/e2e/live-verify.sh",
+        "docs/filament-import-path/evidence/live-import.json",
+        "docs/traceability/live-golden-import-survives-a-launch.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": []
+    },
+    {
+      "id": "live-printer-identifies-the-filament",
+      "title": "On the H2C, the imported filament can be chosen for an AMS slot and the slicer afterwards names that slot by the filament, not by Generic PLA",
+      "status": "open",
+      "proof": "sh scripts/e2e/attested.sh ams-slot",
+      "demo": "the AMS slot shows Polymaker HT-PLA Pro in Studio's device view after it was set",
+      "phase": "live",
+      "after": [
+        "live-golden-import-survives-a-launch"
+      ],
+      "consumes": [
+        "evidence:live-import"
+      ],
+      "produces": [
+        "evidence:ams-slot"
+      ],
+      "surface": [
+        "scripts/e2e/attested.sh",
+        "docs/filament-import-path/evidence/ams-slot.json",
+        "docs/traceability/live-printer-identifies-the-filament.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": []
+    },
+    {
+      "id": "filament-import-release",
+      "title": "The slice ships: the bambu binary installed from this tree answers its version and imports the golden bundle outside the repository",
+      "status": "open",
+      "proof": "sh scripts/release-probe.sh",
+      "demo": "`bambu --version` answers from the installed path and a dry run of the golden bundle prints its plan",
+      "phase": "closing",
+      "after": [
+        "live-printer-identifies-the-filament"
+      ],
+      "consumes": [
+        "cli:import-filament-real",
+        "cli:verify-filament"
+      ],
+      "produces": [
+        "release:bambu"
+      ],
+      "surface": [
+        "scripts/release-probe.sh",
+        "Cargo.toml",
+        "README.md",
+        "docs/traceability/filament-import-release.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": []
+    },
+    {
+      "id": "filament-import-memory",
+      "title": "What the next session cannot re-derive from this tree — the cloud clock offset, the printer's ruling on custom filaments, the Studio version the rules were read from — is recorded where it will be read",
+      "status": "open",
+      "proof": "karma proof-filter memory_record",
+      "demo": "docs/LESSONS.md answers why a correctly written preset can still be reverted at launch",
+      "phase": "closing",
+      "after": [
+        "filament-import-release"
+      ],
+      "consumes": [
+        "evidence:live-import",
+        "evidence:ams-slot"
+      ],
+      "produces": [
+        "file:docs/LESSONS.md"
+      ],
+      "surface": [
+        "docs/LESSONS.md",
+        "crates/bfi-cli/tests/memory_record.rs",
+        "docs/traceability/filament-import-memory.md"
+      ],
+      "uses": [],
+      "extends": [],
+      "bit": [],
+      "observability": [],
+      "fixtures": [
+        {
+          "name": "memory_record_reads_back",
+          "fires": "a lesson heading the record must carry found missing",
+          "spares": "docs/LESSONS.md carrying the three recorded lessons"
+        }
+      ],
+      "expectedRed": "docs/LESSONS.md: No such file or directory",
+      "mutationsPlanned": [
+        {
+          "file": "crates/bfi-cli/tests/memory_record.rs",
+          "from": "contains(\"cloud clock\")"
+        }
+      ]
+    },
+    {
+      "id": "filament-import-land",
+      "title": "Explicit paths committed with the gate green, nothing swept",
+      "status": "open",
+      "proof": "sh scripts/verdict-stands.sh",
+      "demo": "the whole slice stands committed and the gate is green on what was committed",
+      "phase": "closing",
+      "after": [
+        "filament-import-memory"
+      ],
+      "consumes": [],
+      "produces": [],
+      "surface": [
+        "docs/traceability/filament-import-land.md"
+      ],
+      "uses": [
+        "land.commit"
+      ],
+      "extends": [],
+      "bit": [],
+      "observability": []
+    }
+  ]
+}
