@@ -4,6 +4,21 @@ Status: a plan. Nothing in it is recorded yet. Where a line says what a
 screen *will* show, the recording decides; a shot that does not come out as
 written is rewritten here, never faked in the edit.
 
+## What this film is, and where it sits
+
+This is the demo of ONE use case: importing a vendor's filament profiles.
+`bamboozle` is an assistant for the Bambu ecosystem and more use cases will
+follow, each with its own demo.
+
+So in the README the film does not sit at the top as "the bamboozle demo".
+The top of the README says what the tool is in general. Below it, a "Use
+cases" section holds one entry per use case; this film opens the entry
+"Import vendor filament profiles", together with that use case's own
+tedious-versus-fast table and its "what you get" notes. The title card and
+the file names say the use case too: "Use case: vendor filament profiles",
+`assets/demo-filament-import.webp`, `bamboozle-demo-filament-import.mp4`.
+The file names in the deliverables table below are read with that suffix.
+
 ## The one idea
 
 Three Polymaker filaments, one printer. By hand it is a browser, a zip, a
