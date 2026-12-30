@@ -10,7 +10,7 @@ use bfi_catalogue::SiteCatalogue;
 use bfi_preset::{chosen, listed, offers, screen_rows, toggled};
 use bfi_preset::{CatalogueSource, FolderCatalogue, Offer, Refusal};
 use bfi_studio::{configured_printers, InstallRecord, CONFIGURATION};
-use catalogue_apply::carried_out;
+use catalogue_apply::{carried_out, progress};
 use std::fs;
 use std::io;
 use std::path::PathBuf;
@@ -111,7 +111,9 @@ pub fn run(listing: &Listing) -> Result<(), Refusal> {
     let source = listing.source.as_ref();
     let settings = fs::read(listing.studio.join(CONFIGURATION)).unwrap_or_default();
     let printers = configured_printers(&settings);
+    progress::fetching(listing.choose);
     let offered = offers(&source.index()?, &printers);
+    progress::found(listing.choose, &offered);
     explained(offered.len(), printers.len());
     let installed = InstallRecord::at(&listing.studio.join(RECORD)).names();
     let ticked = settled(listing.choose, &offered, &installed)?;

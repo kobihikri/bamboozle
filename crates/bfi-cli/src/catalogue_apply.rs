@@ -16,6 +16,9 @@ use bfi_studio::{removed, while_closed, InstallRecord, ListedStudio};
 use std::env;
 use std::path::{Path, PathBuf};
 
+#[path = "progress.rs"]
+pub mod progress;
+
 /// What a preset the catalogue served is called in a refusal.
 const STORED: &str = "the catalogue's preset";
 /// How each change is said once it is made.
@@ -53,10 +56,19 @@ pub fn carried_out(
     let wanted = ticked
         .iter()
         .filter(|(name, _)| changes.install.contains(name));
-    let served = wanted.map(|(_, offer)| source.preset(&offer.path).map(|bytes| (bytes, offer)));
+    let served = wanted.map(|(_, offer)| fetched_for(source, offer));
     let fetched: Vec<(Vec<u8>, &Offer)> = served.collect::<Result<_, _>>()?;
     let write = || written(studio, &record, (&fetched, &changes.remove));
     guarded(studio, fetched.len() + changes.remove.len(), write)
+}
+
+/// One ticked filament's preset fetched, said as it is.
+fn fetched_for<'a>(
+    source: &dyn CatalogueSource,
+    offer: &'a Offer,
+) -> Result<(Vec<u8>, &'a Offer), Refusal> {
+    progress::downloading(offer);
+    source.preset(&offer.path).map(|bytes| (bytes, offer))
 }
 
 /// Runs the write: at once when nothing changes or no running Studio reads
@@ -89,6 +101,7 @@ fn written(
         .iter()
         .map(|name| removed(stages.dir(), record, name).map(|()| println!("{REMOVED}: {name}")));
     let tried: Vec<Result<(), Refusal>> = installs.chain(removals).collect();
+    progress::summed(&tried, work.0.len());
     told(tried)
 }
 

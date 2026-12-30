@@ -21,7 +21,15 @@ fn copied(from: &Path, to: &Path) -> io::Result<()> {
     fs::create_dir_all(to)?;
     let entries = fs::read_dir(from)?.collect::<io::Result<Vec<_>>>()?;
     let mut each = entries.iter();
-    each.try_for_each(|entry| fs::copy(entry.path(), to.join(entry.file_name())).map(drop))
+    each.try_for_each(|entry| placed(&entry.path(), &to.join(entry.file_name())))
+}
+
+/// One file, or one folder with all it holds, placed at its target.
+fn placed(source: &Path, target: &Path) -> io::Result<()> {
+    if source.is_dir() {
+        return copied(source, target);
+    }
+    fs::copy(source, target).map(drop)
 }
 
 /// A catalogue folder offering one filament that can be installed.
@@ -45,7 +53,10 @@ fn fresh(case: &str) -> PathBuf {
 fn laid_out(case: &str) -> io::Result<(PathBuf, PathBuf)> {
     let around = fresh(case);
     let (studio, offered) = (around.join("studio"), around.join("offered"));
-    copied(&here("../../fixtures/studio-system"), &studio.join("system"))?;
+    copied(
+        &here("../../fixtures/studio-system"),
+        &studio.join("system"),
+    )?;
     let settings = r#"{"models":[{"model":"Bambu Lab H2C","nozzle_diameter":"0.4"}]}"#;
     fs::write(studio.join(CONFIGURATION), settings)?;
     offering(&offered)?;
@@ -57,7 +68,8 @@ fn started(folders: &(PathBuf, PathBuf)) -> io::Result<Child> {
     let mut command = Command::new(env!("CARGO_BIN_EXE_bamboozle"));
     command.args(["catalogue", "choose", "--catalogue-dir"]);
     command.arg(&folders.1).arg("--studio-dir").arg(&folders.0);
-    command.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn()
+    command.stdin(Stdio::piped()).stdout(Stdio::piped());
+    command.stderr(Stdio::piped()).spawn()
 }
 
 /// How the command ended once row one was ticked and applied.
@@ -67,11 +79,11 @@ fn ticked(mut running: Child) -> io::Result<Output> {
     running.wait_with_output()
 }
 
-/// Everything the command printed for one case.
+/// Everything the command said aside for one case.
 fn printed(case: &str) -> io::Result<String> {
     let folders = laid_out(case)?;
     let ended = ticked(started(&folders)?)?;
-    Ok(String::from_utf8_lossy(&ended.stdout).into_owned())
+    Ok(String::from_utf8_lossy(&ended.stderr).into_owned())
 }
 
 #[test]

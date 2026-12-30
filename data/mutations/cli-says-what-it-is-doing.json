@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "cli_progress_says_it_is_fetching_before_it_lists",
+    "file": "crates/bfi-cli/src/catalogue.rs",
+    "from": "progress::fetching(listing.choose);",
+    "to": "progress::fetching(false);"
+  },
+  {
+    "fixture": "cli_progress_ends_with_a_summary",
+    "file": "crates/bfi-cli/src/catalogue_apply.rs",
+    "from": "progress::summed(&tried, work.0.len());",
+    "to": "progress::summed(&tried, usize::MIN);"
+  }
+]
