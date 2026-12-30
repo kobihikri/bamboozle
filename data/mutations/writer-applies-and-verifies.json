@@ -1,0 +1,68 @@
+[
+  {
+    "fixture": "an_addition_is_written_in_studios_own_form",
+    "file": "crates/bamboozle-studio/src/standalone.rs",
+    "from": "let flat = StudioFlattener.flatten(&chosen, &library.resolve(&chosen)?);",
+    "to": "let flat = StudioFlattener.flatten(&chosen, &[]);"
+  },
+  {
+    "fixture": "an_addition_is_written_in_studios_own_form",
+    "file": "crates/bamboozle-studio/src/writer.rs",
+    "from": "let bytes = u64::try_from(json.len() + info.len()).unwrap_or(u64::MAX);",
+    "to": "let bytes = u64::try_from(json.len()).unwrap_or(u64::MAX);"
+  },
+  {
+    "fixture": "an_addition_written_again_outranks_the_cloud_copy",
+    "file": "crates/bamboozle-studio/src/writer.rs",
+    "from": "let info = info(studio, fs::read_to_string(beside).ok());",
+    "to": "let info = info(studio, None);"
+  },
+  {
+    "fixture": "a_removal_touches_only_what_this_tool_installed",
+    "file": "crates/bamboozle-studio/src/writer.rs",
+    "from": "removed(&studio.filaments, &self.record, name)?;",
+    "to": "drop(removed(&studio.filaments, &self.record, name));"
+  },
+  {
+    "fixture": "a_removal_touches_only_what_this_tool_installed",
+    "file": "crates/bamboozle-studio/src/writer.rs",
+    "from": "let stood: Vec<PathBuf> = stood.filter(|file| file.exists()).collect();",
+    "to": "let stood: Vec<PathBuf> = stood.filter(|file| !file.exists()).collect();"
+  },
+  {
+    "fixture": "a_name_already_held_is_refused_naming_the_holder",
+    "file": "crates/bamboozle-studio/src/writer.rs",
+    "from": "let free = ours || !stands;",
+    "to": "let free = ours || stands;"
+  },
+  {
+    "fixture": "a_name_already_held_is_refused_naming_the_holder",
+    "file": "crates/bamboozle-studio/src/writer.rs",
+    "from": "let guarded = installer.reserving(&library.names()).replacing();",
+    "to": "let guarded = installer.replacing();"
+  },
+  {
+    "fixture": "an_interrupted_write_leaves_no_partial_file",
+    "file": "crates/bamboozle-studio/src/writer.rs",
+    "from": "let chosen = self.place.map(|place| FolderInstaller::placing(dir, place));",
+    "to": "let chosen = self.place.map(|_| FolderInstaller::into(dir));"
+  },
+  {
+    "fixture": "an_interrupted_write_leaves_no_partial_file",
+    "file": "crates/bamboozle-studio/src/writer.rs",
+    "from": "guarded.install(preset, &info)?;",
+    "to": "drop(guarded.install(preset, &info));"
+  },
+  {
+    "fixture": "verify_answers_per_change",
+    "file": "crates/bamboozle-studio/src/writer.rs",
+    "from": "json(preset).is_some_and(|json| Some(json) == standing(&preset.name))",
+    "to": "json(preset).is_some_and(|_| standing(&preset.name).is_some())"
+  },
+  {
+    "fixture": "verify_answers_per_change",
+    "file": "crates/bamboozle-studio/src/writer.rs",
+    "from": "Change::Remove(name) => absent(name),",
+    "to": "Change::Remove(name) => !absent(name),"
+  }
+]

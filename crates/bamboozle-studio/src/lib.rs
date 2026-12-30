@@ -18,6 +18,7 @@ mod printers;
 mod process;
 mod record;
 mod removal;
+mod standalone;
 mod system_tool;
 mod writer;
 
@@ -40,3 +41,4 @@ pub use process::{while_closed, StudioProcess};
 pub use record::InstallRecord;
 pub use removal::removed;
 pub use system_tool::SystemTool;
+pub use writer::FolderWriter;
