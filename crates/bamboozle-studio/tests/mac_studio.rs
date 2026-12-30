@@ -34,6 +34,7 @@ fn tools(named: &[&str]) -> Vec<String> {
     named.iter().map(|tool| (*tool).to_string()).collect()
 }
 
+// contract: LOC-10
 #[test]
 fn mac_studio_reads_running_from_the_process_list() {
     let (listed, _) = studio(&[true], false);
@@ -48,6 +49,7 @@ fn mac_studio_reads_running_from_the_process_list() {
     );
 }
 
+// contract: LOC-13
 #[test]
 fn mac_studio_quit_waits_until_gone() {
     let (leaving, noted) = studio(&[true, true], false);

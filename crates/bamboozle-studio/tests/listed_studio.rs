@@ -24,6 +24,7 @@ fn studio(system: &str, listed: bool) -> (ListedStudio, Rc<RefCell<Vec<String>>>
     (ListedStudio::through(Box::new(run), system), noted)
 }
 
+// contract: LOC-10
 #[test]
 fn listed_studio_reads_running_from_each_systems_process_list() {
     let (windows, asked_of_windows) = studio(WINDOWS, true);
@@ -52,6 +53,7 @@ fn listed_studio_reads_running_from_each_systems_process_list() {
     );
 }
 
+// contract: LOC-11
 #[test]
 fn listed_studio_takes_no_list_as_not_running() {
     let unlisted = ListedStudio::through(Box::new(|_, _| Err(io::Error::other(UNREADABLE))), LINUX);
@@ -62,6 +64,7 @@ fn listed_studio_takes_no_list_as_not_running() {
     );
 }
 
+// contract: LOC-12
 #[test]
 fn listed_studio_refuses_a_restart() {
     let (running, noted) = studio(WINDOWS, true);

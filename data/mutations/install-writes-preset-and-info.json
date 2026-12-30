@@ -1,12 +1,12 @@
 [
   {
-    "fixture": "install_writes_preset_and_info",
+    "fixture": "a_removal_touches_only_what_this_tool_installed",
     "file": "crates/bamboozle-studio/src/install.rs",
     "from": "let files = [(INFO_EXTENSION, info), (PRESET_EXTENSION, json.as_str())];",
     "to": "let files = [(PRESET_EXTENSION, json.as_str()), (PRESET_EXTENSION, info)];"
   },
   {
-    "fixture": "install_writes_atomically",
+    "fixture": "an_interrupted_write_leaves_no_partial_file",
     "file": "crates/bamboozle-studio/src/install.rs",
     "from": "drop(fs::remove_file(left));",
     "to": "drop(left);"

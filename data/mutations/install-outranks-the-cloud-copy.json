@@ -1,12 +1,12 @@
 [
   {
-    "fixture": "install_outranks_later_than_existing",
+    "fixture": "an_addition_written_again_outranks_the_cloud_copy",
     "file": "crates/bamboozle-studio/src/info.rs",
     "from": "let stamp = now.max(before.saturating_add(ONE_LATER)).to_string();",
     "to": "let stamp = now.to_string();"
   },
   {
-    "fixture": "install_outranks_keeps_setting_id",
+    "fixture": "an_addition_written_again_outranks_the_cloud_copy",
     "file": "crates/bamboozle-studio/src/info.rs",
     "from": "let setting = row(SETTING_ID_KEY);",
     "to": "let setting = row(BASE_ID_KEY);"

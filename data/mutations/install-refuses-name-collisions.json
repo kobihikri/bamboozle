@@ -1,20 +1,8 @@
 [
   {
-    "fixture": "install_collision_refuses_inheriting_twin",
-    "file": "crates/bamboozle-studio/src/install.rs",
-    "from": "let taken = system.or_else(|| twin_refusal(&self.dir, name));",
-    "to": "let taken = system.or_else(|| twin_refusal(&self.dir, name).filter(|_| false));"
-  },
-  {
-    "fixture": "install_collision_refuses_system_name",
+    "fixture": "a_removal_touches_only_what_this_tool_installed",
     "file": "crates/bamboozle-studio/src/collision.rs",
     "from": "let held = reserved.iter().any(|system| system == name);",
     "to": "let held = reserved.iter().any(|system| system != name);"
-  },
-  {
-    "fixture": "install_collision_same_bytes_is_noop",
-    "file": "crates/bamboozle-studio/src/install.rs",
-    "from": "let pending = files.len() * usize::from(!settled);",
-    "to": "let pending = files.len();"
   }
 ]

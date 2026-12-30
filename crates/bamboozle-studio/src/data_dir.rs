@@ -4,14 +4,21 @@
 use std::path::PathBuf;
 
 /// The systems Studio runs on, as Rust names them.
+/// Contract: docs/contracts/studio-locator.md
 pub const MACOS: &str = "macos";
+/// Contract: docs/contracts/studio-locator.md
 pub const WINDOWS: &str = "windows";
+/// Contract: docs/contracts/studio-locator.md
 pub const LINUX: &str = "linux";
 /// The variables each system places a user's data by.
+/// Contract: docs/contracts/studio-locator.md
 pub const HOME_VARIABLE: &str = "HOME";
+/// Contract: docs/contracts/studio-locator.md
 pub const APPDATA_VARIABLE: &str = "APPDATA";
+/// Contract: docs/contracts/studio-locator.md
 pub const XDG_CONFIG_VARIABLE: &str = "XDG_CONFIG_HOME";
 /// The folder Studio's data stands in.
+/// Contract: docs/contracts/studio-locator.md
 pub const DATA_FOLDER: &str = "BambuStudio";
 /// Where applications keep data under a home folder on macOS and on Linux.
 const MACOS_UNDER_HOME: &[&str] = &["Library", "Application Support"];
@@ -26,6 +33,7 @@ const PLACES: &[(&str, Place)] = &[(MACOS, on_macos), (WINDOWS, on_windows), (LI
 
 /// Studio's data directory on a system, read through its variables, or
 /// nothing on a system nobody placed or one whose variable is unset.
+/// Contract: docs/contracts/studio-locator.md
 pub fn studio_data_dir(system: &str, variable: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
     let (_, place) = PLACES.iter().find(|(named, _)| *named == system)?;
     place(variable).map(|parent| parent.join(DATA_FOLDER))

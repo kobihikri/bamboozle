@@ -1,12 +1,12 @@
 [
   {
-    "fixture": "library_names_lists_every_system_profile",
+    "fixture": "a_name_already_held_is_refused_naming_the_holder",
     "file": "crates/bamboozle-studio/src/library.rs",
     "from": "self.files.keys().cloned().collect()",
     "to": "Vec::new()"
   },
   {
-    "fixture": "library_names_of_no_folder_are_none",
+    "fixture": "a_name_already_held_is_refused_naming_the_holder",
     "file": "crates/bamboozle-studio/src/library.rs",
     "from": "self.files.keys().cloned().collect()",
     "to": "Vec::from([self.version.clone()])"

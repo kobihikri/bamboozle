@@ -1,18 +1,18 @@
 [
   {
-    "fixture": "printers_configured_are_named_as_studio_names_them",
+    "fixture": "a_folder_named_is_where_the_locator_looks",
     "file": "crates/bamboozle-studio/src/printers.rs",
     "from": "sized.filter(|_| !model.is_empty())",
     "to": "sized.filter(|_| model.is_empty())"
   },
   {
-    "fixture": "printers_configured_are_named_as_studio_names_them",
+    "fixture": "a_folder_named_is_where_the_locator_looks",
     "file": "crates/bamboozle-studio/src/printers.rs",
     "from": "sizes.filter(|size| !size.is_empty())",
     "to": "sizes.filter(|size| size.is_empty())"
   },
   {
-    "fixture": "printers_configured_in_no_settings_are_none",
+    "fixture": "a_folder_named_is_where_the_locator_looks",
     "file": "crates/bamboozle-studio/src/printers.rs",
     "from": "listed.iter().flat_map(presets_of).collect()",
     "to": "vec![String::new()]"

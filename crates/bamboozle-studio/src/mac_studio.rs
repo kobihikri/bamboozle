@@ -27,6 +27,7 @@ const NOT_LAUNCHED: &str = "the system would not open it";
 
 /// Studio as macOS runs it, reached through a runner of the system's tools
 /// that answers whether the tool succeeded.
+/// Contract: docs/contracts/studio-locator.md
 pub struct MacStudio {
     run: SystemTool,
     pause: Duration,

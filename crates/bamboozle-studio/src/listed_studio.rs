@@ -24,6 +24,7 @@ const LINUX_EXECUTABLE: &str = "bambu-studio";
 const NO_RESTART: &str = "a restart is not offered on this system; close it yourself";
 
 /// Studio on a system whose process list is the only thing asked.
+/// Contract: docs/contracts/studio-locator.md
 pub struct ListedStudio {
     run: SystemTool,
     asked: (&'static str, &'static [&'static str]),

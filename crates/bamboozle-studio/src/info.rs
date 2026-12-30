@@ -4,6 +4,7 @@
 use bamboozle_preset::{BASE_ID_KEY, SETTING_ID_KEY};
 
 /// The extension the file beside a preset carries.
+/// Contract: docs/contracts/studio-locator.md
 pub const INFO_EXTENSION: &str = "info";
 /// The rows of the file Studio's own writer adds to the two cloud ids.
 const SYNC_INFO_KEY: &str = "sync_info";

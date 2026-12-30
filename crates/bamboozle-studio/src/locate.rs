@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 /// Studio's configuration file in its data directory, and where it names
 /// the preset folder of the user logged in.
+/// Contract: docs/contracts/studio-locator.md
 pub const CONFIGURATION: &str = "BambuStudio.conf";
 pub const APP_SECTION: &str = "app";
 pub const PRESET_FOLDER_KEY: &str = "preset_folder";

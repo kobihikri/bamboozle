@@ -30,6 +30,7 @@ fn studio_under(parent: &str) -> Option<PathBuf> {
     Some(Path::new(parent).join(DATA_FOLDER))
 }
 
+// contract: LOC-8
 #[test]
 fn platform_data_dir_follows_each_system() {
     let configured = [(HOME_VARIABLE, HOME), (XDG_CONFIG_VARIABLE, XDG)];
@@ -44,6 +45,7 @@ fn platform_data_dir_follows_each_system() {
     );
 }
 
+// contract: LOC-9
 #[test]
 fn platform_data_dir_refuses_what_it_cannot_place() {
     let emptied = [(HOME_VARIABLE, HOME), (XDG_CONFIG_VARIABLE, UNSET)];
