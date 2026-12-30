@@ -7,7 +7,8 @@ paths, and the local gate is green on exactly what was committed.
 the checked-out tree's own.
 
 **Red, then green.** Red while this note and the last lessons were not yet
-committed and judged. Green once they were and the gate had run on them.
+committed and judged. Green once they were and the gate had run on them: `verdict-stands: green`,
+after `local-ci: green` on the committed tree.
 
 **What the slice left open, said plainly.**
 
