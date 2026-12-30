@@ -1,0 +1,29 @@
+# Notices
+
+`bamboozle` is an independent project. It is not affiliated with, endorsed by
+or sponsored by Bambu Lab or Polymaker. "Bambu Lab", "Bambu Studio" and
+"Polymaker" are trademarks of their owners and are used here only to say what
+the tool works with.
+
+## What ships in a release
+
+The released program contains this project's own code (MIT, see `LICENSE`)
+and the Rust crates it depends on, each under its own licence.
+
+It does **not** contain any vendor's filament profiles. Those are fetched
+from the vendor's own site when you run the tool, onto your own computer.
+
+The program also carries a few short lists of Bambu Studio setting names
+(`data/studio/*.txt`), written down from reading Bambu Studio's published
+source so that a filament is saved in the shape Studio itself saves it.
+Bambu Studio is published by Bambu Lab under the GNU AGPL-3.0.
+
+## What is in this repository for testing only
+
+These files are used by the tests and are not part of the released program.
+Each stays under its owner's licence, not this project's:
+
+| Files | From | Licence |
+|---|---|---|
+| `fixtures/studio-system/` | Bambu Studio's bundled system profiles | GNU AGPL-3.0, Bambu Lab |
+| `fixtures/golden/*/source.json` and vendor bundles under `fixtures/` | Polymaker's published presets (`Polymaker3D/Polymaker-Preset`) | MIT, Polymaker |
