@@ -1,5 +1,6 @@
 //! Fails the build when a guardrail of the repository is broken: a test on
-//! no contract clause, a facade naming no contract, an export nobody declared.
+//! no contract clause, a facade naming no contract, an export nobody declared,
+//! a quality limit broken by something new.
 //! The guardrails are the shell checks the local gate also runs.
 
 use std::path::Path;
@@ -9,14 +10,19 @@ use std::process::{Command, ExitCode};
 const DEPTH: usize = 2;
 const REPOSITORY: &str = ".git";
 const SHELL: &str = "sh";
-const WATCHED: [&str; 5] = [
+const WATCHED: [&str; 6] = [
+    ".claude/quality-baseline.json",
     "crates",
     "docs/contracts",
     "docs/bamboozle-guided-path",
     "scripts",
     ".claude/harness.json",
 ];
-const GUARDRAILS: [&str; 2] = ["scripts/check-facades.sh", "scripts/check-contracts.sh"];
+const GUARDRAILS: [&str; 3] = [
+    "scripts/check-facades.sh",
+    "scripts/check-contracts.sh",
+    "scripts/check-quality.sh",
+];
 
 fn main() -> ExitCode {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));

@@ -67,6 +67,7 @@ composed under; no strategy carries its own.
 |---|---|---|
 | Every test stands on a contract clause that is written; every facade names its contract; every clause is held by a test or owed by an open step | `sh scripts/check-contracts.sh` | every build, through the build script of `bamboozle-guard`; the build fails |
 | A crate exports only what is declared | `sh scripts/check-facades.sh` | every build, the same way |
+| No Rust file is over 200 lines, and no measured quality limit (function length, parameters, branches, bare numbers, repeated strings, one type a file) is broken beyond the recorded floor, which may only shrink | `sh scripts/check-quality.sh` | every build, the same way; where the harness is not installed only the file length is held |
 | Nothing that predates the contracts is left | `sh scripts/check-contracts.sh --tests` | the local gate, from the step that empties the lists |
 | Every line of production code is run by a test | `sh scripts/check-coverage.sh` | at the close of each ledger phase and before a release, not at each build: it runs the whole suite under instrumentation |
 

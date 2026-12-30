@@ -69,6 +69,7 @@
         "crossterm::": "crates/bamboozle-cli/src/terminal*.rs",
         "ratatui::": "crates/bamboozle-tui/**"
       }
-    }
+    },
+    "gate": "block"
   }
 }

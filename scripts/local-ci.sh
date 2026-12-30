@@ -11,6 +11,7 @@ echo "local-ci: facades"
 sh scripts/check-facades.sh
 echo "local-ci: contracts"
 sh scripts/check-contracts.sh
+sh scripts/check-quality.sh
 echo "local-ci: fmt"
 cargo fmt --all -- --check
 echo "local-ci: clippy"
