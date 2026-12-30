@@ -8,11 +8,10 @@ use crossterm::{cursor, queue, terminal};
 use std::io::{self, IsTerminal, Write};
 use std::ops::ControlFlow;
 
-/// What the screen's first line teaches.
-const HELP: &str =
-    "up/down: filament   left/right: nozzle size   space: tick   enter: apply   q: cancel";
-/// The lines the help takes from the page of rows.
-const HELP_LINES: u16 = 2;
+/// What the screen's banner says: the tool and its version, and what the
+/// screen is for.
+const TITLE: &str = concat!("bamboozle ", env!("CARGO_PKG_VERSION"));
+const ABOUT: &str = "Vendor filament profiles for the printers in your Bambu Studio";
 /// The keys that move the cursor, each with its rows down and boxes right.
 const MOVES: [(KeyCode, (isize, isize)); 4] = [
     (KeyCode::Up, (-1, 0)),
@@ -115,15 +114,14 @@ fn stepped(screen: Screen, code: Option<KeyCode>) -> Screen {
     }
 }
 
-/// One frame: the help, then the page of rows that fits under it.
+/// One frame: the banner, the keys and the table, in the terminal's height.
 fn drawn(screen: &Screen) -> io::Result<()> {
     let (_, height) = terminal::size()?;
-    let page = usize::from(height.saturating_sub(HELP_LINES));
     let mut out = io::stdout();
     let home = cursor::MoveTo(u16::MIN, u16::MIN);
     queue!(out, terminal::Clear(terminal::ClearType::All), home)?;
-    let help = [HELP.to_string(), String::new()];
-    let mut lines = help.into_iter().chain(screen.lines(page));
+    let frame = screen.frame((TITLE, ABOUT), usize::from(height));
+    let mut lines = frame.iter();
     lines.try_for_each(|line| write!(out, "{line}\r\n"))?;
     out.flush()
 }
