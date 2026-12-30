@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "both_strategies_say_the_same_manufacturer_sentence",
+    "file": "crates/bamboozle-catalogue/src/fetch.rs",
+    "from": "said(vendor)",
+    "to": "said(vendor).to_uppercase()"
+  },
+  {
+    "fixture": "both_strategies_say_the_same_manufacturer_sentence",
+    "file": "crates/bamboozle-catalogue/src/whose.rs",
+    "from": "and belong to {maker}.",
+    "to": "and are free to share."
+  },
+  {
+    "fixture": "a_refused_fetch_names_bring_as_the_way_on",
+    "file": "crates/bamboozle-catalogue/src/fetch.rs",
+    "from": "(format!(\"{source} {why}\"), way_on(vendor));",
+    "to": "(format!(\"{source} {why}\"), way_on(vendor).filter(|_| false));"
+  },
+  {
+    "fixture": "a_refused_fetch_names_bring_as_the_way_on",
+    "file": "crates/bamboozle-catalogue/src/whose.rs",
+    "from": "yourself from {page}",
+    "to": "yourself from {wanted}"
+  }
+]

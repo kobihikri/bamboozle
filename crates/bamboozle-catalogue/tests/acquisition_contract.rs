@@ -6,6 +6,7 @@ use bamboozle_run::{Acquisition, Answer, Catalogue, Licence, Offer, Package, Pre
 use std::time::{Duration, Instant};
 
 mod brought;
+mod owned;
 mod served;
 use served::{listening, reply, seen, serving, untouched};
 

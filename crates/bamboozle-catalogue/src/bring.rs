@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 
 use bamboozle_run::{Acquisition, Answer, Catalogue, Package, Refusal};
 
+use crate::whose::said;
+
 /// What parts a file's name from its kind.
 const KIND_BEGINS: char = '.';
 const NOT_THERE: &str = "holds no file named";
@@ -62,7 +64,7 @@ impl Acquisition for Bring {
         let source = path.display().to_string();
         Ok((Package { bytes, source }, moved))
     }
-    fn whose(&self, _vendor: &dyn Catalogue) -> String {
-        String::new()
+    fn whose(&self, vendor: &dyn Catalogue) -> String {
+        said(vendor)
     }
 }

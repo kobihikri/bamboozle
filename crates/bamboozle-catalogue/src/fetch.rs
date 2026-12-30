@@ -7,6 +7,7 @@ use std::time::Duration;
 use bamboozle_run::{Acquisition, Answer, Catalogue, Package, Refusal};
 
 use crate::site_fetch::fetched;
+use crate::whose::{said, way_on};
 
 /// What parts an address's scheme from its host, and what ends the host.
 const SCHEME_ENDS: &str = "://";
@@ -38,7 +39,7 @@ impl Acquisition for Fetch {
     fn package(&self, vendor: &dyn Catalogue) -> Answer<Package> {
         let source = [vendor.page(), vendor.package_name()].concat();
         let refused = |why: String| {
-            let (reason, way_on) = (format!("{source} {why}"), None);
+            let (reason, way_on) = (format!("{source} {why}"), way_on(vendor));
             Refusal { reason, way_on }
         };
         let named = vendor.hosts().iter().any(|named| named == host(&source));
@@ -48,7 +49,7 @@ impl Acquisition for Fetch {
         let moved = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
         Ok((Package { bytes, source }, moved))
     }
-    fn whose(&self, _vendor: &dyn Catalogue) -> String {
-        String::new()
+    fn whose(&self, vendor: &dyn Catalogue) -> String {
+        said(vendor)
     }
 }

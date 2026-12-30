@@ -13,7 +13,7 @@ use std::time::SystemTime;
 const COPY: &str = "stand-in-presets (1).zip";
 const OTHER: &str = "another-vendor.zip";
 const STALE: &str = "an older download";
-const PAGE: &str = "https://stand-in.example/presets/";
+pub const PAGE: &str = "https://stand-in.example/presets/";
 
 /// An empty folder of its own for one test.
 fn folder(name: &str) -> PathBuf {
