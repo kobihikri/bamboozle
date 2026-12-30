@@ -48,6 +48,14 @@
         ],
         "skill": ".claude/skills/crossterm/SKILL.md",
         "check": "scripts/check-crossterm.sh"
+      },
+      "ratatui": {
+        "evidence": [
+          "dep:ratatui",
+          "call:ratatui::"
+        ],
+        "skill": ".claude/skills/ratatui/SKILL.md",
+        "check": "scripts/check-ratatui.sh"
       }
     }
   },
@@ -58,7 +66,8 @@
         "serde_json::": "crates/bfi-preset/src/preset_json*.rs",
         "md5::": "crates/bfi-preset/src/identity*.rs",
         "ureq::": "crates/bfi-catalogue/src/site*.rs",
-        "crossterm::": "crates/bfi-cli/src/terminal*.rs"
+        "crossterm::": "crates/bfi-cli/src/terminal*.rs",
+        "ratatui::": "crates/bfi-tui/**"
       }
     }
   }
