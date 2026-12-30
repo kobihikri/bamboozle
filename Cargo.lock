@@ -32,7 +32,7 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "bfi-catalogue"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "bfi-preset",
  "ureq",
@@ -40,7 +40,7 @@ dependencies = [
 
 [[package]]
 name = "bfi-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "bfi-catalogue",
  "bfi-preset",
@@ -50,7 +50,7 @@ dependencies = [
 
 [[package]]
 name = "bfi-preset"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "md-5",
  "serde_json",
@@ -59,7 +59,7 @@ dependencies = [
 
 [[package]]
 name = "bfi-studio"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "bfi-preset",
 ]

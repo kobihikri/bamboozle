@@ -46,6 +46,29 @@ If you would rather not, build from source: `cargo install --path crates/bfi-cli
 
 ## Use
 
+Close Bambu Studio, then:
+
+```
+bamboozle
+```
+
+A checkbox screen opens with every filament Polymaker publishes for the
+printers set up in your Bambu Studio, one row per filament, its nozzle sizes
+beside it with 0.4 already on.
+
+| Key | Does |
+|---|---|
+| up, down | move between filaments |
+| left, right | move to a filament's nozzle sizes |
+| space | tick or untick the box under the cursor |
+| enter | apply: install what is newly ticked, remove what you unticked |
+| q, Esc | leave, changing nothing |
+
+Open Bambu Studio again and the filaments are in its filament list. Run
+`bamboozle` again to untick one and it is removed.
+
+The other commands:
+
 ```
 bamboozle import filament <bundle>.bbsflmt [--dry-run] [--replace] [--restart]
 bamboozle verify filament <bundle>.bbsflmt [--synced]
@@ -63,10 +86,11 @@ bamboozle --version
 - `catalogue list` fetches Polymaker's catalogue and shows what it offers for
   the printers set up in your Studio, as a checkbox list with the filaments
   this tool installed ticked.
-- `catalogue choose` shows the same list and waits. Type row numbers to tick
-  or untick them, then an empty line: each newly ticked filament is installed
-  for its printer, and each one you unticked is removed. Only filaments this
-  tool installed are ever removed; it keeps its own record of them.
+- `catalogue choose` is what plain `bamboozle` runs. Where there is no
+  terminal (a pipe, a script) it prints the list and reads row numbers
+  instead, then an empty line to apply. Only filaments this tool installed
+  are ever removed; it keeps its own record of them. A filament that cannot
+  be installed is named and the rest are still installed.
   `--catalogue-url <url>` reads another site and `--catalogue-dir <dir>` a
   folder laid out the same way.
 
