@@ -19,6 +19,7 @@ mod process;
 mod record;
 mod removal;
 mod system_tool;
+mod writer;
 
 pub use data_dir::{
     studio_data_dir, APPDATA_VARIABLE, DATA_FOLDER, HOME_VARIABLE, LINUX, MACOS, WINDOWS,
