@@ -24,6 +24,8 @@ const APPLY: &str = "Apply · 4 of 4";
 const RESULT: &str = "Result";
 const LOOKING: &str = "Let me look around...";
 const UPDATING: &str = "Updating Bambu Studio. You can leave this running.";
+/// The one key that writes; offered only while there is something to write.
+const GO_AHEAD: &str = "enter go ahead";
 const QUIT: &str = "q quit";
 const BACK: &str = "esc back";
 const DETAILS: &str = "d details";
@@ -43,7 +45,7 @@ const PAGES: &[(State, &str, &str, &[&str])] = &[
         State::Reviewing,
         REVIEW,
         "Here is what I will do.",
-        &["enter go ahead", BACK, QUIT],
+        &[GO_AHEAD, BACK, QUIT],
     ),
     (
         State::WaitingForStudio,
@@ -71,9 +73,10 @@ const PAGES: &[(State, &str, &str, &[&str])] = &[
 
 /// Draws the frame every state shares, laid out from the frame's own size.
 /// It answers the area left for the state's own part.
-/// `own` is the state's own question, when it has one, and what will change.
-pub(crate) fn chrome(state: State, own: (Option<String>, String), frame: &mut Frame) -> Rect {
-    let (asked, change) = own;
+/// `own` is the state's own sentence, when it has one, what will change,
+/// and whether there is something to write.
+pub(crate) fn chrome(state: State, own: (Option<String>, String, bool), frame: &mut Frame) -> Rect {
+    let (asked, change, writes) = own;
     let Some((_, step, says, keys)) = PAGES.iter().find(|page| page.0 == state) else {
         return Rect::default();
     };
@@ -85,8 +88,16 @@ pub(crate) fn chrome(state: State, own: (Option<String>, String), frame: &mut Fr
     frame.render_widget(Paragraph::new(says).style(bold()), sentence);
     frame.render_widget(Paragraph::new(change), footer);
     frame.render_widget(Paragraph::new(ruled(rule)), rule);
-    frame.render_widget(right(keys.join(&SPACE.repeat(BETWEEN_KEYS))), footer);
+    frame.render_widget(right(offered(keys, writes)), footer);
     body
+}
+
+/// The keys a state offers, without the one that writes when nothing would
+/// be written.
+fn offered(keys: &[&str], writes: bool) -> String {
+    let kept = keys.iter().filter(|key| writes || **key != GO_AHEAD);
+    let kept: Vec<&str> = kept.copied().collect();
+    kept.join(&SPACE.repeat(BETWEEN_KEYS))
 }
 
 fn right(text: String) -> Paragraph<'static> {

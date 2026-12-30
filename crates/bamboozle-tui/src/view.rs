@@ -25,6 +25,12 @@ pub struct View {
     pub cursor: (usize, usize),
     /// What the person typed to find a filament, while they are finding.
     pub find: Option<String>,
+    /// The names of the presets the plan adds.
+    pub adds: Vec<String>,
+    /// The names of the presets the plan removes.
+    pub removes: Vec<String>,
+    /// The folder of Bambu Studio the plan writes in.
+    pub folder: String,
 }
 
 impl View {
@@ -41,6 +47,9 @@ impl View {
             families: Vec::new(),
             cursor: Default::default(),
             find: None,
+            adds: Vec::new(),
+            removes: Vec::new(),
+            folder: String::new(),
         }
     }
 }

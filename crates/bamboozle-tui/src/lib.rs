@@ -6,6 +6,7 @@ mod chrome;
 mod draw;
 mod family;
 mod looking;
+mod reviewing;
 mod row;
 mod view;
 
