@@ -15,7 +15,8 @@ exports() {
   for manifest in crates/*/Cargo.toml; do
     crate="$(basename "$(dirname "$manifest")")"
     lib="crates/$crate/src/lib.rs"
-    if [ ! -f "$lib" ]; then echo "$crate main"; continue; fi
+    [ -f "crates/$crate/src/main.rs" ] && echo "$crate main"
+    [ -f "$lib" ] || continue
     awk -v crate="$crate" '
       { sub(/\/\/.*/, ""); text = text " " $0 }
       END {
