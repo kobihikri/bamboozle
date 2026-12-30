@@ -13,7 +13,7 @@ const PLAIN_TEXT: &str = "../../fixtures/refused/plain-text.bbsflmt";
 /// What ends the name of an entry that is a folder.
 const FOLDER_ENDS: char = '/';
 /// The entries of the package, folders among them.
-const ENTRIES: usize = 10;
+const ENTRIES: usize = 12;
 
 /// The bytes of a file.
 fn read(path: &str) -> Vec<u8> {
