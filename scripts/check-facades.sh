@@ -43,6 +43,16 @@ exports() {
 }
 
 if [ "$mode" = "--list" ]; then exports; exit 0; fi
+
+# --has <crate> <item>: that one declared facade is exported and its crate builds.
+if [ "$mode" = "--has" ]; then
+  crate="$2"; item="$3"
+  grep -qx "$crate facade $item" "$DECLARED" || { echo "check-facades: $crate $item is not declared as a facade"; exit 1; }
+  exports | grep -qx "$crate $item" || { echo "check-facades: $crate does not export $item yet"; exit 1; }
+  cargo build -p "$crate" --quiet || { echo "check-facades: $crate does not build"; exit 1; }
+  echo "check-facades: $crate exports the facade $item"
+  exit 0
+fi
 [ -f "$DECLARED" ] || { echo "check-facades: $DECLARED is not written"; exit 1; }
 
 failed=0
