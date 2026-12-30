@@ -42,6 +42,8 @@ pub fn run(_task: &Task, ports: &Ports) -> Outcome {
         ended: state,
         visited: walk.visited,
         held: walk.held,
+        plan: walk.plan,
+        fates: walk.fates,
         failed: walk.failed,
         audit: None,
     }

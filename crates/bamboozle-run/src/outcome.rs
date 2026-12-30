@@ -1,5 +1,7 @@
 use std::path::PathBuf;
 
+use crate::fate::Fate;
+use crate::plan::Plan;
 use crate::refusal::Refusal;
 use crate::state::State;
 
@@ -15,6 +17,10 @@ pub struct Outcome {
     pub held: Vec<String>,
     /// The changes that failed, each by name with its reason.
     pub failed: Vec<(String, Refusal)>,
+    /// Everything the run meant to do, as the person last reviewed it.
+    pub plan: Plan,
+    /// What became of each change of the plan, in the plan's order.
+    pub fates: Vec<Fate>,
     /// The audit file's full path, when a recorder kept one.
     pub audit: Option<PathBuf>,
 }

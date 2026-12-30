@@ -1,1 +1,61 @@
-//! Tests of the run contract arrive with the steps that owe them.
+//! What a run leaves of its plan: clauses RUN-12 and RUN-13.
+
+use bamboozle_run::{Fate, Outcome, State, Task, Verdict};
+
+use crate::states::{name_of, tick, two_offers, FIRST, SECOND};
+use crate::support::script::Script;
+use crate::support::script_studio::{APPLY, WRITE_FAILED};
+
+const ONE: usize = 1;
+const BOTH: usize = 2;
+
+/// A world with both filaments ticked, where writing the first one fails.
+fn first_fails() -> Script {
+    let mut world = two_offers();
+    world.failing = vec![name_of(&world, FIRST)];
+    let both = [tick(FIRST), tick(SECOND)].concat();
+    world.choices.replace([both].into());
+    world
+}
+
+/// How many changes of the outcome met one fate.
+fn met(outcome: &Outcome, fate: &Fate) -> usize {
+    outcome.fates.iter().filter(|met| *met == fate).count()
+}
+
+// contract: RUN-12
+#[test]
+fn done_failed_and_not_tried_always_add_up_to_planned() {
+    let applied = first_fails();
+    applied.verdicts.replace([Verdict::Approved].into());
+    let left = first_fails();
+
+    let applied = applied.run(&Task::default());
+    let left = left.run(&Task::default());
+
+    let untried = |outcome: &Outcome| met(outcome, &Fate::NotTried);
+    let done = met(&applied, &Fate::Done);
+    assert_eq!(applied.plan.changes.len(), BOTH);
+    assert_eq!(done + applied.failed.len() + untried(&applied), BOTH);
+    assert_eq!((done, applied.failed.len()), (ONE, ONE));
+    assert_eq!((left.plan.changes.len(), untried(&left)), (BOTH, BOTH));
+}
+
+// contract: RUN-13
+#[test]
+fn one_failed_change_does_not_stop_the_others() {
+    let world = first_fails();
+    world.verdicts.replace([Verdict::Approved].into());
+
+    let outcome = world.run(&Task::default());
+
+    let tried = world.said().iter().filter(|call| *call == APPLY).count();
+    let failures = outcome.failed.iter();
+    let failures: Vec<(&str, &str)> = failures
+        .map(|(name, refusal)| (name.as_str(), refusal.reason.as_str()))
+        .collect();
+    assert_eq!(tried, BOTH);
+    assert_eq!(outcome.ended, State::PartlyDone);
+    assert_eq!(failures, [(name_of(&world, FIRST).as_str(), WRITE_FAILED)]);
+    assert_eq!(outcome.fates.last(), Some(&Fate::Done));
+}

@@ -1,5 +1,6 @@
 use std::path::PathBuf;
 
+use crate::fate::Fate;
 use crate::offer::Offer;
 use crate::package::Package;
 use crate::plan::Plan;
@@ -30,6 +31,8 @@ pub(crate) struct Walk<'a> {
     pub ticks: Vec<Tick>,
     /// What the ticks ask for, as the person last reviewed it.
     pub plan: Plan,
+    /// What became of each change of the plan so far.
+    pub fates: Vec<Fate>,
     /// The names of the changes found as written.
     pub held: Vec<String>,
 }
@@ -50,6 +53,7 @@ impl<'a> Walk<'a> {
             installed: Vec::new(),
             ticks: Vec::new(),
             plan: Plan::default(),
+            fates: Vec::new(),
             held: Vec::new(),
         }
     }

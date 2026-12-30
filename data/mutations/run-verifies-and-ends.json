@@ -2,8 +2,8 @@
   {
     "fixture": "a_run_with_every_port_answering_visits_the_seven_states_in_order",
     "file": "crates/bamboozle-run/src/verify.rs",
-    "from": "let held = changes.filter(|(_, kept)| *kept);",
-    "to": "let held = changes.filter(|(_, kept)| !*kept);"
+    "from": "written.filter(|place| !found(place)).collect()",
+    "to": "written.filter(|place| found(place)).collect()"
   },
   {
     "fixture": "verify_is_asked_once_and_decides_the_end",

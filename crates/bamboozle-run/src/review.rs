@@ -1,4 +1,5 @@
 use crate::event::Event;
+use crate::fate::Fate;
 use crate::plan_of::plan_of;
 use crate::verdict::Verdict;
 use crate::wait::closed;
@@ -8,6 +9,7 @@ use crate::walk::Walk;
 /// touches, and moves on by what the person says to it.
 pub(crate) fn review(walk: &mut Walk) -> Option<Event> {
     walk.plan = plan_of(walk);
+    walk.fates = vec![Fate::NotTried; walk.plan.changes.len()];
     let said = walk.ports.face.review(&walk.plan, &walk.studio.filaments);
     Some(match said {
         Verdict::Approved => approved(walk),

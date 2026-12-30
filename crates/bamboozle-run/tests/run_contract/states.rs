@@ -9,7 +9,7 @@ use crate::support::script_vendor::{preset_name, PACKAGE};
 
 const USUAL_NOZZLE: &str = "0.4 mm";
 pub(crate) const FIRST: usize = 0;
-const SECOND: usize = 1;
+pub(crate) const SECOND: usize = 1;
 
 /// The states of a run that reviews, goes back, reviews again and leaves.
 const THERE_AND_BACK: [State; 7] = [
@@ -54,7 +54,7 @@ const SEVEN: [State; 7] = [
 const ONCE: usize = 1;
 
 /// The name the stand-in vendor gives the preset of one offer shown.
-fn name_of(world: &Script, offer: usize) -> String {
+pub(crate) fn name_of(world: &Script, offer: usize) -> String {
     preset_name(&world.offers[offer], USUAL_NOZZLE)
 }
 

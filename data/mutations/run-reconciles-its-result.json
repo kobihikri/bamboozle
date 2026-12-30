@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "done_failed_and_not_tried_always_add_up_to_planned",
+    "file": "crates/bamboozle-run/src/review.rs",
+    "from": "walk.fates = vec![Fate::NotTried; walk.plan.changes.len()];",
+    "to": "walk.fates = vec![Fate::NotTried; usize::from(!walk.plan.changes.is_empty())];"
+  },
+  {
+    "fixture": "one_failed_change_does_not_stop_the_others",
+    "file": "crates/bamboozle-run/src/apply.rs",
+    "from": "for (place, change) in changes.iter().enumerate() {",
+    "to": "for (place, change) in changes.iter().enumerate().take(usize::from(true)) {"
+  }
+]
