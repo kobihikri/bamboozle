@@ -12,6 +12,7 @@ mod install;
 mod library;
 mod listed_studio;
 mod locate;
+mod locator;
 mod mac_studio;
 mod printers;
 mod process;

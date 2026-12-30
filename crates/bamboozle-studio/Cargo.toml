@@ -6,6 +6,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+bamboozle-run = { path = "../bamboozle-run" }
 bamboozle-preset = { path = "../bamboozle-preset" }
 
 [lints]

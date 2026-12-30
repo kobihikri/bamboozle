@@ -87,6 +87,7 @@ name = "bamboozle-studio"
 version = "0.4.1"
 dependencies = [
  "bamboozle-preset",
+ "bamboozle-run",
 ]
 
 [[package]]
