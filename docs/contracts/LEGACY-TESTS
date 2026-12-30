@@ -58,8 +58,6 @@ crates/bamboozle-preset/tests/preset_json.rs
 crates/bamboozle-preset/tests/preset_order.rs
 crates/bamboozle-preset/tests/preset_value.rs
 crates/bamboozle-preset/tests/standalone_studio_keys.rs
-crates/bamboozle-run/tests/machine_moves.rs
-crates/bamboozle-run/tests/measured_records.rs
 crates/bamboozle-studio/tests/install_collision.rs
 crates/bamboozle-studio/tests/install_locates.rs
 crates/bamboozle-studio/tests/install_outranks.rs

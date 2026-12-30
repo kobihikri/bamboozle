@@ -1,4 +1,5 @@
-use crate::{Event, State};
+use crate::event::Event;
+use crate::state::State;
 
 /// Every move a run may make: from a state, by an event, to a state.
 const MOVES: [(State, Event, State); 15] = [

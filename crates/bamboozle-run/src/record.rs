@@ -1,4 +1,5 @@
 /// One strategy call, as the audit keeps it.
+/// Contract: docs/contracts/run.md
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Record {
     /// The port that was asked.

@@ -60,11 +60,8 @@ bamboozle-preset legacy USER_ORIGIN
 bamboozle-preset legacy VARIANT_KEY
 bamboozle-preset legacy VERSION_KEY
 bamboozle-preset legacy ZipBundleReader
-bamboozle-run legacy Event
-bamboozle-run legacy measured
-bamboozle-run legacy next
-bamboozle-run legacy Record
-bamboozle-run legacy State
+bamboozle-run facade Record
+bamboozle-run facade State
 bamboozle-studio legacy APP_SECTION
 bamboozle-studio legacy APPDATA_VARIABLE
 bamboozle-studio legacy CONFIGURATION

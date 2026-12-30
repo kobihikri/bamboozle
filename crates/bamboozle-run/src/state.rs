@@ -1,4 +1,5 @@
 /// Where a run stands, as the state table of the design names it.
+/// Contract: docs/contracts/run.md
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum State {
     Starting,

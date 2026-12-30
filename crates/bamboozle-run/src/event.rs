@@ -30,23 +30,3 @@ pub enum Event {
     /// The person quit.
     Quit,
 }
-
-impl Event {
-    /// Every event, for a test or a table to walk.
-    pub const ALL: [Event; 14] = [
-        Event::Began,
-        Event::Found,
-        Event::Refused,
-        Event::Retried,
-        Event::Continued,
-        Event::WentBack,
-        Event::Approved,
-        Event::ApprovedWhileOpen,
-        Event::StudioClosed,
-        Event::AllTried,
-        Event::Stopped,
-        Event::AllHeld,
-        Event::SomeFailed,
-        Event::Quit,
-    ];
-}
