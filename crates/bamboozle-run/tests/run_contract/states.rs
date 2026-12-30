@@ -8,7 +8,7 @@ use crate::support::script_studio::{APPLY, VERIFY};
 use crate::support::script_vendor::{preset_name, PACKAGE};
 
 const USUAL_NOZZLE: &str = "0.4 mm";
-const FIRST: usize = 0;
+pub(crate) const FIRST: usize = 0;
 const SECOND: usize = 1;
 
 /// The states of a run that reviews, goes back, reviews again and leaves.
@@ -23,7 +23,7 @@ const THERE_AND_BACK: [State; 7] = [
 ];
 
 /// A world whose vendor offers two filaments for one printer.
-fn two_offers() -> Script {
+pub(crate) fn two_offers() -> Script {
     let offer = |material: &str| Offer {
         printer: "Stand-in Printer".to_string(),
         material: material.to_string(),
@@ -36,7 +36,7 @@ fn two_offers() -> Script {
     }
 }
 
-fn tick(offer: usize) -> Vec<Tick> {
+pub(crate) fn tick(offer: usize) -> Vec<Tick> {
     let nozzle = USUAL_NOZZLE.to_string();
     vec![Tick { offer, nozzle }]
 }

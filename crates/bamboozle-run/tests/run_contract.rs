@@ -9,5 +9,7 @@ mod records;
 mod result;
 #[path = "run_contract/states.rs"]
 mod states;
+#[path = "run_contract/waits.rs"]
+mod waits;
 #[path = "run_contract/writes.rs"]
 mod writes;

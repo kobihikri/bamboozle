@@ -17,6 +17,8 @@ pub trait Face {
     fn choose(&self, offers: &[Offer], installed: &[String]) -> Option<Vec<Tick>>;
     /// Shows each change of the plan and the folder, and answers the verdict.
     fn review(&self, plan: &Plan, folder: &Path) -> Verdict;
+    /// Asks to have Bambu Studio closed: whether to look again, or to leave.
+    fn close_studio(&self) -> bool;
     /// Shows one finished call as a sentence with its bytes and time.
     fn show(&self, record: &Record);
     /// Shows the counts, the failures with their reasons and the audit file.

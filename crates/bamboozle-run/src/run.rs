@@ -9,6 +9,7 @@ use crate::review::review;
 use crate::state::State;
 use crate::task::Task;
 use crate::verify::verify;
+use crate::wait::wait;
 use crate::walk::Walk;
 
 /// What each state does, answering the event that moves the run on. A state
@@ -18,6 +19,7 @@ const HANDLERS: &[(State, Handler)] = &[
     (State::Looking, look),
     (State::Choosing, choose),
     (State::Reviewing, review),
+    (State::WaitingForStudio, wait),
     (State::Applying, apply),
     (State::Verifying, verify),
 ];

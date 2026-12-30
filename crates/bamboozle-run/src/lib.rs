@@ -39,6 +39,7 @@ mod task;
 mod tick;
 mod verdict;
 mod verify;
+mod wait;
 mod walk;
 
 pub use answer::Answer;

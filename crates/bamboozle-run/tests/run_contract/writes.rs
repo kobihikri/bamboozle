@@ -62,13 +62,12 @@ fn the_writer_is_called_only_for_changes_the_face_approved() {
     let said = world.said();
     let approved = said.iter().rposition(|call| call == REVIEW);
     let (before, after) = said.split_at(approved.unwrap_or_default());
-    let written = names.iter().flat_map(|name| [APPLY, name.as_str()]);
-    let shown = names.iter().map(String::as_str);
-    let expected: Vec<&str> = [REVIEW].into_iter().chain(shown).chain(written).collect();
+    let named = after.iter().filter(|call| names.contains(call));
+    let shown_then_written = [names.clone(), names.clone()].concat();
     assert!(!before.iter().any(|call| call == APPLY));
     let written = said.iter().filter(|call| *call == APPLY).count();
     assert_eq!(written, names.len());
-    assert_eq!(after[..expected.len()], expected);
+    assert_eq!(named.cloned().collect::<Vec<_>>(), shown_then_written);
 }
 
 // contract: RUN-7

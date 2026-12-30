@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_run_approved_while_studio_runs_waits_until_it_is_closed",
+    "file": "crates/bamboozle-run/src/wait.rs",
+    "from": "if closed(walk) {",
+    "to": "if !closed(walk) {"
+  },
+  {
+    "fixture": "leaving_the_wait_writes_nothing",
+    "file": "crates/bamboozle-run/src/wait.rs",
+    "from": "Some(Event::Quit)",
+    "to": "Some(Event::StudioClosed)"
+  }
+]

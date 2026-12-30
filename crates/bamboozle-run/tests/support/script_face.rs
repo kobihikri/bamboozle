@@ -8,6 +8,7 @@ use super::script_studio::change_name;
 pub const ANNOUNCE: &str = "face.announce";
 pub const CHOOSE: &str = "face.choose";
 pub const REVIEW: &str = "face.review";
+pub const CLOSE: &str = "face.close_studio";
 pub const RESULT: &str = "face.result";
 
 impl Face for Script {
@@ -24,6 +25,10 @@ impl Face for Script {
         changes.for_each(|name| self.note(name));
         let said = self.verdicts.borrow_mut().pop_front();
         said.unwrap_or(Verdict::Quit)
+    }
+    fn close_studio(&self) -> bool {
+        self.note(CLOSE);
+        !self.running.borrow().is_empty()
     }
     fn show(&self, _record: &Record) {}
     fn result(&self, _outcome: &Outcome) {
