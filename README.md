@@ -29,7 +29,9 @@ each of its filaments and each printer. `bamboozle` lists them for the
 printers you own, and installs the ones you tick as **real custom filaments**
 in Bambu Studio, each carrying the vendor's own values.
 
-<!-- demo -->
+<p align="center">
+  <img src="assets/demo-fast.gif" alt="Install bamboozle, run it, tick PolyLite PLA, press enter, and Bambu Studio lists it as a custom filament with Polymaker's values" width="100%">
+</p>
 
 ## Install
 
