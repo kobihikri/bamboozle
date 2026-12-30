@@ -4,6 +4,7 @@
 
 mod answer;
 mod change;
+mod choose;
 mod event;
 mod files;
 mod licence;

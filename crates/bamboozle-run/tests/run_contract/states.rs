@@ -3,7 +3,8 @@
 use bamboozle_run::{State, Task};
 
 use crate::support::script::{self, Script};
-use crate::support::script_face::ANNOUNCE;
+use crate::support::script_face::{ANNOUNCE, CHOOSE};
+use crate::support::script_studio::APPLY;
 use crate::support::script_vendor::PACKAGE;
 
 // contract: RUN-8
@@ -20,6 +21,19 @@ fn a_run_tells_whose_files_before_asking_for_them_and_reaches_choosing() {
     assert!(outcome
         .visited
         .starts_with(&[State::Starting, State::Looking, State::Choosing]));
+}
+
+// contract: RUN-3
+#[test]
+fn a_run_left_while_choosing_ends_left_and_writes_nothing() {
+    let world = Script::default();
+
+    let outcome = world.run(&Task::default());
+
+    let said = world.said();
+    assert_eq!(outcome.ended, State::Left);
+    assert!(said.iter().any(|call| call == CHOOSE));
+    assert!(!said.iter().any(|call| call == APPLY));
 }
 
 // contract: RUN-5

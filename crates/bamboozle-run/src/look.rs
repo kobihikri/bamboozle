@@ -1,4 +1,5 @@
 use crate::event::Event;
+use crate::offer::Offer;
 use crate::port_catalogue::Catalogue;
 use crate::printer::Printer;
 use crate::refusal::Refusal;
@@ -19,12 +20,15 @@ pub(crate) fn look(walk: &mut Walk) -> Option<Event> {
     }
 }
 
-fn read(walk: &Walk) -> Result<(), Refusal> {
+fn read(walk: &mut Walk) -> Result<(), Refusal> {
     let (studio, printers) = studio(walk)?;
-    let mut vendors = walk.ports.catalogues.iter();
-    vendors.try_for_each(|vendor| gather(walk, *vendor, &printers))?;
-    let installed = walk.ports.recorder.installed(&studio);
-    installed.map(|_| ())
+    let vendors = walk.ports.catalogues.iter();
+    let offered = vendors.map(|vendor| gather(walk, *vendor, &printers));
+    let offered: Result<Vec<Vec<Offer>>, Refusal> = offered.collect();
+    let (installed, _) = walk.ports.recorder.installed(&studio)?;
+    walk.offers = offered?.concat();
+    walk.installed = installed;
+    Ok(())
 }
 
 fn studio(walk: &Walk) -> Result<(Studio, Vec<Printer>), Refusal> {
@@ -35,11 +39,15 @@ fn studio(walk: &Walk) -> Result<(Studio, Vec<Printer>), Refusal> {
 
 /// Says whose files a vendor's are and where they come from, and only then
 /// asks for them and reads what the vendor offers.
-fn gather(walk: &Walk, vendor: &dyn Catalogue, printers: &[Printer]) -> Result<(), Refusal> {
+fn gather(
+    walk: &Walk,
+    vendor: &dyn Catalogue,
+    printers: &[Printer],
+) -> Result<Vec<Offer>, Refusal> {
     let ports = walk.ports;
     let whose = ports.acquisition.whose(vendor);
     ports.face.announce(&vendor.hosts(), &whose);
     let (package, _) = ports.acquisition.package(vendor)?;
     let offers = vendor.offers(&package, printers);
-    offers.map(|_| ())
+    offers.map(|(offers, _)| offers)
 }

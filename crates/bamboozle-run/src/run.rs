@@ -1,3 +1,4 @@
+use crate::choose::choose;
 use crate::event::Event;
 use crate::look::look;
 use crate::machine::next;
@@ -9,7 +10,11 @@ use crate::walk::Walk;
 
 /// What each state does, answering the event that moves the run on. A state
 /// with no entry here ends the run.
-const HANDLERS: &[(State, Handler)] = &[(State::Starting, begin), (State::Looking, look)];
+const HANDLERS: &[(State, Handler)] = &[
+    (State::Starting, begin),
+    (State::Looking, look),
+    (State::Choosing, choose),
+];
 
 /// What one state does to the walk, answering the event that moves it on.
 type Handler = fn(&mut Walk) -> Option<Event>;
@@ -18,11 +23,7 @@ type Handler = fn(&mut Walk) -> Option<Event>;
 /// what it left. Contract: docs/contracts/run.md
 pub fn run(_task: &Task, ports: &Ports) -> Outcome {
     let mut state = State::Starting;
-    let mut walk = Walk {
-        ports,
-        visited: vec![state],
-        failed: Vec::new(),
-    };
+    let mut walk = Walk::starting(ports);
     while let Some(event) = handle(state, &mut walk) {
         state = next(state, event);
         walk.visited.push(state);
