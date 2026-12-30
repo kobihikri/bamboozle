@@ -20,6 +20,7 @@ with no contract line.
 | `outcome-is-declared` | `Outcome` | `docs/contracts/run.md` |
 | `face-port-is-declared` | `Face`, `Tick`, `Verdict` | `docs/contracts/face.md` |
 | `run-is-declared-and-refuses` | `run`, `Ports` | `docs/contracts/run.md` |
+| `screen-facade-is-declared` | `draw`, `View` (crate `bamboozle-tui`, proof also `sh scripts/check-ratatui.sh`) | `docs/contracts/screen.md` |
 
 The words a port speaks (`Studio`, `Offer`, `Plan` and the rest) are declared
 as facades too, because a contract test may build and read them. `run`
