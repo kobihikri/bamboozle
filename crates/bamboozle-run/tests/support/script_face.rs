@@ -1,0 +1,29 @@
+use std::path::Path;
+
+use bamboozle_run::{Face, Offer, Outcome, Plan, Record, Tick, Verdict};
+
+use super::script::Script;
+
+pub const ANNOUNCE: &str = "face.announce";
+pub const CHOOSE: &str = "face.choose";
+pub const REVIEW: &str = "face.review";
+pub const RESULT: &str = "face.result";
+
+impl Face for Script {
+    fn announce(&self, _hosts: &[String], _whose: &str) {
+        self.note(ANNOUNCE);
+    }
+    fn choose(&self, _offers: &[Offer], _installed: &[String]) -> Option<Vec<Tick>> {
+        self.note(CHOOSE);
+        self.choices.borrow_mut().pop_front()
+    }
+    fn review(&self, _plan: &Plan, _folder: &Path) -> Verdict {
+        self.note(REVIEW);
+        let said = self.verdicts.borrow_mut().pop_front();
+        said.unwrap_or(Verdict::Quit)
+    }
+    fn show(&self, _record: &Record) {}
+    fn result(&self, _outcome: &Outcome) {
+        self.note(RESULT);
+    }
+}

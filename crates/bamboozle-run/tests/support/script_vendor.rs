@@ -1,0 +1,67 @@
+use bamboozle_run::{Acquisition, Answer, Catalogue, Licence, Offer, Package, Preset, Printer};
+
+use super::script::{Script, NO_BYTES};
+
+pub const VENDOR: &str = "Stand-in Filaments";
+pub const HOST: &str = "files.stand-in.example";
+pub const WHOSE: &str = "the stand-in manufacturer's own files";
+pub const PACKAGE: &str = "acquisition.package";
+pub const OFFERS: &str = "catalogue.offers";
+pub const PRESET: &str = "catalogue.preset";
+const PACKAGE_NAME: &str = "stand-in.zip";
+const INHERITED: &str = "Generic stand-in";
+
+/// The name the stand-in vendor gives a preset, in the form the tool promises.
+pub fn preset_name(offer: &Offer, nozzle: &str) -> String {
+    let (material, printer) = (&offer.material, &offer.printer);
+    format!("{VENDOR} {material} @{printer} {nozzle} nozzle")
+}
+
+impl Catalogue for Script {
+    fn vendor(&self) -> &str {
+        VENDOR
+    }
+    fn hosts(&self) -> Vec<String> {
+        vec![HOST.to_string()]
+    }
+    fn licence(&self) -> Licence {
+        Licence {
+            name: VENDOR.to_string(),
+            stated_at: HOST.to_string(),
+        }
+    }
+    fn package_name(&self) -> &str {
+        PACKAGE_NAME
+    }
+    fn page(&self) -> &str {
+        HOST
+    }
+    fn offers(&self, _package: &Package, _printers: &[Printer]) -> Answer<Vec<Offer>> {
+        self.note(OFFERS);
+        Ok((self.offers.clone(), NO_BYTES))
+    }
+    fn preset(&self, _package: &Package, wanted: (&Offer, &str)) -> Answer<Preset> {
+        self.note(PRESET);
+        let (offer, nozzle) = wanted;
+        let preset = Preset {
+            name: preset_name(offer, nozzle),
+            inherits: INHERITED.to_string(),
+            body: String::new(),
+        };
+        Ok((preset, NO_BYTES))
+    }
+}
+
+impl Acquisition for Script {
+    fn package(&self, _vendor: &dyn Catalogue) -> Answer<Package> {
+        self.note(PACKAGE);
+        let package = Package {
+            bytes: Vec::new(),
+            source: HOST.to_string(),
+        };
+        Ok((package, NO_BYTES))
+    }
+    fn whose(&self, _vendor: &dyn Catalogue) -> String {
+        WHOSE.to_string()
+    }
+}

@@ -1,0 +1,52 @@
+use std::path::PathBuf;
+
+use bamboozle_run::{Answer, Change, Files, Plan, PresetWriter, Record, Recorder, Refusal, Studio};
+
+use super::script::{refusal, Script, FOLDER, NO_BYTES};
+
+pub const APPLY: &str = "writer.apply";
+pub const VERIFY: &str = "writer.verify";
+pub const INSTALLED: &str = "recorder.installed";
+pub const WRITE_FAILED: &str = "the stand-in writer could not write this preset";
+
+/// The name a change goes by: the preset it adds or removes.
+pub fn change_name(change: &Change) -> &str {
+    match change {
+        Change::Add(preset) => &preset.name,
+        Change::Remove(name) => name,
+    }
+}
+
+impl Script {
+    fn fails(&self, change: &Change) -> bool {
+        self.failing.iter().any(|name| name == change_name(change))
+    }
+}
+
+impl PresetWriter for Script {
+    fn apply(&self, _studio: &Studio, change: &Change) -> Answer<Files> {
+        self.note(APPLY);
+        if self.fails(change) {
+            return Err(refusal(WRITE_FAILED));
+        }
+        Ok((Files::default(), NO_BYTES))
+    }
+    fn verify(&self, _studio: &Studio, plan: &Plan) -> Answer<Vec<bool>> {
+        self.note(VERIFY);
+        let held = plan.changes.iter().map(|change| !self.fails(change));
+        Ok((held.collect(), NO_BYTES))
+    }
+}
+
+impl Recorder for Script {
+    fn keep(&self, _record: &Record) -> Result<(), Refusal> {
+        Ok(())
+    }
+    fn path(&self) -> PathBuf {
+        PathBuf::from(FOLDER)
+    }
+    fn installed(&self, _studio: &Studio) -> Answer<Vec<String>> {
+        self.note(INSTALLED);
+        Ok((self.installed.clone(), NO_BYTES))
+    }
+}
