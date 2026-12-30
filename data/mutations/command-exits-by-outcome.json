@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "the_exit_code_says_how_the_run_ended",
+    "file": "crates/bamboozle-cli/src/exit.rs",
+    "from": "_ => ExitCode::from(FAILED),",
+    "to": "_ => ExitCode::SUCCESS,"
+  },
+  {
+    "fixture": "bad_usage_exits_3_with_the_usage_text",
+    "file": "crates/bamboozle-cli/src/main.rs",
+    "from": "ExitCode::from(exit::NOT_UNDERSTOOD)",
+    "to": "ExitCode::from(EXIT_REFUSED)"
+  },
+  {
+    "fixture": "bad_usage_exits_3_with_the_usage_text",
+    "file": "crates/bamboozle-cli/src/main.rs",
+    "from": "words.join(BETWEEN_WORDS)",
+    "to": "words.len()"
+  },
+  {
+    "fixture": "an_open_studio_exits_2_and_nothing_is_written",
+    "file": "crates/bamboozle-cli/src/exit.rs",
+    "from": "State::Left if waited => ExitCode::from(STUDIO_OPEN),",
+    "to": "State::Left if waited => ExitCode::SUCCESS,"
+  }
+]

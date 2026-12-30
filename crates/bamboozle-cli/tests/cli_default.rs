@@ -11,7 +11,7 @@ use std::process::{Command, Output, Stdio};
 const SETTINGS: &str = r#"{"models":[{"model":"Bambu Lab H2C","nozzle_diameter":"0.4"}]}"#;
 const INDEX: &str = r#"{"presets":[{"material":"Maker PETG","slicer":"BambuStudio",
   "path":"preset/petg.json","compatiblePrinters":[{"fullName":"Bambu Lab H2C 0.4 nozzle"}]}]}"#;
-const USAGE: i32 = 2;
+const USAGE: i32 = 3;
 
 /// The command run with these words and nothing typed to it.
 fn run(words: &[&str]) -> io::Result<Output> {

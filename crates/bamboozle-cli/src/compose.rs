@@ -9,12 +9,13 @@ use std::time::Instant;
 use bamboozle_catalogue::SiteCatalogue;
 use bamboozle_cli::Plain;
 use bamboozle_preset::{CatalogueSource, FolderCatalogue};
-use bamboozle_run::{run, Catalogue, Clock, Face, Outcome, Ports, PresetWriter, State, Task};
+use bamboozle_run::{run, Catalogue, Clock, Face, Outcome, Ports, PresetWriter, Task};
 
 use crate::args::kept_by_this_system;
 use crate::arguments::{help, Arguments, CATALOGUE_DIR, CATALOGUE_URL, DRY_RUN, HELP, STUDIO_DIR};
 use crate::catalogue::VENDOR_SITE;
 use crate::dry_writer::DryWriter;
+use crate::exit::code;
 use crate::studio_folder::StudioFolder;
 use crate::vendor_source::VendorSource;
 
@@ -29,7 +30,6 @@ const PLAINLY: &str = "";
 const BETWEEN_LABELS: char = '.';
 /// The label of a site's address that names its owner, counted from the end.
 const OWNER: usize = 1;
-const EXIT_FAILED: u8 = 1;
 const END_OF_LINE: char = '\n';
 
 /// The clock every call is timed by: microseconds since the run began.
@@ -56,11 +56,7 @@ pub fn guided(asked: &Arguments) -> ExitCode {
     }
     let given = asked.all(STUDIO_DIR).pop().map(PathBuf::from);
     let dir = given.or_else(kept_by_this_system).unwrap_or_default();
-    let ended = told(asked, &StudioFolder { dir }, &vendor(asked));
-    if matches!(ended, State::Done | State::Left) {
-        return ExitCode::SUCCESS;
-    }
-    ExitCode::from(EXIT_FAILED)
+    code(&told(asked, &StudioFolder { dir }, &vendor(asked)))
 }
 
 /// The vendor, read from the folder named, or else the site named, or else
@@ -87,7 +83,7 @@ fn vendor(asked: &Arguments) -> VendorSource {
 }
 
 /// Composes the ports, runs, shows the result, and answers how it ended.
-fn told(asked: &Arguments, studio: &StudioFolder, vendor: &VendorSource) -> State {
+fn told(asked: &Arguments, studio: &StudioFolder, vendor: &VendorSource) -> Outcome {
     let dry = asked.has(DRY_RUN);
     let mark = if dry { DRY } else { PLAINLY };
     let say = |line: &str| said(&[mark, line].concat());
@@ -101,7 +97,7 @@ fn told(asked: &Arguments, studio: &StudioFolder, vendor: &VendorSource) -> Stat
     } else {
         face.result(&outcome);
     }
-    outcome.ended
+    outcome
 }
 
 /// Chooses each port's strategy, the dry-run writer under a dry run, and

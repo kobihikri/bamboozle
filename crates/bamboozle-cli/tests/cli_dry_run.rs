@@ -9,7 +9,7 @@ mod support;
 use support::{golden_bundle, import, presets, scratch, system_profiles};
 
 const REFUSED: i32 = 1;
-const USAGE: i32 = 2;
+const USAGE: i32 = 3;
 
 /// The golden import where Studio holds no profile, ready to be given a flag.
 fn without_profiles(case: &str) -> io::Result<Command> {
@@ -56,7 +56,7 @@ fn cli_dry_run_exit_codes() -> io::Result<()> {
     let named = cause.contains("fdm_filament_template");
     let taught = usage.contains("usage: bamboozle");
     let codes = [refused.status.code(), unknown.status.code()];
-    assert_eq!(codes, [Some(REFUSED), Some(USAGE)], "refused 1, unknown 2");
+    assert_eq!(codes, [Some(REFUSED), Some(USAGE)], "refused 1, unknown 3");
     assert!(named, "a refusal names its cause: {cause}");
     assert!(taught, "a usage error names the command: {usage}");
     Ok(())

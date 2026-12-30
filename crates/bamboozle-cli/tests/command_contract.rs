@@ -72,53 +72,13 @@ fn named() -> (&'static str, &'static str) {
     (material.trim(), machine.trim())
 }
 
-/// Copies a folder and everything under it.
-fn copied(from: &Path, to: &Path) -> io::Result<()> {
-    fs::create_dir_all(to)?;
-    let mut entries = fs::read_dir(from)?.flatten().map(|entry| entry.path());
-    let placed = |source: PathBuf| {
-        let target = to.join(source.file_name().unwrap_or_default());
-        match source.is_dir() {
-            true => copied(&source, &target),
-            false => fs::copy(&source, &target).map(drop),
-        }
-    };
-    entries.try_for_each(placed)
-}
-
-/// A Studio folder with the one machine set up.
-fn studio(around: &Path) -> io::Result<PathBuf> {
-    let (studio, machine) = (around.join("studio-folder"), named().1);
-    let library = STUDIO_PROFILES
-        .rsplit(BETWEEN_WORDS)
-        .next()
-        .unwrap_or_default();
-    copied(&kept(STUDIO_PROFILES), &studio.join(library))?;
-    let machines = format!(r#"{{"models":[{{"model":"{machine}","nozzle_diameter":"0.4"}}]}}"#);
-    fs::write(studio.join("BambuStudio.conf"), machines)?;
-    Ok(studio)
-}
-
-/// A vendor folder offering the one filament for that machine.
-fn vendor(around: &Path) -> io::Result<PathBuf> {
-    let (vendor, (material, machine)) = (around.join("vendor-folder"), named());
-    let stored = vendor.join(STORED_AS);
-    let kind = stored.extension().unwrap_or_default().to_os_string();
-    fs::create_dir_all(stored.parent().unwrap_or(&vendor))?;
-    let printers = format!(r#"[{{"fullName":"{machine}{SIZE}"}}]"#);
-    let offer = format!(
-        r#"{{"material":"{material}","slicer":"BambuStudio","path":"{STORED_AS}","compatiblePrinters":{printers}}}"#
-    );
-    fs::write(
-        vendor.join(INDEX).with_extension(kind),
-        format!(r#"{{"presets":[{offer}]}}"#),
-    )?;
-    fs::copy(kept(VENDOR_PRESET), stored)?;
-    Ok(vendor)
-}
-
 #[path = "command_contract/dry.rs"]
 mod dry;
+#[path = "command_contract/exits.rs"]
+mod exits;
+#[path = "command_contract/laid.rs"]
+mod laid;
+use laid::{studio, vendor};
 
 type Held = (String, Vec<u8>);
 
@@ -126,7 +86,7 @@ type Held = (String, Vec<u8>);
 /// Studio folder's files before, what the program said, and the files after.
 fn asked(case: &str, more: &[&str]) -> io::Result<(Vec<Held>, Output, Vec<Held>)> {
     let around = scratch(case)?;
-    let (studio, vendor) = (studio(&around)?, vendor(&around)?);
+    let (studio, vendor) = (studio(&around)?, vendor(&around, &[])?);
     let (before, mut command) = (files(&studio), program());
     command.arg(flag(PLAIN)).arg(flag(STUDIO_DIR)).arg(&studio);
     command.arg(flag(CATALOGUE_DIR)).arg(&vendor);

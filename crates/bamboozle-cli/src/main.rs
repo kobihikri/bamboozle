@@ -35,7 +35,7 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 const PROGRAM_WORDS: usize = 1;
 /// Exit codes: a refusal names its cause; a usage error names the command.
 const EXIT_REFUSED: u8 = 1;
-const EXIT_USAGE: u8 = 2;
+const BETWEEN_WORDS: &str = " ";
 
 /// The command. Contract: docs/contracts/command.md
 fn main() -> ExitCode {
@@ -47,7 +47,7 @@ fn main() -> ExitCode {
     let plainly = || arguments::parse(&words).filter(arguments::Arguments::plainly);
     let guided = || plainly().map(|asked| compose::guided(&asked));
     let answered = versioned.or_else(guided).or_else(listed).or_else(imported);
-    answered.unwrap_or_else(usage)
+    answered.unwrap_or_else(|| usage(&words))
 }
 
 /// Says which package this is.
@@ -56,12 +56,15 @@ fn version() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// Teaches every verb, and answers as a usage error.
-fn usage() -> ExitCode {
+/// Says which words were not understood, teaches every verb and flag, and
+/// answers as a usage error.
+fn usage(words: &[&str]) -> ExitCode {
     let verbs = [IMPORT_TAKES, VERIFY_TAKES, CATALOGUE_TAKES];
     let lines = verbs.map(|takes| format!("{NAME} {takes}"));
-    eprintln!("usage: {}", lines.join("\n       "));
-    ExitCode::from(EXIT_USAGE)
+    eprintln!("{NAME}: not understood — {}", words.join(BETWEEN_WORDS));
+    let (taught, flags) = (lines.join("\n       "), arguments::help());
+    eprintln!("usage: {taught}\n       {flags}");
+    ExitCode::from(exit::NOT_UNDERSTOOD)
 }
 
 /// The exit code of what was run, a refusal's cause named on the way.
