@@ -30,6 +30,7 @@ mod refusal;
 mod run;
 mod state;
 mod studio;
+mod task;
 mod tick;
 mod verdict;
 
@@ -61,5 +62,6 @@ pub use refusal::Refusal;
 pub use run::run;
 pub use state::State;
 pub use studio::Studio;
+pub use task::Task;
 pub use tick::Tick;
 pub use verdict::Verdict;
