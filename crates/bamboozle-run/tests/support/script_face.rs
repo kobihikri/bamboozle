@@ -36,6 +36,7 @@ impl Face for Script {
         self.retries.borrow_mut().pop_front().unwrap_or(false)
     }
     fn show(&self, record: &Record) {
+        self.shown_after.borrow_mut().push(self.said().len());
         self.shown.borrow_mut().push(record.clone());
     }
     fn result(&self, _outcome: &Outcome) {

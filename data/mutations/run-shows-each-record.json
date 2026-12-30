@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "the_face_is_shown_each_record_as_it_is_made",
+    "file": "crates/bamboozle-run/src/call.rs",
+    "from": "ports.face.show(record);",
+    "to": "drop(record);"
+  },
+  {
+    "fixture": "a_record_that_cannot_be_kept_fails_the_run",
+    "file": "crates/bamboozle-run/src/call.rs",
+    "from": "left(ports, &record).and(value)",
+    "to": "left(ports, &record).or(Ok(())).and(value)"
+  }
+]

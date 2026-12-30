@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use bamboozle_run::{Answer, Change, Files, Plan, PresetWriter, Record, Recorder, Refusal, Studio};
 
-use super::script::{refusal, Script, FOLDER, NO_BYTES};
+use super::script::{refusal, Script, FOLDER, NO_AUDIT, NO_BYTES};
 
 pub const APPLY: &str = "writer.apply";
 pub const VERIFY: &str = "writer.verify";
@@ -41,6 +41,9 @@ impl PresetWriter for Script {
 
 impl Recorder for Script {
     fn keep(&self, record: &Record) -> Result<(), Refusal> {
+        if self.no_audit {
+            return Err(refusal(NO_AUDIT));
+        }
         self.kept.borrow_mut().push(record.clone());
         Ok(())
     }

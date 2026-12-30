@@ -16,6 +16,7 @@ pub const IS_RUNNING: &str = "locator.is_running";
 pub const FOLDER: &str = "stand-in-studio";
 pub const NO_BYTES: u64 = 0;
 pub const STRATEGY: &str = "stand-in";
+pub const NO_AUDIT: &str = "the stand-in recorder could not keep the record";
 /// The ports the stand-in names its strategy for.
 const PORTS: &str = "locator acquisition catalogue recorder writer";
 /// How far the stand-in clock moves each time it is read.
@@ -48,6 +49,10 @@ pub struct Script {
     pub calls: RefCell<Vec<String>>,
     /// Every record the run asked the recorder to keep, in order.
     pub kept: RefCell<Vec<Record>>,
+    /// Whether the recorder cannot keep a record.
+    pub no_audit: bool,
+    /// How many calls had been logged when each record was shown.
+    pub shown_after: RefCell<Vec<usize>>,
     /// Every record the run showed the person, in order.
     pub shown: RefCell<Vec<Record>>,
     /// The last time the clock answered.
