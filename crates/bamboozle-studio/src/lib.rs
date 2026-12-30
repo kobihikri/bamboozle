@@ -17,6 +17,7 @@ mod mac_studio;
 mod printers;
 mod process;
 mod record;
+mod recorder;
 mod removal;
 mod standalone;
 mod system_tool;
