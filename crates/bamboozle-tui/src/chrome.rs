@@ -81,6 +81,12 @@ const PAGES: &[(State, &str, &str, &[&str])] = &[
     (State::Left, RESULT, "Nothing was changed.", &[QUIT]),
 ];
 
+/// The page of a state. Every state has one; the first stands in otherwise.
+fn page(state: State) -> &'static (State, &'static str, &'static str, &'static [&'static str]) {
+    let own = PAGES.iter().find(|page| page.0 == state);
+    own.unwrap_or(&PAGES[usize::MIN])
+}
+
 /// Draws the frame every state shares, laid out from the frame's own size.
 /// It answers the area left for the state's own part.
 /// `own` is the state's own sentence, when it has one, what will change,
@@ -88,9 +94,7 @@ const PAGES: &[(State, &str, &str, &[&str])] = &[
 pub(crate) fn chrome(view: &View, own: (Option<String>, String, bool), frame: &mut Frame) -> Rect {
     let (asked, change, writes) = own;
     let (marks, tint) = (view.manner.marks, tint(view));
-    let Some((_, step, says, keys)) = PAGES.iter().find(|page| page.0 == view.state) else {
-        return Rect::default();
-    };
+    let (_, step, says, keys) = page(view.state);
     let (column, says) = (column(frame), asked.unwrap_or(says.to_string()));
     let rows = rows(&says, column.width);
     let [header, _, sentence, _, body, rule, footer] = Layout::vertical(rows).areas(column);

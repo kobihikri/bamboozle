@@ -8,6 +8,7 @@ use super::script_face::RETRY;
 pub const APPLY: &str = "writer.apply";
 pub const VERIFY: &str = "writer.verify";
 pub const INSTALLED: &str = "recorder.installed";
+pub const NO_VERIFY: &str = "the stand-in writer could not check its work";
 pub const WRITE_FAILED: &str = "the stand-in writer could not write this preset";
 
 /// The name a change goes by: the preset it adds or removes.
@@ -37,7 +38,14 @@ impl PresetWriter for Script {
     }
     fn verify(&self, _studio: &Studio, plan: &Plan) -> Answer<Vec<bool>> {
         self.note(VERIFY);
-        let held = plan.changes.iter().map(|change| !self.fails(change));
+        if self.no_verify {
+            return Err(refusal(NO_VERIFY));
+        }
+        let gone = |change: &Change| self.lost.iter().any(|name| name == change_name(change));
+        let held = plan
+            .changes
+            .iter()
+            .map(|change| !self.fails(change) && !gone(change));
         Ok((held.collect(), NO_BYTES))
     }
 }

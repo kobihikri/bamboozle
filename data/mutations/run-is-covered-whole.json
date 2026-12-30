@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "a_preset_its_vendor_refuses_fails_the_run_before_any_review",
+    "file": "crates/bamboozle-run/src/review.rs",
+    "from": "if !walk.failed.is_empty() {",
+    "to": "if false {"
+  },
+  {
+    "fixture": "an_installed_preset_no_longer_ticked_is_removed_once_approved",
+    "file": "crates/bamboozle-run/src/plan_of.rs",
+    "from": "let mut changes = removals(walk, &presets);",
+    "to": "let mut changes: Vec<Change> = Vec::new();"
+  },
+  {
+    "fixture": "a_change_written_but_not_found_ends_the_run_partly_done",
+    "file": "crates/bamboozle-run/src/verify.rs",
+    "from": "fail(walk, place);",
+    "to": "drop(place);"
+  },
+  {
+    "fixture": "a_verify_the_writer_refuses_holds_nothing_and_names_its_reason",
+    "file": "crates/bamboozle-run/src/verify.rs",
+    "from": "walk.failed.push((VERIFYING.to_string(), refusal));",
+    "to": "drop(refusal);"
+  }
+]

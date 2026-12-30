@@ -30,9 +30,4 @@ impl State {
         State::Failed,
         State::Left,
     ];
-
-    /// Whether nothing moves a run on from here.
-    pub fn is_final(self) -> bool {
-        matches!(self, State::Done | State::Left)
-    }
 }

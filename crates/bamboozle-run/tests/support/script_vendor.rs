@@ -1,12 +1,13 @@
 use bamboozle_run::{Acquisition, Answer, Catalogue, Licence, Offer, Package, Preset, Printer};
 
-use super::script::{Script, NO_BYTES};
+use super::script::{refusal, Script, NO_BYTES};
 
 pub const VENDOR: &str = "Stand-in Filaments";
 pub const HOST: &str = "files.stand-in.example";
 pub const WHOSE: &str = "the stand-in manufacturer's own files";
 pub const PACKAGE: &str = "acquisition.package";
 pub const OFFERS: &str = "catalogue.offers";
+pub const NO_PRESET: &str = "the stand-in vendor has no such preset";
 pub const PRESET: &str = "catalogue.preset";
 /// The bytes the stand-in says its package moved.
 pub const PACKAGE_BYTES: u64 = 4096;
@@ -44,6 +45,9 @@ impl Catalogue for Script {
     }
     fn preset(&self, _package: &Package, wanted: (&Offer, &str)) -> Answer<Preset> {
         self.note(PRESET);
+        if self.no_preset {
+            return Err(refusal(NO_PRESET));
+        }
         let (offer, nozzle) = wanted;
         let preset = Preset {
             name: preset_name(offer, nozzle),

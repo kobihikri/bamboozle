@@ -45,6 +45,12 @@ pub struct Script {
     pub stops: RefCell<VecDeque<bool>>,
     /// Whether Studio runs, each time the run asks; none left means closed.
     pub running: RefCell<VecDeque<bool>>,
+    /// The presets written and then not found.
+    pub lost: Vec<String>,
+    /// Whether the writer refuses to check what it wrote.
+    pub no_verify: bool,
+    /// Whether the vendor refuses a preset.
+    pub no_preset: bool,
     /// The presets whose writing fails.
     pub failing: Vec<String>,
     /// Every call the run made, in order.
