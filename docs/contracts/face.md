@@ -16,3 +16,4 @@ feeds both the same run and compares what they said.
 - **FACE-10** (every-line-is-run-by-a-contract-test) On the guided screen the cursor moves from one family of offers into the next, and a key that means nothing there is passed over without a redraw.
 - **FACE-11** (every-line-is-run-by-a-contract-test) Plain lines tick only offers for the printer the flags name, when they name one.
 - **FACE-12** (guided-screen-shows-its-manner) The guided face shows every state in the manner it was given: its marks, its colour and whether it is a dry run.
+- **FACE-13** (guided-result-shows-its-records) On the guided result `d` shows every record of the run and what was not touched, `d` again shows the summary, and `q` leaves.

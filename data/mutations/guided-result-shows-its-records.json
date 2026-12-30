@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "the_guided_result_shows_every_record_when_asked_and_the_summary_again",
+    "file": "crates/bamboozle-cli/src/face_guided.rs",
+    "from": "self.drawn(|view| view.details = !view.details);",
+    "to": "self.drawn(|view| view.details = true);"
+  }
+]

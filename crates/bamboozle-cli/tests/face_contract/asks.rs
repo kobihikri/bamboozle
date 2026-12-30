@@ -7,10 +7,13 @@ use bamboozle_cli::{Guided, Plain};
 use bamboozle_run::{Face, State};
 use bamboozle_tui::{Manner, View};
 
-use crate::{asking, sentences, AGAIN, GO_AHEAD, LEAVE, WHY};
+use crate::{asking, outcome, sentences, AGAIN, GO_AHEAD, LEAVE, WHY};
 
 /// How many states the face is asked to show.
 const SHOWN: usize = 2;
+/// The keys of a person who asks for every record, puts them away, and
+/// leaves.
+const RECORDS_AND_BACK: &str = "d d q";
 
 // contract: FACE-8, FACE-9
 #[test]
@@ -54,4 +57,20 @@ fn the_guided_face_shows_every_state_in_its_manner() {
     assert_eq!(left, (false, false));
     assert_eq!(views.len(), SHOWN);
     assert!(views.iter().all(|view| view.manner == manner));
+}
+
+// contract: FACE-13
+#[test]
+fn the_guided_result_shows_every_record_when_asked_and_the_summary_again() {
+    let views = RefCell::new(Vec::new());
+    let show = |view: &View| views.borrow_mut().push(view.clone());
+    let keys = RefCell::new(RECORDS_AND_BACK.split_whitespace().collect::<VecDeque<_>>());
+    let key = || keys.borrow_mut().pop_front().unwrap_or(LEAVE).to_string();
+
+    Guided::new(&show, &key).result(&outcome());
+
+    let views = views.borrow();
+    let asked: Vec<bool> = views.iter().map(|view| view.details).collect();
+    assert_eq!(asked, [false, true, false]);
+    assert!(views.iter().all(|view| !view.untouched.is_empty()));
 }

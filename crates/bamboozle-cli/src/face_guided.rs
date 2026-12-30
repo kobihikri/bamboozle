@@ -8,7 +8,8 @@ use crate::choosing;
 use crate::sentences;
 
 /// The keys a person answers with, by the names the screen's footer gives.
-const KEYS: &str = "enter esc q r space down up";
+const KEYS: &str = "enter esc q r space down up d";
+const RECORDS: usize = 7;
 pub(crate) const GO_AHEAD: usize = 0;
 const BACK: usize = 1;
 pub(crate) const LEAVE: usize = 2;
@@ -111,8 +112,11 @@ impl Face for Guided<'_> {
             view.planned = outcome.plan.changes.len();
             view.failed = outcome.failed.iter().map(reason).collect();
             view.audit = sentences::audit(outcome);
+            view.untouched = sentences::UNTOUCHED.to_string();
         });
-        self.pressed(&[LEAVE]);
+        while self.pressed(&[LEAVE, RECORDS]) == RECORDS {
+            self.drawn(|view| view.details = !view.details);
+        }
     }
 }
 

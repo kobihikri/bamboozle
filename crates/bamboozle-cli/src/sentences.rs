@@ -17,6 +17,8 @@ const BETWEEN_ENTRIES: char = '|';
 const BETWEEN_KEY_AND_SENTENCE: char = '=';
 /// How many microseconds a millisecond holds.
 const PER_MILLI: u128 = 1000;
+/// What a run leaves alone, as the result's records say it.
+pub(crate) const UNTOUCHED: &str = "every other preset and setting of Bambu Studio";
 /// What a face asks while Bambu Studio is still open.
 pub(crate) const CLOSE_STUDIO: &str = "Please close Bambu Studio, so I can update it.";
 
