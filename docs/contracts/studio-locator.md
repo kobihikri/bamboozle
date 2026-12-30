@@ -10,3 +10,4 @@ given a data folder laid out as that system lays it out.
 - **LOC-4** (locator-finds-studio) `printers` answers none, not a failure, when no printer is set up.
 - **LOC-5** (locator-finds-studio) `is_running` answers whether Studio runs now, and never decides it from a stale answer.
 - **LOC-6** (locator-finds-studio) Each call reports the bytes it read.
+- **LOC-7** (locator-looks-where-told) Pointed at a folder, `find` and `printers` answer from that folder, and `is_running` answers no: no program is known to keep a folder that was named.

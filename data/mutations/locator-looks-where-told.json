@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_folder_named_is_where_the_locator_looks",
+    "file": "crates/bamboozle-studio/src/locator.rs",
+    "from": "let (data, process) = (data.to_path_buf(), None);",
+    "to": "let (data, process) = (data.join(\"BambuStudio\"), None);"
+  },
+  {
+    "fixture": "a_folder_named_is_where_the_locator_looks",
+    "file": "crates/bamboozle-studio/src/locator.rs",
+    "from": ".is_some_and(|process| process.running());",
+    "to": ".is_none_or(|process| process.running());"
+  }
+]

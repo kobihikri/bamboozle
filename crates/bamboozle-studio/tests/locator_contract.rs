@@ -146,3 +146,22 @@ fn is_running_is_asked_fresh_each_time() {
 
     assert_eq!(seen, [Some((true, NOTHING)), Some((false, NOTHING))]);
 }
+
+// contract: LOC-7
+#[test]
+fn a_folder_named_is_where_the_locator_looks() -> io::Result<()> {
+    let named = scratch("locator-told-where").join("any name at all");
+    fs::create_dir_all(&named)?;
+    fs::write(named.join(CONFIGURATION), SET_UP)?;
+
+    let locator = InstalledStudio::at(&named);
+    let (found, running) = (locator.find().ok(), locator.is_running().ok());
+
+    let (studio, read) = found.unzip();
+    let set_up = studio.and_then(|studio| locator.printers(&studio).ok());
+    let sizes = set_up.map(|(printers, _)| printers.len());
+    assert_eq!(read, Some(weight(SET_UP)), "found in {named:?}");
+    assert_eq!(sizes, Some(SET_UP.matches(r#""model""#).count()));
+    assert_eq!(running, Some((false, NOTHING)));
+    Ok(())
+}

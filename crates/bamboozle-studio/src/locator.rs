@@ -19,7 +19,7 @@ const BETWEEN_WORDS: &str = " ";
 /// Contract: docs/contracts/studio-locator.md
 pub struct InstalledStudio {
     data: PathBuf,
-    process: Box<dyn StudioProcess>,
+    process: Option<Box<dyn StudioProcess>>,
 }
 
 impl InstalledStudio {
@@ -31,6 +31,13 @@ impl InstalledStudio {
         process: Box<dyn StudioProcess>,
     ) -> Self {
         let data = studio_data_dir(system, variable).unwrap_or_default();
+        let process = Some(process);
+        Self { data, process }
+    }
+
+    /// Studio kept in the folder named, which no program is known to run.
+    pub fn at(data: &Path) -> Self {
+        let (data, process) = (data.to_path_buf(), None);
         Self { data, process }
     }
 }
@@ -77,6 +84,10 @@ impl StudioLocator for InstalledStudio {
         Ok((sized.iter().fold(Vec::new(), take), weight(&settings)))
     }
     fn is_running(&self) -> Answer<bool> {
-        Ok((self.process.running(), NOTHING))
+        let running = self
+            .process
+            .as_ref()
+            .is_some_and(|process| process.running());
+        Ok((running, NOTHING))
     }
 }
