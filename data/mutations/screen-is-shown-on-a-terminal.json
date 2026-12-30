@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_view_shown_on_a_terminal_is_sent_whole_and_again_at_a_new_size",
+    "file": "crates/bamboozle-tui/src/canvas.rs",
+    "from": "if area != self.laid {",
+    "to": "if area == self.laid {"
+  },
+  {
+    "fixture": "a_view_shown_on_a_terminal_is_sent_whole_and_again_at_a_new_size",
+    "file": "crates/bamboozle-tui/src/canvas.rs",
+    "from": "self.laid = area;",
+    "to": "self.laid = Rect::default();"
+  }
+]

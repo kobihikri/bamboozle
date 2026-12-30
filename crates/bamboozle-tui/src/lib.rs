@@ -2,6 +2,7 @@
 
 mod applying;
 mod call;
+mod canvas;
 mod choosing;
 mod chrome;
 mod draw;
@@ -16,6 +17,7 @@ mod small;
 mod view;
 
 pub use call::Call;
+pub use canvas::Canvas;
 pub use draw::draw;
 pub use family::Family;
 pub use manner::Manner;

@@ -85,6 +85,8 @@ fn no_state_shows_more_than_four_hints_or_a_second_rule() {
     assert_eq!(failing, []);
 }
 
+#[path = "screen_contract/canvas.rs"]
+mod canvas;
 #[path = "screen_contract/choosing.rs"]
 mod choosing;
 #[path = "screen_contract/colour.rs"]
