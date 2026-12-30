@@ -28,7 +28,7 @@ const RESIZED_RUN: &str = r#"stty cols 80 rows 24; (sleep 2; stty cols 64 rows 1
 /// Tick the first filament, go on, approve, and leave the result.
 const INSTALL: &str = " \r\rq";
 /// Leave the choice, then the result.
-const LEAVE: &str = "qq";
+pub(super) const LEAVE: &str = "qq";
 /// What the terminal is sent when the screen is wiped to be drawn whole,
 /// and when the screen is left.
 const WIPED: &str = "\u{1b}[2J";
