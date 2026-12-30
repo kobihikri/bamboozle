@@ -31,6 +31,16 @@ pub struct View {
     pub removes: Vec<String>,
     /// The folder of Bambu Studio the plan writes in.
     pub folder: String,
+    /// How many changes the approved plan holds.
+    pub planned: usize,
+    /// The changes that failed, each with its reason.
+    pub failed: Vec<(String, String)>,
+    /// Where the audit file is.
+    pub audit: String,
+    /// What the run left alone, as a sentence.
+    pub untouched: String,
+    /// Whether the person asked for every record.
+    pub details: bool,
 }
 
 impl View {
@@ -50,6 +60,11 @@ impl View {
             adds: Vec::new(),
             removes: Vec::new(),
             folder: String::new(),
+            planned: Default::default(),
+            failed: Vec::new(),
+            audit: String::new(),
+            untouched: String::new(),
+            details: false,
         }
     }
 }

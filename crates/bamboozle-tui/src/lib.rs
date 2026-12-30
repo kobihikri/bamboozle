@@ -1,9 +1,11 @@
 //! The guided screen: one state of a run, drawn onto a frame of any size.
 
+mod applying;
 mod call;
 mod choosing;
 mod chrome;
 mod draw;
+mod ending;
 mod family;
 mod looking;
 mod reviewing;

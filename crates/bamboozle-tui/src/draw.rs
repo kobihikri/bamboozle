@@ -3,8 +3,10 @@ use ratatui::Frame;
 use bamboozle_run::State;
 use ratatui::layout::Rect;
 
+use crate::applying::applying;
 use crate::choosing::{changes, choosing, question};
 use crate::chrome::chrome;
+use crate::ending::ending;
 use crate::looking::looking;
 use crate::reviewing::{reviewing, waiting, words};
 use crate::view::View;
@@ -17,6 +19,12 @@ const BODIES: &[(State, Body)] = &[
     (State::Choosing, choosing),
     (State::Reviewing, reviewing),
     (State::WaitingForStudio, waiting),
+    (State::Applying, applying),
+    (State::Verifying, applying),
+    (State::Done, ending),
+    (State::PartlyDone, ending),
+    (State::Failed, ending),
+    (State::Left, ending),
 ];
 
 /// Draws one state's own part into the body of the frame.
