@@ -1,0 +1,38 @@
+[
+  {
+    "fixture": "machine_moves_from_the_start_to_done",
+    "file": "crates/bfi-run/src/machine.rs",
+    "from": "(State::Verifying, Event::AllHeld, State::Done),",
+    "to": "(State::Verifying, Event::AllHeld, State::PartlyDone),"
+  },
+  {
+    "fixture": "machine_moves_into_applying_through_its_three_doors_alone",
+    "file": "crates/bfi-run/src/machine.rs",
+    "from": "(State::Choosing, Event::Continued, State::Reviewing),",
+    "to": "(State::Choosing, Event::Continued, State::Applying),"
+  },
+  {
+    "fixture": "machine_moves_nowhere_on_an_act_the_state_does_not_offer",
+    "file": "crates/bfi-run/src/machine.rs",
+    "from": "(State::Reviewing, Event::WentBack, State::Choosing),",
+    "to": "(State::Reviewing, Event::WentBack, State::Reviewing),"
+  },
+  {
+    "fixture": "machine_moves_to_left_on_quit_except_while_applying",
+    "file": "crates/bfi-run/src/machine.rs",
+    "from": "if state == State::Applying || state.is_final() {",
+    "to": "if state.is_final() {"
+  },
+  {
+    "fixture": "machine_moves_nowhere_from_a_final_state",
+    "file": "crates/bfi-run/src/machine.rs",
+    "from": "if state == State::Applying || state.is_final() {",
+    "to": "if state == State::Applying {"
+  },
+  {
+    "fixture": "machine_moves_a_partial_failure_back_to_applying_on_retry",
+    "file": "crates/bfi-run/src/machine.rs",
+    "from": "(State::Failed, Event::Retried, State::Looking),",
+    "to": "(State::Failed, Event::Retried, State::Failed),"
+  }
+]
