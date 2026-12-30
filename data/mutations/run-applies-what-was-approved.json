@@ -14,7 +14,7 @@
   {
     "fixture": "an_empty_plan_is_never_applied",
     "file": "crates/bamboozle-run/src/verify.rs",
-    "from": "nothing.then_some(Event::AllHeld)",
-    "to": "nothing.then_some(Event::SomeFailed)"
+    "from": "return Some(Event::AllHeld);",
+    "to": "return Some(Event::SomeFailed);"
   }
 ]

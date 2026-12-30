@@ -1,8 +1,32 @@
+use crate::apply::named;
 use crate::event::Event;
 use crate::walk::Walk;
 
-/// Verifying: a plan that asked for nothing holds as it stands.
+const VERIFYING: &str = "checking what was written";
+
+/// Verifying: asks the writer once whether the folder holds each change of
+/// the plan, keeps the names of those it does, and ends by whether all do.
+/// A plan that asked for nothing holds as it stands and asks nothing.
 pub(crate) fn verify(walk: &mut Walk) -> Option<Event> {
-    let nothing = walk.plan.changes.is_empty();
-    nothing.then_some(Event::AllHeld)
+    if walk.plan.changes.is_empty() {
+        return Some(Event::AllHeld);
+    }
+    let kept = answers(walk);
+    let changes = walk.plan.changes.iter().zip(kept);
+    let held = changes.filter(|(_, kept)| *kept);
+    walk.held = held.map(|(change, _)| named(change).to_string()).collect();
+    let all = walk.held.len() == walk.plan.changes.len();
+    Some([Event::SomeFailed, Event::AllHeld][usize::from(all)])
+}
+
+/// The writer's answer per change; a refusal is kept with its reason and
+/// counts as nothing held.
+fn answers(walk: &mut Walk) -> Vec<bool> {
+    match walk.ports.writer.verify(&walk.studio, &walk.plan) {
+        Ok((kept, _)) => kept,
+        Err(refusal) => {
+            walk.failed.push((VERIFYING.to_string(), refusal));
+            Vec::new()
+        }
+    }
 }

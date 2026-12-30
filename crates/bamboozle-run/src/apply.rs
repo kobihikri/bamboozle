@@ -18,7 +18,7 @@ pub(crate) fn apply(walk: &mut Walk) -> Option<Event> {
 }
 
 /// The name a change goes by: the preset it adds or removes.
-fn named(change: &Change) -> &str {
+pub(crate) fn named(change: &Change) -> &str {
     match change {
         Change::Add(preset) => &preset.name,
         Change::Remove(name) => name,

@@ -30,6 +30,8 @@ pub(crate) struct Walk<'a> {
     pub ticks: Vec<Tick>,
     /// What the ticks ask for, as the person last reviewed it.
     pub plan: Plan,
+    /// The names of the changes found as written.
+    pub held: Vec<String>,
 }
 
 impl<'a> Walk<'a> {
@@ -48,6 +50,7 @@ impl<'a> Walk<'a> {
             installed: Vec::new(),
             ticks: Vec::new(),
             plan: Plan::default(),
+            held: Vec::new(),
         }
     }
 }

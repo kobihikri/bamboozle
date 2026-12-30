@@ -4,7 +4,7 @@ use bamboozle_run::{Offer, State, Task, Tick, Verdict};
 
 use crate::support::script::{self, Script};
 use crate::support::script_face::{ANNOUNCE, CHOOSE, REVIEW};
-use crate::support::script_studio::APPLY;
+use crate::support::script_studio::{APPLY, VERIFY};
 use crate::support::script_vendor::{preset_name, PACKAGE};
 
 const USUAL_NOZZLE: &str = "0.4 mm";
@@ -39,6 +39,53 @@ fn two_offers() -> Script {
 fn tick(offer: usize) -> Vec<Tick> {
     let nozzle = USUAL_NOZZLE.to_string();
     vec![Tick { offer, nozzle }]
+}
+
+/// The states of a run in which every port answers and the person approves.
+const SEVEN: [State; 7] = [
+    State::Starting,
+    State::Looking,
+    State::Choosing,
+    State::Reviewing,
+    State::Applying,
+    State::Verifying,
+    State::Done,
+];
+const ONCE: usize = 1;
+
+/// The name the stand-in vendor gives the preset of one offer shown.
+fn name_of(world: &Script, offer: usize) -> String {
+    preset_name(&world.offers[offer], USUAL_NOZZLE)
+}
+
+// contract: RUN-1
+#[test]
+fn a_run_with_every_port_answering_visits_the_seven_states_in_order() {
+    let world = two_offers();
+    world.choices.replace([tick(FIRST)].into());
+    world.verdicts.replace([Verdict::Approved].into());
+
+    let outcome = world.run(&Task::default());
+
+    assert_eq!(outcome.visited, SEVEN);
+    assert_eq!(outcome.held, [name_of(&world, FIRST)]);
+}
+
+// contract: RUN-16
+#[test]
+fn verify_is_asked_once_and_decides_the_end() {
+    let mut world = two_offers();
+    world.failing = vec![name_of(&world, FIRST)];
+    let both = [tick(FIRST), tick(SECOND)].concat();
+    world.choices.replace([both].into());
+    world.verdicts.replace([Verdict::Approved].into());
+
+    let outcome = world.run(&Task::default());
+
+    let asked = world.said().iter().filter(|call| *call == VERIFY).count();
+    assert_eq!(asked, ONCE);
+    assert_eq!(outcome.ended, State::PartlyDone);
+    assert_eq!(outcome.held, [name_of(&world, SECOND)]);
 }
 
 // contract: RUN-2
@@ -100,6 +147,7 @@ fn a_run_left_while_choosing_ends_left_and_writes_nothing() {
     let said = world.said();
     assert_eq!(outcome.ended, State::Left);
     assert!(said.iter().any(|call| call == CHOOSE));
+    assert!(!said.iter().any(|call| call == REVIEW));
     assert!(!said.iter().any(|call| call == APPLY));
 }
 

@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_run_with_every_port_answering_visits_the_seven_states_in_order",
+    "file": "crates/bamboozle-run/src/verify.rs",
+    "from": "let held = changes.filter(|(_, kept)| *kept);",
+    "to": "let held = changes.filter(|(_, kept)| !*kept);"
+  },
+  {
+    "fixture": "verify_is_asked_once_and_decides_the_end",
+    "file": "crates/bamboozle-run/src/verify.rs",
+    "from": "let all = walk.held.len() == walk.plan.changes.len();",
+    "to": "let all = walk.held.len() <= walk.plan.changes.len();"
+  }
+]

@@ -37,7 +37,7 @@ pub fn run(_task: &Task, ports: &Ports) -> Outcome {
     Outcome {
         ended: state,
         visited: walk.visited,
-        held: Vec::new(),
+        held: walk.held,
         failed: walk.failed,
         audit: None,
     }
