@@ -1,0 +1,21 @@
+# Contract: the command
+
+**Facade.** The `bamboozle` program: arguments and a terminal or pipe in; an
+exit code, lines on standard output and error, files in Bambu Studio's
+folder and an audit file out. It composes the real strategies and calls the
+run. Tests reach it by running the built program against a Studio folder and
+a vendor source they prepared.
+
+- **CMD-1** (command-runs-plain) When output is not a terminal, or `--plain` is given, no screen is drawn: each step is one line, with bytes and milliseconds.
+- **CMD-2** (command-runs-plain) In plain mode the choice comes from flags: `--vendor`, `--printer`, `--add`, `--remove`, `--nozzle`.
+- **CMD-3** (command-runs-plain) Without `--yes`, plain mode prints the plan and writes nothing.
+- **CMD-4** (command-runs-plain) With `--yes`, plain mode applies the plan, and the named filaments are in Studio's folder under `<vendor> <material> @<printer> <nozzle> nozzle`.
+- **CMD-5** (command-runs-plain) `--version` prints the name and version; `--help` names every flag.
+- **CMD-6** (command-dry-run-writes-nothing) Under `--dry-run` every step but the writes runs, every line says it is a dry run, the summary says "would", and Studio's folder is byte-for-byte unchanged.
+- **CMD-7** (command-exits-by-outcome) Exit 0 when everything planned was done, or nothing needed doing.
+- **CMD-8** (command-exits-by-outcome) Exit 1 when something failed; what was done stays done and is named.
+- **CMD-9** (command-exits-by-outcome) Exit 2 when Bambu Studio is running in plain mode; nothing is written.
+- **CMD-10** (command-exits-by-outcome) Exit 3 on arguments it does not understand, with the reason on standard error and nothing fetched.
+- **CMD-11** (command-opens-the-screen) In a terminal with no flags the guided screen opens, and Enter through its steps installs what was ticked.
+- **CMD-12** (command-opens-the-screen) Quitting the screen leaves the terminal as it was found and Studio's folder unchanged.
+- **CMD-13** (command-opens-the-screen) After a run the audit file exists where the result says, one line per record.

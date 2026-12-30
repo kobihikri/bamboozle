@@ -1,0 +1,16 @@
+# Contract: how a vendor's files arrive
+
+**Facade.** The port `bamboozle_run::Acquisition`. Strategies: fetch (the
+tool downloads from the manufacturer's site) and bring (the user downloaded
+the package; the tool finds it). The same suite runs against both, fetch
+against a server on this machine.
+
+- **ACQ-1** (acquisition-fetches, acquisition-brings) `package(vendor)` answers the vendor's package as bytes with where it came from: the address fetched, or the file found.
+- **ACQ-2** (acquisition-fetches) Fetch contacts only the hosts the catalogue named; any other host is a failure before a byte is sent.
+- **ACQ-3** (acquisition-fetches) Fetch gives up at its time limit and its size limit, each a refusal that names the limit.
+- **ACQ-4** (acquisition-fetches) A site that refuses the fetch is answered as "refused by the site", distinct from "unreachable".
+- **ACQ-5** (acquisition-brings) Bring looks in the folder it is given for the vendor's package by its published name, takes the newest, and refuses with where it looked and the page to download from when there is none.
+- **ACQ-6** (acquisition-brings) Bring never contacts the network.
+- **ACQ-7** (acquisition-says-whose-files) Both strategies answer the same sentence for `whose(vendor)`: the files are downloaded from the manufacturer's own site and belong to the manufacturer.
+- **ACQ-8** (acquisition-says-whose-files) A refused fetch names bring as the way on.
+- **ACQ-9** (acquisition-fetches, acquisition-brings) Each call reports the bytes it moved.

@@ -1,0 +1,28 @@
+# Contract: the run
+
+**Facade.** `bamboozle_run::run(task, ports) -> Outcome`. It is the main
+algorithm of `docs/design/algorithm.md`. `task` names the vendors and whether
+this is a dry run. `ports` carries one strategy for each port: Studio locator,
+catalogue, acquisition, preset writer, recorder, face, clock.
+
+**Answers.** An `Outcome`: the last state reached, the plan, what became of
+each change, and where the audit is.
+
+Each clause names, in brackets, the ledger step whose tests hold it.
+
+- **RUN-1** (run-visits-the-states) With every port answering and the face approving, the states visited are Starting, Looking, Choosing, Reviewing, Applying, Verifying, Done, in that order.
+- **RUN-2** (run-visits-the-states) When the face goes back from the review, the run returns to Choosing with the ticks it had, and may review again.
+- **RUN-3** (run-visits-the-states) When the face quits before applying, the outcome's state is Left and the writer was never called.
+- **RUN-4** (run-visits-the-states) When the locator says Studio is running at approval, the run waits, asks the face to have it closed, asks the locator again, and applies only once it answers closed.
+- **RUN-5** (run-visits-the-states) When the locator finds no Studio or a catalogue fails, the outcome's state is Failed with that port's reason, and a retry from the face looks again.
+- **RUN-6** (run-writes-only-after-review) The writer's apply is never called before the face has approved a plan naming that very change.
+- **RUN-7** (run-writes-only-after-review) An empty plan is never applied: the outcome is Done with nothing planned.
+- **RUN-8** (run-writes-only-after-review) Before any acquisition is asked for a vendor's files, the face was told that vendor's hosts and that the files are the manufacturer's own.
+- **RUN-9** (run-records-every-call) Every call the run makes to a port leaves exactly one record with the recorder, in call order, naming the port, the operation and the strategy.
+- **RUN-10** (run-records-every-call) A record carries the microseconds between two readings of the clock port and the bytes the call reported; a failed call is recorded as failed with its reason and zero bytes.
+- **RUN-11** (run-records-every-call) The face is shown each record as it is made, so progress and audit are the same facts.
+- **RUN-12** (run-reconciles-its-result) The outcome counts planned, done, failed and not tried, and the four always reconcile: done + failed + not tried = planned.
+- **RUN-13** (run-reconciles-its-result) One failed change does not stop the others; the outcome's state is PartlyDone and names each failure with its reason.
+- **RUN-14** (run-reconciles-its-result) A retry from PartlyDone applies only the failed changes, and done changes are kept.
+- **RUN-15** (run-reconciles-its-result) When the face stops the work, the change in flight finishes, the rest count as not tried, and the result is verified as usual.
+- **RUN-16** (run-reconciles-its-result) After applying, the writer's verify is asked once for the whole plan and its answer decides between Done and PartlyDone.
