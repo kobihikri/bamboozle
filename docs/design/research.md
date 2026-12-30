@@ -47,9 +47,21 @@ rename them `eSUN ABS @Bambu Lab H2C 0.4 nozzle`, and leave the Process
 files alone. A Snapmaker.zip (41,909 bytes) was also downloaded there by
 a mis-aimed click; it was not opened.
 
+eSUN's terms (<https://www.esun3d.com/wiki/terms-conditions>, read in the
+same browser; a shop's general terms in nineteen sections, hosted on the
+Ueeshop platform). Section 2, General Conditions, says: "You agree not to
+reproduce, duplicate, copy, sell, resell or exploit any portion of the
+Service ... without express written permission by us." Nothing on the
+download page itself grants more than "free, no account needed". The
+"Intellectual Property Rights" page is empty. What follows for the tool:
+it must never carry or republish eSUN's files; at most it fetches the
+package from eSUN's own site onto the user's machine when the user asks,
+as their browser would. Whether even that needs eSUN's written leave is
+the owner's call, not a finding. Sections 5 to 19, section 12 "Prohibited
+Uses" among them, were not read.
+
 Not yet known: the package's address and whether it is stable, other
-nozzle sizes, the vendor field's value, and what the terms say about redistribution or
-automated fetching. The page answers a script with 403, so a plain
+nozzle sizes, and the vendor field's value. The page answers a script with 403, so a plain
 request from the tool may be refused where a browser is served.
 
 ## ratatui
