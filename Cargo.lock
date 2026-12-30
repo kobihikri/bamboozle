@@ -67,6 +67,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "bamboozle-tui"
+version = "0.4.1"
+
+[[package]]
 name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
