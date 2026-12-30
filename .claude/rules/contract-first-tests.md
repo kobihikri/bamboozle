@@ -44,17 +44,39 @@ That is how this rule keeps both the tests and the code small.
 - Existing tests that reach past a facade are debt, not precedent. They are moved onto a
   contract or removed as the code they pin comes under one; none is added.
 
-## How it is checked
+## The annotations
 
-- The coverage gate: `cargo llvm-cov` over the workspace failing under 100% of lines, run by
-  the local gate once the ledger step that adds it closes.
-- The ledger's contract-first wall (`contractCard`), which refuses a production write on a
-  step that names no contract.
-- Review: a test file is read against the contract it cites.
+- **A facade says which contract it answers to, where it is declared:** a doc line
+  `Contract: docs/contracts/<name>.md` above the trait or function. The contract's clauses are
+  lines `- **RUN-3** (ledger-step) text`, each id written once.
+- **A test says which clauses it holds, on the line above it:** `// contract: RUN-3` or
+  `// contract: RUN-3, RUN-4`. A test with no clause to name is not written.
+- **What a crate exports is declared** in `docs/contracts/FACADES`, one line an item.
+
+## The strategy pattern, strictly
+
+Every capability is a strategy behind a port, the port is a facade with a contract, and the
+strategies are chosen at one composition site. One contract suite per port runs against every
+strategy of that port, so a new strategy is a new row in a suite, never a new set of tests.
+Logging, auditing and measuring (bytes, time) live in the one wrapper every strategy is
+composed under; no strategy carries its own.
+
+## The guardrails (owner, 2026-12-30: strict, and the build fails without them)
+
+| Guardrail | Command | When it runs |
+|---|---|---|
+| Every test stands on a contract clause that is written; every facade names its contract; every clause is held by a test or owed by an open step | `sh scripts/check-contracts.sh` | every build, through the build script of `bamboozle-guard`; the build fails |
+| A crate exports only what is declared | `sh scripts/check-facades.sh` | every build, the same way |
+| Nothing that predates the contracts is left | `sh scripts/check-contracts.sh --tests` | the local gate, from the step that empties the lists |
+| Every line of production code is run by a test | `sh scripts/check-coverage.sh` | at the close of each ledger phase and before a release, not at each build: it runs the whole suite under instrumentation |
+
+Tests and exports that predate this rule are listed in `docs/contracts/LEGACY-TESTS` and as
+`legacy` lines in `docs/contracts/FACADES`. Both lists may only shrink: a new line that is not
+needed and a line whose subject is gone are each refused. Nothing new is ever added to them.
 
 ## What this rule does not claim
 
-No command yet proves that a given test stays behind its facade; visibility helps (a test in
-`tests/` sees only what a crate exports) but an over-wide export defeats it. Until a check
-measures it, keeping a crate's exports equal to its declared facades is the discipline, and
-the reviewer's question.
+An annotation is a claim the checks hold to the contract's text, not to the test's body: no
+command proves that a test annotated `RUN-3` asserts what RUN-3 says. That stays the
+reviewer's question. A test in `tests/` can reach only what its crate exports, so holding
+exports to the declared facades is what keeps a test behind its facade.

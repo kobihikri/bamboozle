@@ -31,6 +31,7 @@ const PROGRAM_WORDS: usize = 1;
 const EXIT_REFUSED: u8 = 1;
 const EXIT_USAGE: u8 = 2;
 
+/// The command. Contract: docs/contracts/command.md
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(PROGRAM_WORDS).collect();
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
