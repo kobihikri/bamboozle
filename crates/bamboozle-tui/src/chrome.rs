@@ -21,8 +21,8 @@ const SIDE: u16 = 2;
 const NONE: u16 = 0;
 const ONE_ROW: Constraint = Constraint::Length(1);
 const THE_REST: Constraint = Constraint::Min(NONE);
-/// The header, a gap, the sentence, the state's own part, the rule, the keys.
-const ROW_COUNT: usize = 6;
+/// The header, a gap, the sentence, a gap, the state's own part, the rule, the keys.
+const ROW_COUNT: usize = 7;
 const ONE: u16 = 1;
 /// The widest the column gets, however wide the window.
 const WIDEST: u16 = 76;
@@ -93,7 +93,7 @@ pub(crate) fn chrome(view: &View, own: (Option<String>, String, bool), frame: &m
     };
     let (column, says) = (column(frame), asked.unwrap_or(says.to_string()));
     let rows = rows(&says, column.width);
-    let [header, _, sentence, body, rule, footer] = Layout::vertical(rows).areas(column);
+    let [header, _, sentence, _, body, rule, footer] = Layout::vertical(rows).areas(column);
     frame.render_widget(Paragraph::new(wordmark(view)).style(tint), header);
     frame.render_widget(right(step_of(step, marks)).style(tint), header);
     frame.render_widget(asking(says), sentence);
@@ -129,7 +129,9 @@ fn rows(says: &str, wide: u16) -> [Constraint; ROW_COUNT] {
     let long = u16::try_from(says.chars().count()).unwrap_or(u16::MAX);
     let tall = long.div_ceil(wide.max(ONE)).max(ONE);
     let sentence = Constraint::Length(tall);
-    [ONE_ROW, ONE_ROW, sentence, THE_REST, ONE_ROW, ONE_ROW]
+    [
+        ONE_ROW, ONE_ROW, sentence, ONE_ROW, THE_REST, ONE_ROW, ONE_ROW,
+    ]
 }
 
 /// The sentence: the only bold text, wrapped where the column ends.
