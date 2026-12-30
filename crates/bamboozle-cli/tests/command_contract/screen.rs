@@ -12,6 +12,7 @@ use std::sync::mpsc::{channel, Receiver};
 use std::thread;
 use std::time::Duration;
 
+use super::dry::{DRY_RUN, MARKED};
 use super::{files, flag, name, program, scratch, studio, vendor};
 use super::{BETWEEN_WORDS, CATALOGUE_DIR, DOWNLOADS, STUDIO_DIR, WRITTEN};
 
@@ -42,6 +43,11 @@ const ONCE: usize = 1;
 const TWICE: usize = 2;
 const CHUNK: usize = 4096;
 const PATIENCE: Duration = Duration::from_secs(10);
+/// The variable a locale is named in, a locale that draws only ASCII, and
+/// an unticked row as ASCII draws it.
+const LOCALE: &str = "LC_ALL";
+const ONLY_ASCII: &str = "C";
+const UNTICKED: &str = "[ ]";
 
 /// The program's words for a Studio folder and a vendor folder laid here.
 fn asking(around: &Path) -> io::Result<(PathBuf, Vec<OsString>)> {
@@ -164,5 +170,25 @@ fn a_resize_redraws_the_same_state() -> io::Result<()> {
     assert!(ended, "left well: {drew}");
     assert!(given_back(&drew), "the terminal is given back: {drew}");
     assert_eq!(files(&studio), before);
+    Ok(())
+}
+
+// contract: CMD-15
+#[test]
+fn the_screen_says_a_dry_run_and_draws_ascii_where_the_locale_asks() -> io::Result<()> {
+    let around = scratch("guided-dry-ascii")?;
+    let (studio, mut words) = asking(&around)?;
+    words.push(flag(DRY_RUN).into());
+    let mut command = in_terminal(WHOLE_RUN, &words);
+    command.env(LOCALE, ONLY_ASCII);
+
+    let (ended, drew) = typed(command, ONCE, INSTALL)?;
+
+    let written = files(&studio);
+    let shows = [MARKED, UNTICKED].map(|shown| drew.contains(shown));
+    assert!(ended, "ends well: {drew}");
+    assert_eq!(shows, [true, true], "a dry run, in ASCII: {drew}");
+    assert!(drew.is_ascii(), "nothing outside ASCII");
+    assert!(written.iter().all(|(name, _)| name != WRITTEN), "unwritten");
     Ok(())
 }

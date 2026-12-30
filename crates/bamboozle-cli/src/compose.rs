@@ -7,11 +7,12 @@ use std::time::Instant;
 
 use bamboozle_cli::{Guided, Plain};
 use bamboozle_run::{run, Catalogue, Clock, Face, Outcome, Ports, Task};
-use bamboozle_tui::View;
+use bamboozle_tui::{Manner, Marks, View};
 
 use crate::arguments::{help, Arguments, DRY_RUN, HELP};
-use crate::chosen::{chosen, Chosen};
+use crate::chosen::{chosen, set, Chosen};
 use crate::exit::code;
+use crate::shown::asked;
 use crate::terminal::{interactive, Screen};
 
 /// The ports whose calls are recorded, and the strategy composed for each.
@@ -63,7 +64,13 @@ fn told(asked: &Arguments) -> Outcome {
 /// Composes the guided face over the screen, runs and shows the result.
 fn on_screen(dry: bool, chosen: &Chosen, screen: &Screen) -> Outcome {
     let (show, key) = (|view: &View| screen.show(view), || screen.key());
-    let face = Guided::new(&show, &key);
+    let (ascii, terminal) = asked(&set);
+    let manner = Manner {
+        marks: Marks::chosen(ascii.as_deref(), terminal.as_deref()),
+        dry_run: dry,
+        ..Manner::default()
+    };
+    let face = Guided::new(&show, &key).shown_as(manner);
     let outcome = ran(&face, dry, chosen);
     face.result(&outcome);
     outcome

@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::path::Path;
 
 use bamboozle_run::{Change, Face, Offer, Outcome, Plan, Record, Refusal, State, Tick, Verdict};
-use bamboozle_tui::{Call, View};
+use bamboozle_tui::{Call, Manner, View};
 
 use crate::choosing;
 use crate::sentences;
@@ -32,6 +32,12 @@ impl<'a> Guided<'a> {
     pub fn new(show: &'a dyn Fn(&View), key: &'a dyn Fn() -> String) -> Guided<'a> {
         let view = RefCell::new(View::at(State::Starting));
         Guided { view, show, key }
+    }
+
+    /// The same face, showing every state in this manner.
+    pub fn shown_as(self, manner: Manner) -> Guided<'a> {
+        self.view.borrow_mut().manner = manner;
+        self
     }
 
     /// Changes the view and shows it.

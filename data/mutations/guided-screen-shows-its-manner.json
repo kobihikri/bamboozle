@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "the_screen_says_a_dry_run_and_draws_ascii_where_the_locale_asks",
+    "file": "crates/bamboozle-cli/src/shown.rs",
+    "from": "let ascii = set(ASCII_ASKED).or((!draws).then(String::new));",
+    "to": "let ascii = set(ASCII_ASKED).or((draws).then(String::new));"
+  },
+  {
+    "fixture": "the_guided_face_shows_every_state_in_its_manner",
+    "file": "crates/bamboozle-cli/src/face_guided.rs",
+    "from": "self.view.borrow_mut().manner = manner;",
+    "to": "drop(manner);"
+  }
+]

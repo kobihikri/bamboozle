@@ -5,9 +5,9 @@ use std::io;
 use super::{asked, flag, said, ADDITION, MEASURED, YES};
 
 /// Where `--dry-run` stands among the flags.
-const DRY_RUN: usize = 7;
+pub(super) const DRY_RUN: usize = 7;
 /// What every line of a dry run begins with.
-const MARKED: &str = "dry run";
+pub(super) const MARKED: &str = "dry run";
 /// What the summary of a dry run says of the changes it did not make.
 const NOT_MADE: &str = "would";
 

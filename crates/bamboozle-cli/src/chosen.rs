@@ -40,7 +40,7 @@ pub struct Chosen {
 }
 
 /// What a variable of this system is set to.
-fn set(name: &str) -> Option<String> {
+pub(crate) fn set(name: &str) -> Option<String> {
     env::var(name).ok()
 }
 

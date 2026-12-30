@@ -20,3 +20,4 @@ a vendor source they prepared.
 - **CMD-12** (command-opens-the-screen) Quitting the screen leaves the terminal as it was found and Studio's folder unchanged.
 - **CMD-13** (command-opens-the-screen) After a run the audit file exists where the result says, one line per record.
 - **CMD-14** (every-line-is-run-by-a-contract-test) Where no Studio folder stands the run fails with exit 1, naming the folder, before any vendor is contacted or any download looked for.
+- **CMD-15** (guided-screen-shows-its-manner) On the guided screen a dry run says so in every state, and where the locale names no UTF-8 (the first set of `LC_ALL`, `LC_CTYPE`, `LANG`) every mark is drawn in ASCII.

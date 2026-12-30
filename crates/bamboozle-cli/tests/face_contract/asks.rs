@@ -1,13 +1,16 @@
-//! What each face asks of a person: clauses FACE-8 and FACE-9.
+//! What each face asks of a person, and the manner it is shown in.
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
 
 use bamboozle_cli::{Guided, Plain};
 use bamboozle_run::{Face, State};
-use bamboozle_tui::View;
+use bamboozle_tui::{Manner, View};
 
 use crate::{asking, sentences, AGAIN, GO_AHEAD, LEAVE, WHY};
+
+/// How many states the face is asked to show.
+const SHOWN: usize = 2;
 
 // contract: FACE-8, FACE-9
 #[test]
@@ -31,4 +34,24 @@ fn each_face_asks_to_close_studio_and_to_try_again() {
     assert_eq!(states, [asked, asked].concat());
     assert!(lines.borrow().iter().any(|line| line.contains(WHY)));
     assert!(shown.iter().any(|said| said == WHY));
+}
+
+// contract: FACE-12
+#[test]
+fn the_guided_face_shows_every_state_in_its_manner() {
+    let views = RefCell::new(Vec::new());
+    let show = |view: &View| views.borrow_mut().push(view.clone());
+    let key = || LEAVE.to_string();
+    let manner = Manner {
+        dry_run: true,
+        ..Manner::default()
+    };
+    let face = Guided::new(&show, &key).shown_as(manner);
+
+    let left = (face.close_studio(), face.retry(WHY));
+
+    let views = views.borrow();
+    assert_eq!(left, (false, false));
+    assert_eq!(views.len(), SHOWN);
+    assert!(views.iter().all(|view| view.manner == manner));
 }
