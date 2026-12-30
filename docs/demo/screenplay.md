@@ -223,6 +223,30 @@ Checks before it is published: the animation is watched once at README
 width on GitHub in light and dark themes; every caption is read against its
 shot; file sizes are measured and quoted.
 
+## Where the work stands (2026-12-30, after the first scripted dry run)
+
+- `scripts/demo/lib.sh`, `stage.sh` and `take-fast.sh` exist. A dry run of
+  the fast take on the recorder went through install, the checkbox screen,
+  three ticks and three `installed:` lines in 63 seconds. `take-tedious.sh`
+  is a stub.
+- The filaments are PolyLite PLA (row 30), PolyMax PETG (row 41) and
+  PolyTerra PLA (row 45); Polymaker has no PolyLite PETG for the H2C.
+- To fix in the fast take: Studio opens on its Home page with online models
+  (noise). Keep the terminal above it while it loads, then show it already on
+  the Prepare tab; the Prepare tab is at about x=456, y=228 inside the
+  1280×720 window (add 320, 180 for the screen). The dry run left the three
+  filaments installed and a Studio running; `stage.sh` resets that.
+- The owner, watching the dry run, asked for three changes to the tool
+  itself BEFORE the film is recorded, each to be a ledger step placed before
+  `demo-film-is-recorded` (draft request: `target/req/ux.json`; each needs
+  its failing test file first, or the ledger refuses the step):
+  1. progress reporting: "fetching the vendor's list", each filament as it
+     is installed or removed, a closing summary;
+  2. a laid-out checkbox screen: aligned columns, header row, indentation;
+  3. a welcome banner and visual styling (colour for cursor row and ticks,
+     a styled key line).
+  Then a release (0.4.0) so the film installs the improved tool.
+
 ## What has to be true first
 
 1. BigOne's Studio under the `jbob` account has the H2C set up and no
