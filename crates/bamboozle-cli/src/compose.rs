@@ -1,35 +1,25 @@
-//! The one place the guided command's strategies are chosen and the run is
+//! The one place the command's strategies are composed and the run is
 //! called.
 
 use std::io::{self, Write};
-use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 
-use bamboozle_catalogue::SiteCatalogue;
 use bamboozle_cli::Plain;
-use bamboozle_preset::{CatalogueSource, FolderCatalogue};
-use bamboozle_run::{run, Catalogue, Clock, Face, Outcome, Ports, PresetWriter, Task};
+use bamboozle_run::{run, Catalogue, Clock, Face, Outcome, Ports, Task};
 
-use crate::args::kept_by_this_system;
-use crate::arguments::{help, Arguments, CATALOGUE_DIR, CATALOGUE_URL, DRY_RUN, HELP, STUDIO_DIR};
-use crate::catalogue::VENDOR_SITE;
-use crate::dry_writer::DryWriter;
+use crate::arguments::{help, Arguments, DRY_RUN, HELP};
+use crate::chosen::{chosen, Chosen};
 use crate::exit::code;
-use crate::studio_folder::StudioFolder;
-use crate::vendor_source::VendorSource;
 
 /// The ports whose calls are recorded, and the strategy composed for each.
 const RECORDED: &str = "locator catalogue acquisition writer recorder";
-const COMPOSED: &str = "studio-folder vendor-source vendor-source studio-writer studio-folder";
-const REAL_WRITER: &str = "studio-writer";
-const DRY_WRITER: &str = "dry-run-writer";
+const COMPOSED: &str = "installed-studio vendor fetch-or-bring folder-writer audit-file";
+const REAL_WRITER: &str = "folder-writer";
+const DRY_WRITER: &str = "dry-run";
 /// What every line of a dry run begins with, and what any other begins with.
 const DRY: &str = "dry run: ";
 const PLAINLY: &str = "";
-const BETWEEN_LABELS: char = '.';
-/// The label of a site's address that names its owner, counted from the end.
-const OWNER: usize = 1;
 const END_OF_LINE: char = '\n';
 
 /// The clock every call is timed by: microseconds since the run began.
@@ -54,41 +44,16 @@ pub fn guided(asked: &Arguments) -> ExitCode {
         said(&help());
         return ExitCode::SUCCESS;
     }
-    let given = asked.all(STUDIO_DIR).pop().map(PathBuf::from);
-    let dir = given.or_else(kept_by_this_system).unwrap_or_default();
-    code(&told(asked, &StudioFolder { dir }, &vendor(asked)))
+    code(&told(asked))
 }
 
-/// The vendor, read from the folder named, or else the site named, or else
-/// its own site.
-fn vendor(asked: &Arguments) -> VendorSource {
-    let site = asked.all(CATALOGUE_URL).pop();
-    let site = site.unwrap_or(VENDOR_SITE.to_string());
-    let folder = asked.all(CATALOGUE_DIR).pop();
-    let source: Box<dyn CatalogueSource> = match &folder {
-        Some(folder) => Box::new(FolderCatalogue::in_folder(Path::new(folder))),
-        None => Box::new(SiteCatalogue::at(&site)),
-    };
-    let owner = VENDOR_SITE
-        .rsplit(BETWEEN_LABELS)
-        .nth(OWNER)
-        .unwrap_or_default();
-    let mut letters = owner.chars();
-    let first = letters.next().into_iter().flat_map(char::to_uppercase);
-    VendorSource {
-        maker: first.chain(letters).collect(),
-        source,
-        host: folder.unwrap_or(site),
-    }
-}
-
-/// Composes the ports, runs, shows the result, and answers how it ended.
-fn told(asked: &Arguments, studio: &StudioFolder, vendor: &VendorSource) -> Outcome {
+/// Composes the face, runs, shows the result, and answers how it ended.
+fn told(asked: &Arguments) -> Outcome {
     let dry = asked.has(DRY_RUN);
     let mark = if dry { DRY } else { PLAINLY };
     let say = |line: &str| said(&[mark, line].concat());
     let face = Plain::new(asked.flags(), &say);
-    let outcome = ran(&face, dry, (studio, vendor));
+    let outcome = ran(&face, dry, &chosen(asked));
     if dry {
         say(&format!(
             "{} would be written; nothing was",
@@ -100,20 +65,17 @@ fn told(asked: &Arguments, studio: &StudioFolder, vendor: &VendorSource) -> Outc
     outcome
 }
 
-/// Chooses each port's strategy, the dry-run writer under a dry run, and
-/// runs.
-fn ran(face: &Plain, dry: bool, from: (&StudioFolder, &VendorSource)) -> Outcome {
-    let (studio, vendor) = from;
+/// Runs on the strategies chosen, each call recorded under its name.
+fn ran(face: &Plain, dry: bool, chosen: &Chosen) -> Outcome {
     let strategies = composed(dry);
-    let writer: &dyn PresetWriter = if dry { &DryWriter } else { studio };
-    let catalogues: &[&dyn Catalogue] = &[vendor];
+    let catalogues: &[&dyn Catalogue] = &[&chosen.polymaker, &chosen.esun];
     let ports = Ports {
         strategies: &strategies,
-        locator: studio,
+        locator: &chosen.locator,
         catalogues,
-        acquisition: vendor,
-        writer,
-        recorder: studio,
+        acquisition: &chosen.arrivals,
+        writer: chosen.writer.as_ref(),
+        recorder: &chosen.recorder,
         face,
         clock: &Started(Instant::now()),
     };

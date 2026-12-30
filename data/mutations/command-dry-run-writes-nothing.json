@@ -1,9 +1,9 @@
 [
   {
     "fixture": "a_dry_run_shows_the_run_and_leaves_the_folder_unchanged",
-    "file": "crates/bamboozle-cli/src/compose.rs",
-    "from": "let writer: &dyn PresetWriter = if dry { &DryWriter } else { studio };",
-    "to": "let writer: &dyn PresetWriter = studio;"
+    "file": "crates/bamboozle-cli/src/chosen.rs",
+    "from": "true => Box::new(DryRun::of(real)),",
+    "to": "true => Box::new(real),"
   },
   {
     "fixture": "a_dry_run_shows_the_run_and_leaves_the_folder_unchanged",

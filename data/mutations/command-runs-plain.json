@@ -1,9 +1,9 @@
 [
   {
     "fixture": "the_flags_choose_and_yes_applies",
-    "file": "crates/bamboozle-cli/src/studio_folder.rs",
-    "from": "let written = staged(&stages, false, (&reader, body.as_bytes()));",
-    "to": "let written = staged(&stages, true, (&reader, body.as_bytes()));"
+    "file": "crates/bamboozle-cli/src/chosen.rs",
+    "from": "false => Box::new(real),",
+    "to": "false => Box::new(DryRun::of(real)),"
   },
   {
     "fixture": "the_flags_choose_and_yes_applies",

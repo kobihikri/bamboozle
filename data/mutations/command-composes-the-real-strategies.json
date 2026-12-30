@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "the_command_runs_both_vendors_end_to_end_on_a_studio_folder",
+    "file": "crates/bamboozle-cli/src/compose.rs",
+    "from": "let catalogues: &[&dyn Catalogue] = &[&chosen.polymaker, &chosen.esun];",
+    "to": "let catalogues: &[&dyn Catalogue] = &[&chosen.polymaker];"
+  },
+  {
+    "fixture": "the_command_runs_both_vendors_end_to_end_on_a_studio_folder",
+    "file": "crates/bamboozle-cli/src/chosen.rs",
+    "from": "let real = FolderWriter::keeping(&data.join(SHIPPED), &data.join(NOTED));",
+    "to": "let real = FolderWriter::keeping(&data.join(NOTED), &data.join(NOTED));"
+  }
+]

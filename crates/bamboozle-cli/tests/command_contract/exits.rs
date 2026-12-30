@@ -9,18 +9,22 @@ use std::process::{Child, Command, Output, Stdio};
 use bamboozle_studio::{studio_data_dir, DATA_FOLDER, MACOS};
 
 use super::{files, flag, named, program, said, scratch, studio, vendor, Held};
-use super::{ADD, BETWEEN_WORDS, CATALOGUE_DIR, PLAIN, STUDIO_DIR, WRITTEN, YES};
+use super::{ADD, BETWEEN_WORDS, CATALOGUE_DIR, DOWNLOADS, PLAIN, STUDIO_DIR, WRITTEN, YES};
 
 const DONE: i32 = 0;
 const FAILED: i32 = 1;
 const STUDIO_OPEN: i32 = 2;
 const NOT_UNDERSTOOD: i32 = 3;
-/// A material the vendor lists and stores as a file no preset is read from.
-const BROKEN: &str = "Polymaker Unreadable";
+/// A material the vendor lists and stores as a preset the writer refuses.
+const BROKEN: &str = "Polymaker Orphan";
 /// A flag the command does not take.
 const NO_FLAG: &str = "--sideways";
 /// What the usage text begins with.
 const TAUGHT: &str = "usage:";
+/// What marks a run of this suite as the stand-in for Studio, and the case
+/// it is run as.
+const STANDS_IN: &str = "BAMBOOZLE_STANDS_IN_FOR_STUDIO";
+const WAITING: &str = "an_open_studio_exits_2";
 /// Where the second word of Studio's name begins.
 const SECOND_WORD: usize = 5;
 
@@ -32,7 +36,8 @@ fn ran(case: &str, words: &[&str]) -> io::Result<(Output, Vec<Held>)> {
     let (studio, vendor) = (studio(&around)?, vendor(&around, &[BROKEN])?);
     let mut command = program();
     command.arg(flag(PLAIN)).arg(flag(STUDIO_DIR)).arg(&studio);
-    command.arg(flag(CATALOGUE_DIR)).arg(&vendor).args(words);
+    command.arg(flag(CATALOGUE_DIR)).arg(&vendor);
+    command.arg(flag(DOWNLOADS)).arg(&vendor).args(words);
     command.output().map(|ended| (ended, files(&studio)))
 }
 
@@ -92,17 +97,22 @@ fn at_home(case: &str) -> io::Result<(PathBuf, PathBuf, PathBuf)> {
     vendor(&home, &[]).map(|vendor| (home, own, vendor))
 }
 
-/// A process listed as Studio is: a copy of the program under Studio's
-/// name, showing the vendor's list and waiting for a line nobody types.
-fn open_studio(home: &Path, shown: (&Path, &Path)) -> io::Result<Child> {
-    let (studio, vendor) = shown;
+/// A process listed as Studio is: a copy of this suite under Studio's name,
+/// run as the one case below and marked, so that it waits for a line nobody
+/// types.
+fn open_studio(home: &Path) -> io::Result<Child> {
     let stand_in = home.join(listed_as());
     let stand_in = stand_in.with_extension(env::consts::EXE_EXTENSION);
-    fs::copy(program().get_program(), &stand_in)?;
+    fs::copy(env::current_exe()?, &stand_in)?;
     let mut command = Command::new(stand_in);
-    command.arg(flag(STUDIO_DIR)).arg(studio);
-    command.arg(flag(CATALOGUE_DIR)).arg(vendor);
+    command.env(STANDS_IN, home).arg(WAITING);
     command.stdin(Stdio::piped()).stdout(Stdio::null()).spawn()
+}
+
+/// Whether this run is the stand-in: it then waits until it is closed.
+fn stood_in() -> bool {
+    let marked = env::var_os(STANDS_IN).is_some();
+    marked && io::stdin().read_line(&mut String::new()).is_ok()
 }
 
 /// The program asked to install into the Studio folder this system keeps
@@ -112,15 +122,24 @@ fn asked_at(home: &Path, vendor: &Path) -> io::Result<Output> {
     let placed = ["HOME", "APPDATA", "XDG_CONFIG_HOME"].map(|variable| (variable, home));
     command.envs(placed).arg(flag(PLAIN));
     command.arg(flag(CATALOGUE_DIR)).arg(vendor);
+    command.arg(flag(DOWNLOADS)).arg(vendor);
     command.args([flag(ADD), material, flag(YES)]).output()
 }
 
 // contract: CMD-9
 #[test]
 fn an_open_studio_exits_2_and_nothing_is_written() -> io::Result<()> {
+    if stood_in() {
+        return Ok(());
+    }
+    refused_while_open()
+}
+
+/// Asks for an install while a process listed as Studio runs.
+fn refused_while_open() -> io::Result<()> {
     let (home, own, vendor) = at_home("exit-when-studio-is-open")?;
     let before = files(&own);
-    let mut open = open_studio(&home, (&own, &vendor))?;
+    let mut open = open_studio(&home)?;
 
     let ended = asked_at(&home, &vendor);
 

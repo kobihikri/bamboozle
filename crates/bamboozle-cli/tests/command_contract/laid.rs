@@ -7,8 +7,12 @@ use std::path::{Path, PathBuf};
 
 use super::{kept, named, BETWEEN_WORDS, INDEX, SIZE, STORED_AS, STUDIO_PROFILES, VENDOR_PRESET};
 
-/// What a stored file holds when no preset can be read from it.
-const UNREADABLE: &str = "this is no preset";
+/// A package shaped like the second vendor's, written beside its strategy.
+const PACKAGE: &str = "../bamboozle-catalogue/tests/fixtures/esun/Bambu_Lab.zip";
+
+/// A stored preset the writer refuses: its parent is none Studio ships.
+const ORPHAN: &str =
+    r#"{"name":"An Orphan","from":"User","inherits":"A Parent Studio Never Shipped"}"#;
 
 /// Copies a folder and everything under it.
 fn copied(from: &Path, to: &Path) -> io::Result<()> {
@@ -48,27 +52,33 @@ fn offer(material: &str, path: &str) -> String {
 }
 
 /// A vendor folder offering the one filament for that machine, and beside
-/// it each material named here, stored as a file no preset can be read from.
+/// it each material named here, stored as a preset the writer refuses.
 pub fn vendor(around: &Path, unreadable: &[&str]) -> io::Result<PathBuf> {
     let vendor = around.join("vendor-folder");
     let stored = vendor.join(STORED_AS);
     let kind = stored.extension().unwrap_or_default().to_os_string();
     fs::create_dir_all(stored.parent().unwrap_or(&vendor))?;
-    fs::copy(kept(VENDOR_PRESET), stored)?;
+    let brought = vendor.join(Path::new(PACKAGE).file_name().unwrap_or_default());
+    fs::copy(kept(VENDOR_PRESET), stored).and_then(|_| fs::copy(PACKAGE, brought))?;
     let listed = listed(&vendor, unreadable)?;
     let index = vendor.join(INDEX).with_extension(kind);
     fs::write(index, listed).map(|()| vendor)
 }
 
-/// The vendor's list: the one filament, then each unreadable material,
+/// The vendor's list: the one filament, then each refused material,
 /// whose file is placed on the way.
 fn listed(vendor: &Path, unreadable: &[&str]) -> io::Result<String> {
     let (material, _) = named();
     let broken = |material: &&str| {
-        let placed = fs::write(vendor.join(material), UNREADABLE);
+        let placed = fs::write(vendor.join(material), ORPHAN);
         placed.map(|()| offer(material, material))
     };
     let good = iter::once(Ok(offer(material, STORED_AS)));
     let offers: io::Result<Vec<String>> = good.chain(unreadable.iter().map(broken)).collect();
-    offers.map(|offers| format!(r#"{{"presets":[{all}]}}"#, all = offers.join(",")))
+    offers.map(|offers| {
+        format!(
+            r#"{{"updatedAt":"today","presets":[{all}]}}"#,
+            all = offers.join(",")
+        )
+    })
 }

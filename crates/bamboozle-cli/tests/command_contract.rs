@@ -25,7 +25,7 @@ const STORED_AS: &str = "stored/one.json";
 const MEASURED: &str = " B in | ms";
 /// Every flag the command takes, and where each stands in this list.
 const FLAGS: &str = "--plain --yes --vendor --printer --add --remove --nozzle --dry-run \
-    --studio-dir --catalogue-dir --catalogue-url --version --help";
+    --studio-dir --catalogue-dir --downloads --version --help";
 const BETWEEN_NUMBERS: char = '.';
 const PLAIN: usize = 0;
 const YES: usize = 1;
@@ -34,6 +34,7 @@ const STUDIO_DIR: usize = 8;
 const CATALOGUE_DIR: usize = 9;
 const VERSION: usize = 11;
 const HELP: usize = 12;
+const DOWNLOADS: usize = 10;
 
 /// The program's name: the package's, without what marks the command crate.
 fn name() -> &'static str {
@@ -78,6 +79,8 @@ mod dry;
 mod exits;
 #[path = "command_contract/laid.rs"]
 mod laid;
+#[path = "command_contract/vendors.rs"]
+mod vendors;
 use laid::{studio, vendor};
 
 type Held = (String, Vec<u8>);
@@ -90,6 +93,7 @@ fn asked(case: &str, more: &[&str]) -> io::Result<(Vec<Held>, Output, Vec<Held>)
     let (before, mut command) = (files(&studio), program());
     command.arg(flag(PLAIN)).arg(flag(STUDIO_DIR)).arg(&studio);
     command.arg(flag(CATALOGUE_DIR)).arg(&vendor);
+    command.arg(flag(DOWNLOADS)).arg(&vendor);
     let ended = command.args([flag(ADD), named().0]).args(more).output();
     ended.map(|ended| (before, ended, files(&studio)))
 }

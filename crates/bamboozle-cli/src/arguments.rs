@@ -7,7 +7,7 @@ use bamboozle_cli::Flags;
 /// The flags that stand alone, then the flags that take the word after them.
 const ALONE: &str = "--plain --yes --dry-run --help --version";
 const TAKING: &str = "--vendor --printer --add --remove --nozzle --studio-dir --catalogue-dir \
-    --catalogue-url";
+    --downloads";
 const PLAIN: usize = 0;
 const YES: usize = 1;
 pub const DRY_RUN: usize = 2;
@@ -18,7 +18,7 @@ const REMOVE: usize = 3;
 const NOZZLE: usize = 4;
 pub const STUDIO_DIR: usize = 5;
 pub const CATALOGUE_DIR: usize = 6;
-pub const CATALOGUE_URL: usize = 7;
+pub const DOWNLOADS: usize = 7;
 
 /// The flags given: those standing alone, and those given with a word.
 pub struct Arguments {

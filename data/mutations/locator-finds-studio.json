@@ -38,7 +38,7 @@
   {
     "fixture": "is_running_is_asked_fresh_each_time",
     "file": "crates/bamboozle-studio/src/locator.rs",
-    "from": "Ok((self.process.running(), NOTHING))",
+    "from": "Ok((running, NOTHING))",
     "to": "Ok((true, NOTHING))"
   }
 ]

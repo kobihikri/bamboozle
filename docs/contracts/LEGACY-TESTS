@@ -4,26 +4,6 @@
 # and a line whose file is gone or now stands on contracts.
 
 crates/bamboozle-catalogue/tests/site_catalogue.rs
-crates/bamboozle-cli/tests/cli_catalogue_choose.rs
-crates/bamboozle-cli/tests/cli_catalogue_empty.rs
-crates/bamboozle-cli/tests/cli_catalogue_list.rs
-crates/bamboozle-cli/tests/cli_catalogue_refused.rs
-crates/bamboozle-cli/tests/cli_catalogue_site.rs
-crates/bamboozle-cli/tests/cli_default.rs
-crates/bamboozle-cli/tests/cli_dry_run.rs
-crates/bamboozle-cli/tests/cli_guard.rs
-crates/bamboozle-cli/tests/cli_import_golden.rs
-crates/bamboozle-cli/tests/cli_import_real.rs
-crates/bamboozle-cli/tests/cli_journal.rs
-crates/bamboozle-cli/tests/cli_name.rs
-crates/bamboozle-cli/tests/cli_platform.rs
-crates/bamboozle-cli/tests/cli_progress.rs
-crates/bamboozle-cli/tests/cli_restart.rs
-crates/bamboozle-cli/tests/cli_screen.rs
-crates/bamboozle-cli/tests/cli_verify.rs
-crates/bamboozle-cli/tests/cli_version.rs
-crates/bamboozle-cli/tests/memory_record.rs
-crates/bamboozle-cli/tests/skeleton_golden_import.rs
 crates/bamboozle-preset/tests/bundle_reads.rs
 crates/bamboozle-preset/tests/bundle_refuses.rs
 crates/bamboozle-preset/tests/catalogue_changes.rs
