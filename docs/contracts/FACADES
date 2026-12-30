@@ -93,7 +93,6 @@ bamboozle-preset facade PRESET_EXTENSION
 bamboozle-preset facade preset_from_json
 bamboozle-preset facade preset_to_json
 bamboozle-preset facade PRINTERS_KEY
-bamboozle-preset facade ProfileLibrary
 bamboozle-preset facade Record
 bamboozle-preset facade records
 bamboozle-preset facade Refusal

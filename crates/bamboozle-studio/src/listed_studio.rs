@@ -2,10 +2,10 @@
 //! each system is asked in its own way whether Studio runs. Quitting and
 //! reopening it are not offered there, and say so.
 
-use crate::data_dir::{MACOS, WINDOWS};
-use crate::mac_studio::{ran, MacStudio, EXACT_NAME};
+use crate::data_dir::WINDOWS;
+use crate::mac_studio::EXACT_NAME;
 use crate::process::StudioProcess;
-use crate::system_tool::SystemTool;
+use crate::system_tool::{studio_on, SystemTool};
 use std::io;
 
 /// Windows' shell and what it is run with: it ends with success exactly
@@ -47,10 +47,7 @@ impl ListedStudio {
     /// Studio on the machine the command runs on, by the system's name:
     /// macOS its own way, every other system through its process list.
     pub fn on(system: &str) -> Box<dyn StudioProcess> {
-        if system == MACOS {
-            return Box::new(MacStudio::on_this_machine());
-        }
-        Box::new(Self::through(Box::new(ran), system))
+        studio_on(system)
     }
 }
 

@@ -36,14 +36,18 @@ fn caused(entry: &str, reason: &str, cause: &dyn Display) -> Refusal {
     Refusal::of(entry, &format!("{reason}: {cause}"))
 }
 
+/// The refusal of an archive one of whose entries would not unpack.
+fn stopped<E: Display>(cause: E) -> Refusal {
+    caused(WHOLE_BUNDLE, NOT_UNPACKED, &cause)
+}
+
 /// One entry's name and its unpacked bytes, refused when it unpacks past the ceiling.
 fn entry(archive: &mut ZipArchive<Cursor<&[u8]>>, at: usize) -> Result<(String, Vec<u8>), Refusal> {
-    let unpacked = |error: &dyn Display| caused(WHOLE_BUNDLE, NOT_UNPACKED, error);
-    let file = archive.by_index(at).map_err(|error| unpacked(&error))?;
-    let name = file.name().map_err(|error| unpacked(&error))?.into_owned();
+    let file = archive.by_index(at).map_err(stopped)?;
+    let name = file.name().map_err(stopped)?.into_owned();
     let mut bytes = Vec::new();
     let read = file.take(ENTRY_CEILING_BYTES.saturating_add(u64::from(true)));
-    read_whole(read, &mut bytes).map_err(|error| caused(&name, NOT_UNPACKED, &error))?;
+    read_whole(read, &mut bytes).map_err(stopped)?;
     let within = bytes.len() as u64 <= ENTRY_CEILING_BYTES;
     let too_large = Refusal::of(&name, TOO_LARGE);
     within.then_some((name, bytes)).ok_or(too_large)

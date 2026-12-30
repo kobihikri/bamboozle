@@ -78,11 +78,10 @@ fn listing(preset: Stored, printer: &str) -> Stored {
 /// asked, inheriting what the file inherits.
 pub(crate) fn made(named: (&str, &str), stored: &[u8]) -> Result<Preset, Refusal> {
     let (name, printer) = named;
-    let whole = preset_from_json(stored).and_then(|preset| {
+    let whole = preset_from_json(stored).map(|preset| {
         let inherits = preset.text(INHERITS_KEY).unwrap_or_default().to_string();
         let fitted = listing(preset, printer).with_text(NAME_KEY, name);
-        let renamed = preset_to_json(&fitted);
-        renamed.map(|body| (inherits, body))
+        (inherits, preset_to_json(&fitted))
     });
     let kept = whole.map_err(|cause| refusal(format!("{name}: {cause}")));
     let name = name.to_string();

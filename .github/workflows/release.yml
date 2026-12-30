@@ -15,7 +15,21 @@ env:
   TAG: ${{ github.ref_name }}
 
 jobs:
+  # No release opens unless every line of production code is run by a test,
+  # measured on the system the figure is kept on.
+  covered:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the coverage tool
+        run: |
+          rustup component add llvm-tools-preview
+          cargo install cargo-llvm-cov --locked --version 0.9.1
+      - name: Refuse a line no test runs
+        run: sh scripts/check-coverage.sh
+
   release:
+    needs: covered
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

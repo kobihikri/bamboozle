@@ -38,6 +38,6 @@ pub fn standalone(
     let mut all = standalone_presets(&flat, user.as_deref(), &[]).into_iter();
     let one = all.find(|made| made.name() == name);
     let one = one.ok_or_else(|| Cause::of(name, NOT_THE_VENDORS))?;
-    let json = preset_to_json(&one).map_err(|reason| Cause::of(name, &reason));
-    json.map(|json| (one, json))
+    let json = preset_to_json(&one);
+    Ok((one, json))
 }

@@ -78,9 +78,7 @@ fn unnamed(below: &Preset, layer: &Preset) -> Vec<String> {
 /// A value holding a slot per standing variant, its first slot repeated for
 /// each added variant; any other value is left as it stands.
 fn repeated(preset: Preset, key: &str, (slots, added): (usize, usize)) -> Preset {
-    let Some(value) = preset.value(key) else {
-        return preset;
-    };
+    let value = preset.value(key).unwrap_or_default();
     let silent = value.iter().all(|slot| slot == NIL);
     let fits = key != VARIANT_KEY && value.len() == slots && !silent;
     let first = value.first().filter(|_| fits).cloned();

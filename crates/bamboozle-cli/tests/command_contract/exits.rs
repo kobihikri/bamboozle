@@ -27,6 +27,8 @@ const STANDS_IN: &str = "BAMBOOZLE_STANDS_IN_FOR_STUDIO";
 const WAITING: &str = "an_open_studio_exits_2";
 /// Where the second word of Studio's name begins.
 const SECOND_WORD: usize = 5;
+/// A Studio folder nobody made.
+const NOWHERE: &str = "a-studio-folder-nobody-made";
 
 /// Runs the program in plain mode against a fresh Studio folder and a
 /// vendor that also lists the broken material. Answers how it ended and
@@ -147,5 +149,22 @@ fn refused_while_open() -> io::Result<()> {
     let code = ended.ok().and_then(|ended| ended.status.code());
     assert_eq!(code, Some(STUDIO_OPEN));
     assert_eq!(files(&own), before);
+    Ok(())
+}
+
+// contract: CMD-14
+#[test]
+fn where_no_studio_stands_the_run_fails_before_any_vendor_is_asked() -> io::Result<()> {
+    let nowhere = scratch("exit-without-studio")?.join(NOWHERE);
+    let mut command = program();
+    command.arg(flag(PLAIN)).arg(flag(STUDIO_DIR)).arg(&nowhere);
+
+    let ended = command.output()?;
+
+    let (said, (material, _)) = (said(&ended), named());
+    let vendor = material.split_whitespace().next().unwrap_or_default();
+    assert_eq!(ended.status.code(), Some(FAILED));
+    assert!(said.contains(NOWHERE), "names the folder: {said}");
+    assert!(!said.contains(vendor), "no vendor was asked: {said}");
     Ok(())
 }

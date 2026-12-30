@@ -20,11 +20,6 @@ impl Refusal {
         }
     }
 
-    /// What was refused.
-    pub fn entry(&self) -> &str {
-        &self.entry
-    }
-
     /// Why it was refused.
     pub fn reason(&self) -> &str {
         &self.reason
@@ -34,11 +29,5 @@ impl Refusal {
 impl fmt::Display for Refusal {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(formatter, "{}: {}", self.entry, self.reason)
-    }
-}
-
-impl From<Refusal> for String {
-    fn from(refusal: Refusal) -> Self {
-        refusal.to_string()
     }
 }

@@ -14,6 +14,8 @@ const PLAIN_TEXT: &str = "../../fixtures/refused/plain-text.bbsflmt";
 const FOLDER_ENDS: char = '/';
 /// The entries of the package, folders among them.
 const ENTRIES: usize = 12;
+/// How many bytes open an entry, written over to spoil the first.
+const OPENING: usize = 4;
 
 /// The bytes of a file.
 fn read(path: &str) -> Vec<u8> {
@@ -52,4 +54,23 @@ fn bytes_that_are_no_archive_are_refused() {
     let why = refused.map(|refused| refused.reason().to_string());
     let why = why.unwrap_or_default();
     assert!(why.starts_with(NOT_A_BUNDLE), "plain text: {why:?}");
+}
+
+// contract: ARC-3
+#[test]
+fn an_archive_whose_entry_will_not_unpack_is_refused() {
+    let mut spoiled = source(PACKAGE);
+    spoiled
+        .iter_mut()
+        .take(OPENING)
+        .for_each(|byte| *byte = u8::MIN);
+
+    let refused = unpacked(&spoiled).err();
+
+    let why = refused.map(|refused| refused.reason().to_string());
+    let why = why.unwrap_or_default();
+    assert!(
+        !why.is_empty() && !why.starts_with(NOT_A_BUNDLE),
+        "spoiled: {why:?}"
+    );
 }

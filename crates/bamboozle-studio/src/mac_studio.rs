@@ -5,7 +5,6 @@ use crate::data_dir::DATA_FOLDER as EXECUTABLE;
 use crate::process::StudioProcess;
 use crate::system_tool::SystemTool;
 use std::io;
-use std::process::Command;
 use std::thread;
 use std::time::Duration;
 
@@ -19,9 +18,8 @@ const ONE_LINE: &str = "-e";
 const LAUNCHER: &str = "/usr/bin/open";
 const BY_BUNDLE: &str = "-b";
 const BUNDLE: &str = "com.bambulab.bambu-studio";
-/// How long a quit is given: this many looks at the process list, this far apart.
+/// How long a quit is given: this many looks at the process list.
 const QUIT_LOOKS: usize = 50;
-const QUIT_PAUSE: Duration = Duration::from_millis(200);
 const STILL_RUNNING: &str = "it was asked to quit and is still running";
 const NOT_LAUNCHED: &str = "the system would not open it";
 
@@ -29,13 +27,8 @@ const NOT_LAUNCHED: &str = "the system would not open it";
 /// that answers whether the tool succeeded.
 /// Contract: docs/contracts/studio-locator.md
 pub struct MacStudio {
-    run: SystemTool,
-    pause: Duration,
-}
-
-pub(crate) fn ran(program: &str, arguments: &[&str]) -> io::Result<bool> {
-    let ended = Command::new(program).args(arguments).output()?;
-    Ok(ended.status.success())
+    pub(crate) run: SystemTool,
+    pub(crate) pause: Duration,
 }
 
 fn done(succeeded: bool, failure: &str) -> io::Result<()> {
@@ -44,14 +37,6 @@ fn done(succeeded: bool, failure: &str) -> io::Result<()> {
 }
 
 impl MacStudio {
-    /// Studio on the machine the command runs on.
-    pub fn on_this_machine() -> Self {
-        Self {
-            run: Box::new(ran),
-            pause: QUIT_PAUSE,
-        }
-    }
-
     /// Studio reached through stand-in tools, with no pause between looks.
     pub fn through(run: SystemTool) -> Self {
         let pause = Duration::ZERO;

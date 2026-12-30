@@ -86,8 +86,8 @@ impl Screen {
     /// the window draws the same view again and is no key either.
     pub fn key(&self) -> String {
         loop {
-            let lost = |_| Some(LEAVING.to_string());
-            let heard = event::read().map_or_else(lost, |event| self.heard(&event));
+            let lost = Some(LEAVING.to_string());
+            let heard = event::read().map_or(lost, |event| self.heard(&event));
             if let Some(name) = heard {
                 return name;
             }
@@ -96,14 +96,12 @@ impl Screen {
 
     /// What one event is heard as: a key's name, or nothing.
     fn heard(&self, event: &Event) -> Option<String> {
-        match event {
-            Event::Key(key) => (key.kind == KeyEventKind::Press).then(|| named(key)),
-            Event::Resize(..) => {
-                drop(wiped().and_then(|()| self.painted()));
-                None
-            }
-            _ => None,
+        if let Event::Key(key) = event {
+            return (key.kind == KeyEventKind::Press).then(|| named(key));
         }
+        let resized = matches!(event, Event::Resize(..));
+        drop(resized.then(|| wiped().and_then(|()| self.painted())));
+        None
     }
 }
 

@@ -11,4 +11,6 @@ package shaped like that vendor's own; adding a vendor adds a row, not a test.
 - **CAT-5** (catalogue-polymaker-holds-the-contract, catalogue-esun-holds-the-contract) A package that is not the vendor's shape is refused with a reason, never read as empty.
 - **CAT-6** (catalogue-polymaker-holds-the-contract, catalogue-esun-holds-the-contract) Files of another kind in the package, such as process settings, are left alone and never offered.
 - **CAT-7** (catalogue-polymaker-holds-the-contract, catalogue-esun-holds-the-contract) Each call reports the bytes it read.
+- **CAT-9** (every-line-is-run-by-a-contract-test) `preset` for a filament the package does not hold for that printer is refused, naming the filament.
+- **CAT-10** (every-line-is-run-by-a-contract-test) `preset` whose stored file cannot be had, or reads as no preset, is refused with the reason.
 - **CAT-8** (presets-are-made-for-the-printer-asked) The preset's file lists the printer asked, at the nozzle size asked, among the printers it is for, whatever the vendor's stored file lists.

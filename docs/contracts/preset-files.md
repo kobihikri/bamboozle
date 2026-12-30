@@ -4,8 +4,7 @@
 and writing a Bambu Studio filament preset: `Preset`, `preset_from_json`,
 `preset_to_json`, the small JSON readers `json_text`, `json_text_within`,
 `records` (answering `Record`s), `nested_texts` and the writer `json_row`;
-the port `Flattener` with its strategy `StudioFlattener`, and the port
-`ProfileLibrary` that answers the chain a preset inherits from;
+the port `Flattener` with its strategy `StudioFlattener`;
 `filament_id` and `standalone_presets`; `offers` (answering `Offer`s) and
 `chosen_for`; `Refusal`; and the keys and marks of a preset file that are
 exported beside them. Nothing here touches a file system or a clock.
@@ -54,3 +53,4 @@ exported beside them. Nothing here touches a file system or a clock.
 - **PRE-42** (catalogue-stands-on-contracts-alone) A standalone preset states every key Studio's own standalone preset states.
 - **PRE-43** (catalogue-stands-on-contracts-alone) A standalone preset states no key Studio's own does not.
 - **PRE-44** (catalogue-stands-on-contracts-alone) A standalone preset's values equal what Studio wrote for the same filament.
+- **PRE-45** (every-line-is-run-by-a-contract-test) `preset_from_json` refuses JSON that is no object.

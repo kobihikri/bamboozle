@@ -13,3 +13,5 @@ feeds both the same run and compares what they said.
 - **FACE-7** (face-plain-says-the-same) Plain lines never wait for a key: its answers come from the flags it was built with.
 - **FACE-8** (face-plain-says-the-same) `close_studio` asks to have Bambu Studio closed and answers whether to look again or to leave.
 - **FACE-9** (face-plain-says-the-same) `retry(reason)` shows why a step failed and answers whether to try it again.
+- **FACE-10** (every-line-is-run-by-a-contract-test) On the guided screen the cursor moves from one family of offers into the next, and a key that means nothing there is passed over without a redraw.
+- **FACE-11** (every-line-is-run-by-a-contract-test) Plain lines tick only offers for the printer the flags name, when they name one.

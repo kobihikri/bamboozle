@@ -7,6 +7,10 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+#[path = "writer_contract/ancestry.rs"]
+mod ancestry;
+#[path = "writer_contract/edges.rs"]
+mod edges;
 mod made_folder;
 mod scratch;
 mod support;

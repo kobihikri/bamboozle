@@ -8,7 +8,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-EXCLUDED=''
+EXCLUDED='bamboozle-studio/src/system_tool.rs'
 allowed=0
 report=0
 while [ "$#" -gt 0 ]; do

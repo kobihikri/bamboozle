@@ -6,7 +6,7 @@
 //! first: alone it names no preset, while a preset alone would be taken for
 //! one the cloud has never seen.
 
-use crate::collision::{other_refusal, standing_preset, system_refusal, twin_refusal};
+use crate::collision::{standing_preset, system_refusal, twin_refusal};
 use crate::info::INFO_EXTENSION;
 use bamboozle_preset::{preset_to_json, Preset, Refusal, PRESET_EXTENSION};
 use std::fs;
@@ -29,7 +29,6 @@ pub struct FolderInstaller {
     dir: PathBuf,
     place: fn(&Path, &Path) -> io::Result<()>,
     reserved: Vec<String>,
-    replace: bool,
 }
 
 impl FolderInstaller {
@@ -45,7 +44,6 @@ impl FolderInstaller {
             dir: dir.to_path_buf(),
             place,
             reserved: Vec::new(),
-            replace: false,
         }
     }
 
@@ -55,13 +53,6 @@ impl FolderInstaller {
         Self { reserved, ..self }
     }
 
-    /// The same installer told that a different standalone preset of the
-    /// same name is to be replaced.
-    pub fn replacing(self) -> Self {
-        let replace = true;
-        Self { replace, ..self }
-    }
-
     /// Whether this very preset already stands, so nothing is left to do;
     /// a name something else holds is refused.
     fn settled(&self, name: &str, json: &str) -> Result<bool, Refusal> {
@@ -69,15 +60,14 @@ impl FolderInstaller {
         let taken = system.or_else(|| twin_refusal(&self.dir, name));
         taken.map_or(Ok(()), Err)?;
         let standing = standing_preset(&self.dir, name);
-        let same = standing.as_deref() == Some(json);
-        let free = same || standing.is_none() || self.replace;
-        free.then_some(same).ok_or_else(|| other_refusal(name))
+        Ok(standing.as_deref() == Some(json))
     }
 
-    /// Writes the preset and its `.info`, or says why nothing was installed.
+    /// Writes the preset and its `.info` over whatever of the tool's own
+    /// stands under the name, or says why nothing was installed.
     pub fn install(&self, preset: &Preset, info: &str) -> Result<(), Refusal> {
         let name = preset.name();
-        let json = preset_to_json(preset).map_err(|reason| Refusal::of(name, &reason))?;
+        let json = preset_to_json(preset);
         let settled = self.settled(name, &json)?;
         let files = [(INFO_EXTENSION, info), (PRESET_EXTENSION, json.as_str())];
         let pending = files.len() * usize::from(!settled);

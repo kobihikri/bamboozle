@@ -19,3 +19,4 @@ a vendor source they prepared.
 - **CMD-11** (command-opens-the-screen) In a terminal with no flags the guided screen opens, and Enter through its steps installs what was ticked.
 - **CMD-12** (command-opens-the-screen) Quitting the screen leaves the terminal as it was found and Studio's folder unchanged.
 - **CMD-13** (command-opens-the-screen) After a run the audit file exists where the result says, one line per record.
+- **CMD-14** (every-line-is-run-by-a-contract-test) Where no Studio folder stands the run fails with exit 1, naming the folder, before any vendor is contacted or any download looked for.

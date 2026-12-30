@@ -29,7 +29,7 @@ fn json_write_round_trips_a_studio_file() {
     let shipped = shipped();
     let preset = preset_from_json(shipped.as_bytes());
 
-    let written = preset.and_then(|read| preset_to_json(&read));
+    let written = preset.map(|read| preset_to_json(&read));
 
     assert!(!shipped.is_empty(), "the shipped profile is read");
     assert_eq!(
@@ -47,9 +47,5 @@ fn json_write_keeps_text_and_lists_apart() {
 
     let written = preset_to_json(&mixed);
 
-    assert_eq!(
-        written.as_deref(),
-        Ok(MIXED),
-        "a string stays a string, a list a list"
-    );
+    assert_eq!(written, MIXED, "a string stays a string, a list a list");
 }

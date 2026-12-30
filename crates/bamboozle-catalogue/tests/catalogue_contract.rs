@@ -4,6 +4,8 @@
 use bamboozle_preset::{json_text, preset_from_json, NAME_KEY, PRINTERS_KEY};
 use bamboozle_run::{Offer, Package, Printer};
 
+#[path = "catalogue_contract/absent.rs"]
+mod absent;
 mod rows;
 use rows::{rows, Row};
 

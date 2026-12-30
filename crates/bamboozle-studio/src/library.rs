@@ -5,7 +5,6 @@
 //! files under the directory; each ancestor is then one lookup and one read,
 //! so resolving a chain is linear in its length.
 
-use bamboozle_preset::ProfileLibrary;
 use bamboozle_preset::{json_text, preset_from_json, Preset, Refusal};
 use bamboozle_preset::{INCLUDE_KEY, INHERITS_KEY, PRESET_EXTENSION, VERSION_KEY};
 use std::collections::BTreeMap;
@@ -78,16 +77,9 @@ impl SystemProfileLibrary {
     fn load(&self, name: &str) -> Result<Preset, Refusal> {
         let not_held = || Refusal::of(name, &format!("{NOT_HELD} {}", self.version));
         let path = self.files.get(name).ok_or_else(not_held)?;
-        let unread =
-            |cause: &dyn std::fmt::Display| Refusal::of(name, &format!("{NOT_READ}: {cause}"));
-        let bytes = fs::read(path).map_err(|error| unread(&error))?;
-        preset_from_json(&bytes).map_err(|cause| unread(&cause))
-    }
-}
-
-impl ProfileLibrary for SystemProfileLibrary {
-    fn chain(&self, preset: &Preset) -> Result<Vec<Preset>, Refusal> {
-        self.resolve(preset)
+        let bytes = fs::read(path).unwrap_or_default();
+        let read = preset_from_json(&bytes);
+        read.map_err(|cause| Refusal::of(name, &format!("{NOT_READ}: {cause}")))
     }
 }
 

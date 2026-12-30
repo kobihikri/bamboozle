@@ -70,17 +70,47 @@ pub fn systems() -> String {
 
 /// The change that adds a preset as its vendor stores it, at a price.
 pub fn add(name: &str, cost: &str) -> Change {
+    add_over(name, cost, (&systems(), ""))
+}
+
+/// The same change for a file that inherits this parent and states these
+/// further members, each written as JSON with the comma that follows it.
+pub fn add_over(name: &str, cost: &str, (inherits, more): (&str, &str)) -> Change {
     let (filament, printer) = name.split_once(FOR).unwrap_or_default();
-    let inherits = systems();
     let body = format!(
-        r#"{{"type":"filament","name":"{filament}{FOR}Maker","from":"User","inherits":"{inherits}","compatible_printers":["{printer}"],"filament_cost":["{cost}"]}}"#
+        r#"{{"type":"filament","name":"{filament}{FOR}Maker","from":"User","inherits":"{inherits}",{more}"compatible_printers":["{printer}"],"filament_cost":["{cost}"]}}"#
     );
-    let name = name.to_string();
+    let (name, inherits) = (name.to_string(), inherits.to_string());
     Change::Add(Preset {
         name,
         inherits,
         body,
     })
+}
+
+/// A copy of the fixture's system presets for one case to change, and the
+/// folder of filament profiles in it.
+pub fn own_system(case: &str) -> (PathBuf, PathBuf) {
+    let system = scratch(case);
+    drop(fs::remove_dir_all(&system));
+    copied(&system_dir(), &system);
+    let filaments = within(&system).into_iter().find(|entry| entry.is_dir());
+    let profiles = within(&filaments.unwrap_or_default()).into_iter().next();
+    (system, profiles.unwrap_or_default())
+}
+
+/// Copies a folder and everything under it; what cannot be copied is
+/// missed by the case that needs it.
+fn copied(from: &Path, to: &Path) {
+    drop(fs::create_dir_all(to));
+    for source in within(from) {
+        let target = to.join(source.file_name().unwrap_or_default());
+        if source.is_dir() {
+            copied(&source, &target);
+        } else {
+            drop(fs::copy(&source, &target));
+        }
+    }
 }
 
 /// The change that removes the preset of a name.

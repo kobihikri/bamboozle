@@ -13,7 +13,7 @@ const UNREAD: &str = "Studio defaults, unread";
 /// Studio's defaults as a preset, the lowest layer of every flattened preset.
 pub fn defaults() -> Preset {
     let read = preset_from_json(DEFAULTS.as_bytes());
-    read.unwrap_or_else(|_| Preset::named(UNREAD))
+    read.unwrap_or(Preset::named(UNREAD))
 }
 
 /// Whether Studio writes this key into a filament preset it saves.

@@ -122,7 +122,7 @@ impl FolderWriter {
         let info = info(studio, fs::read_to_string(beside).ok());
         let chosen = self.place.map(|place| FolderInstaller::placing(dir, place));
         let installer = chosen.unwrap_or_else(|| FolderInstaller::into(dir));
-        let guarded = installer.reserving(&library.names()).replacing();
+        let guarded = installer.reserving(&library.names());
         guarded.install(preset, &info)?;
         let noted = self.record.noting(name);
         noted.map_err(|error| Cause::of(name, &format!("{NOT_NOTED}: {error}")))?;

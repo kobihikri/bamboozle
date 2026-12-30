@@ -30,7 +30,7 @@ pub use identity::{
     filament_id, standalone_presets, BASE_ID_KEY, FROM_KEY, ID_KEY, PRINTERS_KEY, SETTING_ID_KEY,
     USER_ORIGIN,
 };
-pub use ports::{Flattener, ProfileLibrary};
+pub use ports::Flattener;
 pub use preset::Preset;
 pub use preset_json::{
     json_text, json_text_within, preset_from_json, INCLUDE_KEY, INHERITS_KEY, NAME_KEY,

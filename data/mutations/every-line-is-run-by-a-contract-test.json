@@ -1,0 +1,44 @@
+[
+  {
+    "fixture": "an_addition_that_already_stands_touches_nothing",
+    "file": "crates/bamboozle-studio/src/writer.rs",
+    "from": "if standing.as_ref() == Some(json) {",
+    "to": "if standing.as_ref() == Some(&preset.name) {"
+  },
+  {
+    "fixture": "a_removal_with_a_file_already_gone_takes_the_rest",
+    "file": "crates/bamboozle-studio/src/removal.rs",
+    "from": "error.kind() == io::ErrorKind::NotFound",
+    "to": "error.kind() == io::ErrorKind::Interrupted"
+  },
+  {
+    "fixture": "a_removal_the_disk_refuses_is_refused_naming_the_file",
+    "file": "crates/bamboozle-studio/src/removal.rs",
+    "from": "io::Error::other(file.display().to_string())",
+    "to": "io::Error::other(String::new())"
+  },
+  {
+    "fixture": "a_filament_the_package_does_not_hold_is_refused_by_name",
+    "file": "crates/bamboozle-catalogue/src/esun.rs",
+    "from": "let missing = || refusal(format!(\"{} {NOT_PUBLISHED}\", offer.material));",
+    "to": "let missing = || refusal(format!(\"{} {NOT_PUBLISHED}\", offer.printer));"
+  },
+  {
+    "fixture": "where_no_studio_stands_the_run_fails_before_any_vendor_is_asked",
+    "file": "crates/bamboozle-studio/src/locator.rs",
+    "from": "let reason = format!(\"{NO_STUDIO} {}\", self.data.display());",
+    "to": "let reason = format!(\"{NO_STUDIO} {}\", self.data.is_dir());"
+  },
+  {
+    "fixture": "the_cursor_crosses_families_and_a_key_that_means_nothing_is_passed_over",
+    "file": "crates/bamboozle-cli/src/choosing.rs",
+    "from": "(place, at - starts(place))",
+    "to": "(place, at)"
+  },
+  {
+    "fixture": "plain_lines_tick_only_on_the_printer_the_flags_name",
+    "file": "crates/bamboozle-cli/src/face_plain.rs",
+    "from": "let here = named.is_none_or(|printer| *printer == offer.printer);",
+    "to": "let here = named.is_none_or(|printer| *printer != offer.printer);"
+  }
+]

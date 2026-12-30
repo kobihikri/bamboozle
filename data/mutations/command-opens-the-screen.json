@@ -20,7 +20,7 @@
   {
     "fixture": "a_resize_redraws_the_same_state",
     "file": "crates/bamboozle-cli/src/terminal.rs",
-    "from": "drop(wiped().and_then(|()| self.painted()));",
-    "to": "drop(Ok::<(), io::Error>(()));"
+    "from": "drop(resized.then(|| wiped().and_then(|()| self.painted())));",
+    "to": "drop(resized.then(|| Ok::<(), io::Error>(())));"
   }
 ]

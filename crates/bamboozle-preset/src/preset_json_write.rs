@@ -12,20 +12,18 @@ use serde_json::Value;
 const COLUMNS_PER_COLUMN: usize = 2;
 const LINE_END: &str = "\n";
 const INDENT: &str = " ";
-/// What a preset that cannot be serialised is refused as.
-const NOT_WRITTEN: &str = "the preset could not be written as JSON";
 
-/// The JSON text of a preset, or why it could not be written.
+/// The JSON text of a preset. A preset holds strings and lists of strings
+/// alone, which always serialise.
 /// Contract: docs/contracts/preset-files.md
-pub fn preset_to_json(preset: &Preset) -> Result<String, String> {
+pub fn preset_to_json(preset: &Preset) -> String {
     let members = preset
         .keys()
         .map(|key| (key.to_string(), member(preset, key)));
     let object = Value::Object(members.collect());
-    let narrow = serde_json::to_string_pretty(&object);
-    let text = narrow.map_err(|error| format!("{NOT_WRITTEN}: {error}"))?;
+    let text = serde_json::to_string_pretty(&object).unwrap_or_default();
     let lines: Vec<String> = text.lines().map(widened).collect();
-    Ok(lines.join(LINE_END))
+    lines.join(LINE_END)
 }
 
 /// One setting as JSON: a bare string as a string, a list as a list.

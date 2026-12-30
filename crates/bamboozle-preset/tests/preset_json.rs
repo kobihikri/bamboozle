@@ -20,6 +20,9 @@ const FILE_ORDER: [&str; 5] = ["type", NAME_KEY, "filament_vendor", TEXT_KEY, LI
 const ODD_KEY: &str = "filament_density";
 const ODD_JSON: &[u8] = br#"{"name": "Odd", "filament_density": 1.2}"#;
 const NOT_JSON: &[u8] = b"not json at all";
+/// A list one of whose members is a number, and JSON that is no object.
+const ODD_LIST: &[u8] = br#"{"name": "Odd", "filament_density": ["1.2", 1.2]}"#;
+const NO_OBJECT: &[u8] = b"[]";
 
 // contract: PRE-33
 #[test]
@@ -69,6 +72,22 @@ fn preset_json_refuses_a_value_that_is_neither() {
         refused.contains(ODD_KEY),
         "the refusal names the key: {refused}"
     );
+}
+
+// contract: PRE-35
+#[test]
+fn preset_json_refuses_a_list_holding_what_is_no_string() {
+    let refused = preset_from_json(ODD_LIST).err().unwrap_or_default();
+
+    assert!(refused.contains(ODD_KEY), "names the key: {refused}");
+}
+
+// contract: PRE-45
+#[test]
+fn preset_json_refuses_json_that_is_no_object() {
+    let refused = preset_from_json(NO_OBJECT).err().unwrap_or_default();
+
+    assert!(!refused.is_empty(), "a list is no preset");
 }
 
 // contract: PRE-36

@@ -99,12 +99,10 @@ fn row(offer: &Offer, marks: (bool, bool)) -> Row {
 
 /// Where the cursor is: the family, then the row in it.
 fn cursor(families: &[Family], at: usize) -> (usize, usize) {
-    let mut left = at;
-    for (place, family) in families.iter().enumerate() {
-        if left < family.rows.len() {
-            return (place, left);
-        }
-        left -= family.rows.len();
-    }
-    Default::default()
+    let before = |place: usize| families.iter().take(place).map(|family| family.rows.len());
+    let starts = |place: usize| before(place).sum::<usize>();
+    let places = (usize::MIN..families.len()).rev();
+    let place = places.into_iter().find(|place| starts(*place) <= at);
+    let place = place.unwrap_or_default();
+    (place, at - starts(place))
 }

@@ -38,8 +38,8 @@
   {
     "fixture": "a_name_already_held_is_refused_naming_the_holder",
     "file": "crates/bamboozle-studio/src/writer.rs",
-    "from": "let guarded = installer.reserving(&library.names()).replacing();",
-    "to": "let guarded = installer.replacing();"
+    "from": "let guarded = installer.reserving(&library.names());",
+    "to": "let guarded = installer;"
   },
   {
     "fixture": "an_interrupted_write_leaves_no_partial_file",
