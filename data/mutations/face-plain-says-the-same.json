@@ -14,8 +14,8 @@
   {
     "fixture": "plain_lines_never_wait_for_a_key",
     "file": "crates/bamboozle-cli/src/face_plain.rs",
-    "from": "Some(self.ticks.clone())",
-    "to": "Some(Vec::new())"
+    "from": "here && (flags.add.contains(&offer.material) || kept)",
+    "to": "here && kept"
   },
   {
     "fixture": "the_guided_face_moves_ticks_and_leaves_by_its_keys",

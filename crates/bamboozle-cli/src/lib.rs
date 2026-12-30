@@ -3,7 +3,9 @@
 mod choosing;
 mod face_guided;
 mod face_plain;
+mod flags;
 mod sentences;
 
 pub use face_guided::Guided;
 pub use face_plain::Plain;
+pub use flags::Flags;

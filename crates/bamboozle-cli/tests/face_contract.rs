@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 
-use bamboozle_cli::{Guided, Plain};
+use bamboozle_cli::{Flags, Guided, Plain};
 use bamboozle_run::{Change, Face, Fate, Offer, Outcome, Plan, Preset, Record, Refusal};
 use bamboozle_run::{State, Tick, Verdict};
 use bamboozle_tui::View;
@@ -20,6 +20,8 @@ const REMOVED: &str = "Face Suite Gloss @Face Suite Printer 0.35 mm nozzle";
 const FOLDER: &str = "face-suite-studio-folder";
 const AUDIT: &str = "face-suite-audit.jsonl";
 const WHY: &str = "the face suite writer was refused";
+/// The material the flags ask for.
+const WANTED: &str = "Satin";
 const NOZZLE: &str = "0.35 mm";
 const GO_AHEAD: &str = "enter";
 const AGAIN: &str = "r";
@@ -83,6 +85,16 @@ fn ticked(offer: usize) -> Tick {
     Tick { offer, nozzle }
 }
 
+/// The flags of a person who asks for these materials.
+fn asking(add: &[&str], yes: bool) -> Flags {
+    let add = add.iter().map(|material| material.to_string()).collect();
+    Flags {
+        add,
+        yes,
+        ..Flags::default()
+    }
+}
+
 fn offers() -> Vec<Offer> {
     let offer = |material: &str| Offer {
         printer: "Face Suite Printer".to_string(),
@@ -90,7 +102,7 @@ fn offers() -> Vec<Offer> {
         family: "Face suite family".to_string(),
         nozzles: vec![NOZZLE.to_string()],
     };
-    vec![offer("Satin"), offer("Gloss")]
+    vec![offer(WANTED), offer("Gloss")]
 }
 
 /// Every sentence a view carries that is the run's own, not the screen's.
@@ -114,7 +126,7 @@ fn both_faces_say_the_same_sentences_for_the_same_run() {
     let keys = RefCell::new(VecDeque::from([GO_AHEAD, LEAVE]));
     let key = || keys.borrow_mut().pop_front().unwrap_or(LEAVE).to_string();
 
-    let plainly = told(&Plain::new(Vec::new(), true, &say));
+    let plainly = told(&Plain::new(asking(&[], true), &say));
     let guided = told(&Guided::new(&show, &key));
 
     let (lines, views) = (lines.borrow(), views.borrow());
@@ -141,8 +153,8 @@ fn plain_lines_never_wait_for_a_key() {
     let show = |view: &View| views.borrow_mut().push(view.clone());
     let key = || GO_AHEAD.to_string();
     let installed = [ADDED.to_string()];
-    let without = Plain::new(Vec::new(), false, &say);
-    let with = Plain::new(ticks.clone(), true, &say);
+    let without = Plain::new(asking(&[], false), &say);
+    let with = Plain::new(asking(&[WANTED], true), &say);
 
     let answered = with.choose(&offers(), &[]);
     let refused = without.review(&plan(), Path::new(FOLDER));

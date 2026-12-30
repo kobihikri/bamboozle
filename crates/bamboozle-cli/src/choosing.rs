@@ -26,9 +26,9 @@ pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> O
 }
 
 /// Whether a preset of this offer is among the installed ones.
-fn holds(offer: &Offer, installed: &[String]) -> bool {
+pub(crate) fn holds(offer: &Offer, installed: &[String]) -> bool {
     let (material, printer) = (&offer.material, &offer.printer);
-    let named = |nozzle: &String| format!(" {material} @{printer} {nozzle} nozzle");
+    let named = |nozzle: &String| format!("{material} @{printer} {nozzle} nozzle");
     let mut names = offer.nozzles.iter().map(named);
     names.any(|ending| installed.iter().any(|name| name.ends_with(&ending)))
 }
