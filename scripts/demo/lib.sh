@@ -78,16 +78,22 @@ framed() {
   sleep 1
 }
 
-# terminal: open the take's terminal and wait for it.
+# terminal: open the take's terminal in large type at a known place, and
+# wait for it.
 terminal() {
-  xterm > /dev/null 2>&1 < /dev/null &
+  xterm -fs 28 -geometry 90x22 > /dev/null 2>&1 < /dev/null &
   await Terminal
+  wmctrl -r Terminal -e 0,160,120,-1,-1
   sleep 1
 }
 
-# studio: start Bambu Studio detached, frame it, open its Prepare tab.
+# studio: start Bambu Studio detached, frame it, open its Prepare tab. The
+# start and the moment the tab is ready are logged, so the edit can cut the
+# loading between them.
 # Positions below are screen pixels with Studio framed at 1280x720.
 studio() {
+  STUDIOS=$(( ${STUDIOS:-0} + 1 ))
+  shot "S${STUDIOS}a"
   setsid dbus-launch "$STUDIO" > /tmp/studio.log 2>&1 < /dev/null &
   await Untitled
   sleep 4
@@ -95,6 +101,7 @@ studio() {
   sleep 9
   press 450 228
   sleep 4
+  shot "S${STUDIOS}b"
 }
 
 # quit_studio: File, Quit, and wait until it has gone.
@@ -116,9 +123,10 @@ filament_list() {
   sleep 2.5
 }
 
-# filament_settings: choose the first Custom filament and open its settings.
+# filament_settings [x]: choose the first Custom filament, whose name stands
+# at that x (the list is as wide as its longest name), and open its settings.
 filament_settings() {
-  press 737 716
+  press "${1:-737}" 716
   sleep 1.5
   press 549 652
   sleep 1.8

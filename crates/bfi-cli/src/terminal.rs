@@ -11,7 +11,7 @@ use std::ops::ControlFlow;
 /// What the screen's banner says: the tool and its version, and what the
 /// screen is for.
 const TITLE: &str = concat!("bamboozle ", env!("CARGO_PKG_VERSION"));
-const ABOUT: &str = "Vendor filament profiles for the printers in your Bambu Studio";
+const ABOUT: &str = "Vendor filament profiles for your Bambu Studio printers";
 /// The keys that move the cursor, each with its rows down and boxes right.
 const MOVES: [(KeyCode, (isize, isize)); 4] = [
     (KeyCode::Up, (-1, 0)),

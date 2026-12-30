@@ -8,7 +8,7 @@
   {
     "fixture": "catalogue_screen_frame_teaches_its_keys",
     "file": "crates/bfi-preset/src/catalogue_screen_frame.rs",
-    "from": "faint(&format!(\"{margin}{KEYS}\")),",
+    "from": "faint(&format!(\"{margin}{ACTING}\")),",
     "to": "faint(&format!(\"{margin}{about}\")),"
   },
   {

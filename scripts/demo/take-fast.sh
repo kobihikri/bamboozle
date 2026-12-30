@@ -68,7 +68,7 @@ show_in_studio
 
 # shot C1: what the installed filament looks like in Studio
 shot C1
-filament_settings
+filament_settings 640
 wmctrl -c "Filament settings"
 sleep 1.5
 

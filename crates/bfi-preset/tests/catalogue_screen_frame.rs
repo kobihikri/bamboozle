@@ -78,3 +78,20 @@ fn catalogue_screen_frame_keeps_within_the_height() {
         "the cursor's row is drawn however little room there is: {short:?}"
     );
 }
+
+/// The columns a small terminal window is sure to have.
+const NARROW: usize = 60;
+
+#[test]
+fn catalogue_screen_frame_keeps_its_banner_narrow() {
+    let frame = screen().frame((TITLE, ABOUT), HEIGHT);
+
+    let heading = frame.iter().position(|line| line.contains("Nozzle"));
+    let above = frame.iter().take(heading.unwrap_or_default());
+    let seen = above.map(|line| line.replace("\u{1b}[2m", "").replace("\u{1b}[22m", ""));
+    let widest = seen.map(|line| line.chars().count()).max();
+    assert!(
+        widest.is_some_and(|widest| widest <= NARROW),
+        "the widest line above the table takes {widest:?} columns: {frame:?}"
+    );
+}

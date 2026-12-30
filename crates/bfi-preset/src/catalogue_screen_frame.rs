@@ -7,14 +7,14 @@
 use super::{Screen, ELSEWHERE, ONE};
 
 /// The lines the banner and the keys take above the table.
-const CHROME: usize = 6;
+const CHROME: usize = 7;
 /// The least a table takes: its heading and one row.
 const LEAST: usize = 2;
 /// The blank columns every line of the banner opens with.
 const MARGIN: usize = 2;
-/// What the frame teaches about its keys.
-const KEYS: &str =
-    "up/down filament   left/right nozzle size   space tick   enter apply   q cancel";
+/// What the frame teaches about its keys: those that move, then those that act.
+const MOVING: &str = "up/down filament   left/right nozzle size";
+const ACTING: &str = "space tick   enter apply   q cancel";
 /// The terminal's codes: bold and faint, each until the plain weight; green
 /// until the usual colour.
 const BOLD: &str = "\x1b[1m";
@@ -50,7 +50,8 @@ fn chrome((title, about): (&str, &str)) -> [String; CHROME] {
         format!("{margin}{BOLD}{GREEN}{title}{USUAL}{PLAIN}"),
         faint(&format!("{margin}{about}")),
         String::new(),
-        faint(&format!("{margin}{KEYS}")),
+        faint(&format!("{margin}{MOVING}")),
+        faint(&format!("{margin}{ACTING}")),
         String::new(),
     ]
 }
