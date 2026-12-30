@@ -1,0 +1,11 @@
+{
+    "filament_extruder_variant": ["Direct Drive Standard"],
+    "filament_max_volumetric_speed": ["14"],
+    "filament_settings_id": ["A1 Mini eSUN PETG Filament"],
+    "from": "User",
+    "inherits": "Generic PETG @BBL A1M",
+    "name": "A1 Mini eSUN PETG Filament",
+    "textured_plate_temp": ["60"],
+    "textured_plate_temp_initial_layer": ["60"],
+    "version": "2.5.0.14"
+}

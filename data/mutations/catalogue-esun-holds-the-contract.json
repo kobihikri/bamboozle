@@ -1,0 +1,50 @@
+[
+  {
+    "fixture": "esun_holds_every_clause_polymaker_holds",
+    "file": "crates/bamboozle-catalogue/src/esun_package.rs",
+    "from": "any.then_some(kept).ok_or_else(foreign)",
+    "to": "any.then_some(kept).ok_or_else(foreign).or(Ok(Vec::new()))"
+  },
+  {
+    "fixture": "esun_holds_every_clause_polymaker_holds",
+    "file": "crates/bamboozle-catalogue/src/esun_package.rs",
+    "from": "[usual, named][usize::from(!listed.is_empty())]",
+    "to": "[usual, named][usize::from(listed.is_empty())]"
+  },
+  {
+    "fixture": "esun_holds_every_clause_polymaker_holds",
+    "file": "crates/bamboozle-catalogue/src/esun_package.rs",
+    "from": "[model, short.as_str()].iter().any(is)",
+    "to": "[model].iter().any(is)"
+  },
+  {
+    "fixture": "esun_holds_every_clause_polymaker_holds",
+    "file": "crates/bamboozle-catalogue/src/esun.rs",
+    "from": "Ok((made, size(&package.bytes)))",
+    "to": "Ok((made, u64::MIN))"
+  },
+  {
+    "fixture": "esun_holds_every_clause_polymaker_holds",
+    "file": "crates/bamboozle-catalogue/src/esun.rs",
+    "from": "LICENCE.split_whitespace().next().unwrap_or_default()",
+    "to": "LICENCE.split_whitespace().last().unwrap_or_default()"
+  },
+  {
+    "fixture": "files_of_another_kind_in_the_package_are_passed_over",
+    "file": "crates/bamboozle-catalogue/src/esun_package.rs",
+    "from": "named.and_then(|named| named.strip_suffix(FILAMENT))?;",
+    "to": "named.and_then(|named| named.strip_suffix(FILAMENT).or(Some(named)))?;"
+  },
+  {
+    "fixture": "every_entry_is_answered_by_name_with_its_bytes_in_order",
+    "file": "crates/bamboozle-preset/src/bundle.rs",
+    "from": "(usize::MIN..archive.len()).map(",
+    "to": "(usize::from(true)..archive.len()).map("
+  },
+  {
+    "fixture": "bytes_that_are_no_archive_are_refused",
+    "file": "crates/bamboozle-preset/src/bundle.rs",
+    "from": "caused(WHOLE_BUNDLE, NOT_A_BUNDLE, &error)",
+    "to": "caused(WHOLE_BUNDLE, NOT_UNPACKED, &error)"
+  }
+]

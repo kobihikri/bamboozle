@@ -1,0 +1,8 @@
+{
+    "from": "User",
+    "inherits": "0.20mm Standard @BBL X1C",
+    "name": "X1C eSUN PLA-Basic Process",
+    "outer_wall_speed": ["200"],
+    "print_settings_id": "X1C eSUN PLA-Basic Process",
+    "version": "2.5.0.14"
+}

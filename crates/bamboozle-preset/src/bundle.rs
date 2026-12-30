@@ -34,13 +34,20 @@ pub struct ZipBundleReader;
 impl ZipBundleReader {
     /// The filament presets a bundle holds, in the bundle's order.
     pub fn presets(&self, bundle: &[u8]) -> Result<Vec<Preset>, Refusal> {
-        let opened = ZipArchive::new(Cursor::new(bundle));
-        let mut archive = opened.map_err(|error| caused(WHOLE_BUNDLE, NOT_A_BUNDLE, &error))?;
-        let entries = (usize::MIN..archive.len()).map(|at| entry(&mut archive, at));
-        let named: Vec<(String, Vec<u8>)> = entries.collect::<Result<_, _>>()?;
+        let named = unpacked(bundle)?;
         let presets = named.iter().filter(|(name, _)| is_preset(name));
         presets.map(|(name, bytes)| parsed(name, bytes)).collect()
     }
+}
+
+/// Every entry of a zip archive held in memory: its name as the archive
+/// spells it and its bytes unpacked, in the archive's order.
+/// Contract: docs/contracts/archive.md
+pub fn unpacked(archive: &[u8]) -> Result<Vec<(String, Vec<u8>)>, Refusal> {
+    let opened = ZipArchive::new(Cursor::new(archive));
+    let mut archive = opened.map_err(|error| caused(WHOLE_BUNDLE, NOT_A_BUNDLE, &error))?;
+    let entries = (usize::MIN..archive.len()).map(|at| entry(&mut archive, at));
+    entries.collect()
 }
 
 /// A refusal whose reason carries the cause beneath it.

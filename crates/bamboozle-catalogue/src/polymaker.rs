@@ -4,23 +4,20 @@
 //! for a printer at the nozzle sizes set up that the index lists it for.
 //! One pass over the index for the offers, one for a preset.
 
-use bamboozle_preset::{json_text, offers as listed, preset_from_json, preset_to_json};
-use bamboozle_preset::{CatalogueSource, INHERITS_KEY, NAME_KEY};
+use bamboozle_preset::{json_text, offers as listed, CatalogueSource};
 use bamboozle_run::{Answer, Catalogue, Licence, Offer, Package, Preset, Printer, Refusal};
 
-/// Three words: the vendor's name, its licence's, and the word Studio ends
-/// a printer's name at one nozzle size with.
-const WORDS: &str = "Polymaker MIT nozzle";
+use crate::preset_form::{family, made, named, refusal, size, sized};
+
+/// Two words: the vendor's name and its licence's.
+const WORDS: &str = "Polymaker MIT";
 /// The index the vendor's preset page publishes, and where its licence is
 /// stated.
 const PUBLISHED: &str = "https://presets.polymaker.com/index.json";
 const LICENSED_AT: &str = "https://github.com/Polymaker3D/Polymaker-Preset/blob/main/LICENSE";
-/// A key every index carries, what parts an address and the words of a name.
+/// A key every index carries, and what parts an address.
 const STAMP: &str = "updatedAt";
 const BETWEEN: char = '/';
-const SPACE: &str = " ";
-/// The material families a filament's name may carry, the longer first.
-const FAMILIES: &str = "PETG PLA ABS ASA TPU PET PPS PA PC";
 const NOT_THE_INDEX: &str = "is not the index of presets Polymaker publishes";
 const NOT_PUBLISHED: &str = "is not a preset Polymaker publishes";
 
@@ -38,15 +35,6 @@ impl Polymaker {
     }
 }
 
-fn refusal(reason: String) -> Refusal {
-    let way_on = None;
-    Refusal { reason, way_on }
-}
-
-fn size(bytes: &[u8]) -> u64 {
-    u64::try_from(bytes.len()).unwrap_or(u64::MAX)
-}
-
 /// The vendor's name.
 fn vendor() -> &'static str {
     WORDS.split_whitespace().next().unwrap_or_default()
@@ -59,35 +47,6 @@ fn index(package: &Package) -> Result<&[u8], Refusal> {
     stamped
         .map(|_| package.bytes.as_slice())
         .ok_or_else(foreign)
-}
-
-/// Studio's name for a printer at one nozzle size, as the index spells it.
-fn sized(at: &(String, String)) -> String {
-    let (printer, nozzle) = at;
-    let ends = WORDS.split_whitespace().last().unwrap_or_default();
-    [printer.as_str(), nozzle.as_str(), ends].join(SPACE)
-}
-
-/// A filament's name with the vendor's first, once.
-fn branded(material: &str) -> String {
-    let own = material.starts_with(vendor());
-    let bare = [vendor(), material].join(SPACE);
-    [bare, material.to_string()][usize::from(own)].clone()
-}
-
-/// The family a filament's name carries: a word of it that begins with a
-/// family and goes on with no letter.
-fn family(material: &str) -> String {
-    let carries = |word: &str, family: &str| {
-        let rest = word.strip_prefix(family);
-        rest.is_some_and(|rest| !rest.starts_with(char::is_alphabetic))
-    };
-    let of = |word: &str| {
-        let mut families = FAMILIES.split_whitespace();
-        families.find(|family| carries(word, family))
-    };
-    let mut found = material.split([' ', '-']).filter_map(of);
-    found.next().unwrap_or_default().to_string()
 }
 
 /// Every printer set up, at each of its nozzle sizes.
@@ -131,23 +90,6 @@ fn path(package: &Package, material: &str, printer: &str) -> Result<String, Refu
     found.map(|entry| entry.path).ok_or_else(missing)
 }
 
-/// A stored preset under the name it is installed by, inheriting what the
-/// file inherits.
-fn made(name: &str, stored: &[u8]) -> Result<Preset, Refusal> {
-    let whole = preset_from_json(stored).and_then(|preset| {
-        let inherits = preset.text(INHERITS_KEY).unwrap_or_default().to_string();
-        let renamed = preset_to_json(&preset.with_text(NAME_KEY, name));
-        renamed.map(|body| (inherits, body))
-    });
-    let kept = whole.map_err(|cause| refusal(format!("{name}: {cause}")));
-    let name = name.to_string();
-    kept.map(|(inherits, body)| Preset {
-        name,
-        inherits,
-        body,
-    })
-}
-
 impl Catalogue for Polymaker {
     fn vendor(&self) -> &str {
         vendor()
@@ -181,9 +123,8 @@ impl Catalogue for Polymaker {
         Ok((offers, size(index)))
     }
     fn preset(&self, package: &Package, wanted: (&Offer, &str)) -> Answer<Preset> {
-        let (offer, nozzle) = wanted;
-        let printer = sized(&(offer.printer.clone(), nozzle.to_string()));
-        let name = [branded(&offer.material), printer.clone()].join(" @");
+        let (offer, _) = wanted;
+        let (name, printer) = named(vendor(), wanted);
         let path = path(package, &offer.material, &printer)?;
         let read = self.files.preset(&path);
         let stored = read.map_err(|cause| refusal(cause.to_string()))?;

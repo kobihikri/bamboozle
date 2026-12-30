@@ -9,7 +9,14 @@ use rows::{rows, Row};
 
 /// A printer no vendor serves, and packages no vendor publishes.
 const STRANGER: &str = "Nobody's Printer";
-const FOREIGN: [&str; 3] = ["", "PK\u{3}\u{4} a bundle", r#"{"filaments":[]}"#];
+const FOREIGN: [&str; 4] = [
+    "",
+    "PK\u{3}\u{4} a bundle",
+    r#"{"filaments":[]}"#,
+    "PK\u{5}\u{6}\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+];
+/// The word a vendor's files of another kind carry.
+const ANOTHER_KIND: &str = "Process";
 
 /// The printers of a row: the one set up alone, or a stranger with the
 /// same nozzle sizes.
@@ -35,25 +42,58 @@ fn promised(row: &Row, offer: &Offer, nozzle: &str) -> String {
 // contract: CAT-1, CAT-2
 #[test]
 fn each_vendor_answers_its_name_hosts_and_licence() {
-    for row in rows() {
-        let (vendor, host) = row.named;
-        let licence = row.catalogue.licence();
-        assert_eq!(row.catalogue.vendor(), vendor);
-        assert!(row.catalogue.hosts().contains(&host.to_string()), "{host}");
-        assert!(!licence.name.is_empty(), "the licence of {vendor} is named");
-        assert!(!licence.stated_at.is_empty(), "and where: {licence:?}");
-    }
+    rows().iter().for_each(named);
+}
+
+/// Holds a row to its vendor's name, a host of its files and a licence
+/// that is named and placed.
+fn named(row: &Row) {
+    let (vendor, host) = row.named;
+    let licence = row.catalogue.licence();
+    assert_eq!(row.catalogue.vendor(), vendor);
+    assert!(row.catalogue.hosts().contains(&host.to_string()), "{host}");
+    assert!(!licence.name.is_empty(), "the licence of {vendor} is named");
+    assert!(!licence.stated_at.is_empty(), "and where: {licence:?}");
 }
 
 // contract: CAT-3, CAT-6, CAT-7
 #[test]
 fn offers_are_one_per_filament_for_the_printers_set_up() {
+    rows().iter().for_each(offered);
+}
+
+/// Holds a row to its offers for the printer set up, and to none for a
+/// printer its vendor does not serve.
+fn offered(row: &Row) {
+    let served = row.catalogue.offers(&row.package, &set_up(row, true));
+    let strange = row.catalogue.offers(&row.package, &set_up(row, false));
+    let (read, _) = row.read;
+    assert_eq!(served, Ok((row.offers.clone(), read)));
+    assert_eq!(strange, Ok((Vec::new(), read)));
+}
+
+// contract: CAT-1, CAT-2, CAT-3, CAT-4, CAT-5, CAT-7
+#[test]
+fn esun_holds_every_clause_polymaker_holds() {
+    let all = rows();
+    let second = all.iter().skip(usize::from(true)).last();
+    let row = second.unwrap_or_else(|| panic!("no second row"));
+    named(row);
+    offered(row);
+    assert!(!row.offers.is_empty(), "the row offers something");
+    row.offers.iter().for_each(|offer| holds(row, offer));
+    FOREIGN.iter().for_each(|foreign| refuses(row, foreign));
+}
+
+// contract: CAT-6
+#[test]
+fn files_of_another_kind_in_the_package_are_passed_over() {
     for row in rows() {
-        let served = row.catalogue.offers(&row.package, &set_up(&row, true));
-        let strange = row.catalogue.offers(&row.package, &set_up(&row, false));
-        let (read, _) = row.read;
-        assert_eq!(served, Ok((row.offers.clone(), read)));
-        assert_eq!(strange, Ok((Vec::new(), read)));
+        let made = row.catalogue.offers(&row.package, &set_up(&row, true));
+        let (offers, _) = made.unwrap_or_default();
+        let another = |offer: &Offer| offer.material.contains(ANOTHER_KIND);
+        assert!(!offers.iter().any(another), "only filaments: {offers:?}");
+        assert_eq!(offers.len(), row.offers.len(), "and every filament");
     }
 }
 

@@ -13,7 +13,7 @@
   },
   {
     "fixture": "offers_are_one_per_filament_for_the_printers_set_up",
-    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "file": "crates/bamboozle-catalogue/src/preset_form.rs",
     "from": "families.find(|family| carries(word, family))",
     "to": "families.find(|family| !carries(word, family))"
   },
@@ -37,19 +37,19 @@
   },
   {
     "fixture": "a_preset_is_named_in_the_promised_form_and_inherits_as_published",
-    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "file": "crates/bamboozle-catalogue/src/preset_form.rs",
     "from": "[bare, material.to_string()][usize::from(own)].clone()",
     "to": "[bare, material.to_string()][usize::from(!own)].clone()"
   },
   {
     "fixture": "a_preset_is_named_in_the_promised_form_and_inherits_as_published",
-    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "file": "crates/bamboozle-catalogue/src/preset_form.rs",
     "from": "let renamed = preset_to_json(&preset.with_text(NAME_KEY, name));",
     "to": "let renamed = preset_to_json(&preset.with_text(INHERITS_KEY, name));"
   },
   {
     "fixture": "a_preset_is_named_in_the_promised_form_and_inherits_as_published",
-    "file": "crates/bamboozle-catalogue/src/polymaker.rs",
+    "file": "crates/bamboozle-catalogue/src/preset_form.rs",
     "from": "let inherits = preset.text(INHERITS_KEY).unwrap_or_default().to_string();",
     "to": "let inherits = preset.text(NAME_KEY).unwrap_or_default().to_string();"
   },

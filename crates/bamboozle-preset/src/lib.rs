@@ -24,6 +24,7 @@ mod preset_json_write;
 mod refusal;
 mod variants;
 
+pub use bundle::unpacked;
 pub use bundle::FILAMENT_ID_KEY as SETTINGS_ID_KEY;
 pub use bundle::{ZipBundleReader, NOT_A_BUNDLE, NOT_A_FILAMENT, NO_VERSION, VERSION_KEY};
 pub use catalogue_changes::Changes;

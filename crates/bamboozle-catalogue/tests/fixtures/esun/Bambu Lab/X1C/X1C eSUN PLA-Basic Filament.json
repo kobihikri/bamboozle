@@ -1,0 +1,11 @@
+{
+    "filament_extruder_variant": ["Direct Drive Standard"],
+    "filament_max_volumetric_speed": ["16"],
+    "filament_settings_id": ["X1C eSUN PLA-Basic Filament"],
+    "from": "User",
+    "inherits": "Generic PLA @BBL X1C",
+    "name": "X1C eSUN PLA-Basic Filament",
+    "textured_plate_temp": ["60"],
+    "textured_plate_temp_initial_layer": ["60"],
+    "version": "2.5.0.14"
+}

@@ -4,9 +4,9 @@
 
 use bamboozle_catalogue::Polymaker;
 use bamboozle_preset::{CatalogueSource, Refusal};
-use bamboozle_run::{Offer, Package, Printer};
+use bamboozle_run::Package;
 
-use super::Row;
+use super::{size, stating, Row};
 
 const INDEX: &str = include_str!("../fixtures/polymaker/index.json");
 const STORED: &str = include_str!("../fixtures/polymaker/preset.json");
@@ -39,37 +39,10 @@ impl CatalogueSource for Page {
     }
 }
 
-/// How many bytes a text is.
-fn size(text: &str) -> u64 {
-    u64::try_from(text.len()).unwrap_or(u64::MAX)
-}
-
-/// What the vendor should offer a printer: each filament of the index, of
-/// one family, at the first of the printer's nozzle sizes.
-fn offers(printer: &Printer, family: &str) -> Vec<Offer> {
-    let offer = |(material, published): &(&str, usize)| Offer {
-        printer: printer.name.clone(),
-        material: material.to_string(),
-        family: family.to_string(),
-        nozzles: printer.nozzles.iter().take(*published).cloned().collect(),
-    };
-    FILAMENTS.iter().map(offer).collect()
-}
-
 pub fn row() -> Row {
-    let mut stated = STATED.lines();
-    let mut next = || stated.next().unwrap_or_default();
-    let (vendor, host, name) = (next(), next(), next().to_string());
-    let nozzles = next().split_whitespace().map(str::to_string).collect();
-    let printer = Printer { name, nozzles };
-    let (bytes, source) = (INDEX.as_bytes().to_vec(), host.to_string());
-    Row {
-        catalogue: Box::new(Polymaker::reading(Box::new(Page))),
-        package: Package { bytes, source },
-        named: (vendor, host),
-        offers: offers(&printer, next()),
-        printer,
-        inherits: next(),
-        read: (size(INDEX), size(STORED)),
-    }
+    let catalogue = Box::new(Polymaker::reading(Box::new(Page)));
+    let (bytes, source) = (INDEX.as_bytes().to_vec(), KEPT_UNDER.to_string());
+    let package = Package { bytes, source };
+    let preset = size(STORED.as_bytes());
+    stating(STATED, &FILAMENTS, (catalogue, package, preset))
 }
