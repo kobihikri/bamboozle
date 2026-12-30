@@ -4,7 +4,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-SEAM='^crates/bfi-preset/src/bundle[^/]*\.rs:'
+SEAM='^crates/bamboozle-preset/src/bundle[^/]*\.rs:'
 failed=0
 
 for manifest in $(git ls-files -co --exclude-standard -- '*Cargo.toml'); do

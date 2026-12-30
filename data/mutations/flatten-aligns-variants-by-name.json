@@ -1,13 +1,13 @@
 [
   {
     "fixture": "flatten_variants_align_by_name",
-    "file": "crates/bfi-preset/src/variants.rs",
+    "file": "crates/bamboozle-preset/src/variants.rs",
     "from": "let at = variants.iter().position(|name| name == variant)?;",
     "to": "let at = variants.iter().position(|name| name != variant)?;"
   },
   {
     "fixture": "flatten_variants_keep_unnamed",
-    "file": "crates/bfi-preset/src/variants.rs",
+    "file": "crates/bamboozle-preset/src/variants.rs",
     "from": "listed(PER_VARIANT_KEYS, key) && !whole",
     "to": "whole"
   }

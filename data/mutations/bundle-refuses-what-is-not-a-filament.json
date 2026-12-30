@@ -1,19 +1,19 @@
 [
   {
     "fixture": "bundle_refuses_non_filament_preset",
-    "file": "crates/bfi-preset/src/bundle.rs",
+    "file": "crates/bamboozle-preset/src/bundle.rs",
     "from": "[(FILAMENT_ID_KEY, NOT_A_FILAMENT), (VERSION_KEY, NO_VERSION)]",
     "to": "[(VERSION_KEY, NOT_A_FILAMENT), (VERSION_KEY, NO_VERSION)]"
   },
   {
     "fixture": "bundle_refuses_missing_version",
-    "file": "crates/bfi-preset/src/bundle.rs",
+    "file": "crates/bamboozle-preset/src/bundle.rs",
     "from": "[(FILAMENT_ID_KEY, NOT_A_FILAMENT), (VERSION_KEY, NO_VERSION)]",
     "to": "[(FILAMENT_ID_KEY, NOT_A_FILAMENT), (FILAMENT_ID_KEY, NO_VERSION)]"
   },
   {
     "fixture": "bundle_refuses_non_zip",
-    "file": "crates/bfi-preset/src/bundle.rs",
+    "file": "crates/bamboozle-preset/src/bundle.rs",
     "from": "caused(WHOLE_BUNDLE, NOT_A_BUNDLE, &error)",
     "to": "caused(WHOLE_BUNDLE, NOT_UNPACKED, &error)"
   }

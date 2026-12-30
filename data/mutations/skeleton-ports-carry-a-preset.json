@@ -1,13 +1,13 @@
 [
   {
     "fixture": "ports_compose_carries_preset",
-    "file": "crates/bfi-preset/src/ports.rs",
+    "file": "crates/bamboozle-preset/src/ports.rs",
     "from": ".try_for_each(|preset| placed(installer, journal, preset))?;",
     "to": ".try_for_each(|_| { let _ = (installer, journal); Ok::<(), Refusal>(()) })?;"
   },
   {
     "fixture": "ports_compose_walks_the_stages_in_order",
-    "file": "crates/bfi-preset/src/ports.rs",
+    "file": "crates/bamboozle-preset/src/ports.rs",
     "from": ".flat_map(|pair| standalone(flattener, identity, pair));",
     "to": ".map(|pair| { let _ = (flattener, identity); pair.0.clone() });"
   }

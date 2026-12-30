@@ -93,6 +93,14 @@ is about the tree). A step that writes production code names its contract.
 35. `readme-shows-the-guided-screen` — use case text, two vendors, the film re-recorded.
 36. `guided-screen-land` — version 0.5.0, gate green, pushed, release built.
 
+## How the steps enter the ledger
+
+The live ledger is `docs/bamboozle-guided-path/ledger.json`. It refuses a
+step whose proof is a test of a crate that does not build yet, so steps 1
+to 5 were entered at once and steps 6 to 36 are entered, with the proofs
+written here, when step 5 has made every facade and every contract suite
+exist.
+
 ## What happens to today's two steps
 
 The ledger opened today is retired with a ruling. `measured` and the table

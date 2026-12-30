@@ -1,19 +1,19 @@
 [
   {
     "fixture": "fixtures_manifest_matches",
-    "file": "crates/bfi-preset/tests/fixtures_manifest.rs",
+    "file": "crates/bamboozle-preset/tests/fixtures_manifest.rs",
     "from": "assert_eq!(recorded, actual,",
     "to": "assert_ne!(recorded, actual,"
   },
   {
     "fixture": "fixtures_manifest_lists_every_fixture_file",
-    "file": "crates/bfi-preset/tests/fixtures_manifest.rs",
+    "file": "crates/bamboozle-preset/tests/fixtures_manifest.rs",
     "from": "path != MANIFEST_NAME && !listed.contains(path)",
     "to": "!listed.contains(path)"
   },
   {
     "fixture": "fixtures_manifest_digest_matches_the_standard",
-    "file": "crates/bfi-preset/tests/fixtures_manifest.rs",
+    "file": "crates/bamboozle-preset/tests/fixtures_manifest.rs",
     "from": "bytes.push(PAD_MARK);",
     "to": "bytes.push(PAD_FILL);"
   }

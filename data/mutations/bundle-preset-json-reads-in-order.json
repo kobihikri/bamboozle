@@ -1,25 +1,25 @@
 [
   {
     "fixture": "preset_json_keeps_file_order",
-    "file": "crates/bfi-preset/Cargo.toml",
+    "file": "crates/bamboozle-preset/Cargo.toml",
     "from": "serde_json = { version = \"1.0.157\", features = [\"preserve_order\"] }",
     "to": "serde_json = { version = \"1.0.157\" }"
   },
   {
     "fixture": "preset_json_tells_text_from_list",
-    "file": "crates/bfi-preset/src/preset_json.rs",
+    "file": "crates/bamboozle-preset/src/preset_json.rs",
     "from": "Value::String(text) => Ok(preset.with_text(key, text)),",
     "to": "Value::String(text) => Ok(preset.with(key, vec![text.clone()])),"
   },
   {
     "fixture": "preset_json_refuses_a_value_that_is_neither",
-    "file": "crates/bfi-preset/src/preset_json.rs",
+    "file": "crates/bamboozle-preset/src/preset_json.rs",
     "from": "_ => Err(refused(key)),",
     "to": "_ => Ok(preset),"
   },
   {
     "fixture": "preset_json_refuses_what_is_not_json",
-    "file": "crates/bfi-preset/src/preset_json.rs",
+    "file": "crates/bamboozle-preset/src/preset_json.rs",
     "from": "serde_json::from_slice(bytes)",
     "to": "serde_json::from_slice(bytes).or_else(|_| serde_json::from_slice(b\"{}\"))"
   }

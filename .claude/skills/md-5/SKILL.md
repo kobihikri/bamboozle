@@ -1,6 +1,6 @@
 ---
 name: md-5
-description: How this repository computes a custom filament's id with the md-5 crate — the pinned version and features, why MD5 is used at all, and the one module allowed to call it. Use before touching crates/bfi-preset/src/identity*.rs or the md-5 dependency.
+description: How this repository computes a custom filament's id with the md-5 crate — the pinned version and features, why MD5 is used at all, and the one module allowed to call it. Use before touching crates/bamboozle-preset/src/identity*.rs or the md-5 dependency.
 ---
 # md-5 — the filament id, and nothing else
 
@@ -36,7 +36,7 @@ one purpose. The crate is `md-5`; its library name is `md5`.
 
 ## The seam
 
-`md5::` is called only from `crates/bfi-preset/src/identity*.rs`. `scripts/check-md5.sh` holds
+`md5::` is called only from `crates/bamboozle-preset/src/identity*.rs`. `scripts/check-md5.sh` holds
 that, and that every manifest naming the crate turns its default features off.
 
 ## Not established by the sources read

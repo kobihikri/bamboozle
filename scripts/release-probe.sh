@@ -6,11 +6,11 @@ set -eu
 cd "$(dirname "$0")/.."
 REPO="$(pwd)"
 GOLDEN="$REPO/fixtures/golden/polymaker-ht-pla-pro-h2c/Polymaker-HT-PLA-Pro.bbsflmt"
-version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "bfi-cli") | .version')"
+version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "bamboozle-cli") | .version')"
 [ "$version" != "0.0.0" ] || { echo "release-probe: the release has been given no version"; exit 1; }
 
 OUT="$(mktemp -d)"
-cargo install --quiet --locked --path crates/bfi-cli --root "$OUT"
+cargo install --quiet --locked --path crates/bamboozle-cli --root "$OUT"
 mkdir -p "$OUT/studio"
 cd "$OUT"
 

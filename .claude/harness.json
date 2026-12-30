@@ -1,7 +1,7 @@
 {
   "version": 2,
   "ledger": {
-    "path": "docs/guided-screen-path/ledger.json"
+    "path": "docs/bamboozle-guided-path/ledger.json"
   },
   "process": {
     "mode": "ledger",
@@ -62,12 +62,12 @@
   "quality": {
     "sharedBehaviour": {
       "map": {
-        "zip::": "crates/bfi-preset/src/bundle*.rs",
-        "serde_json::": "crates/bfi-preset/src/preset_json*.rs",
-        "md5::": "crates/bfi-preset/src/identity*.rs",
-        "ureq::": "crates/bfi-catalogue/src/site*.rs",
-        "crossterm::": "crates/bfi-cli/src/terminal*.rs",
-        "ratatui::": "crates/bfi-tui/**"
+        "zip::": "crates/bamboozle-preset/src/bundle*.rs",
+        "serde_json::": "crates/bamboozle-preset/src/preset_json*.rs",
+        "md5::": "crates/bamboozle-preset/src/identity*.rs",
+        "ureq::": "crates/bamboozle-catalogue/src/site*.rs",
+        "crossterm::": "crates/bamboozle-cli/src/terminal*.rs",
+        "ratatui::": "crates/bamboozle-tui/**"
       }
     }
   }

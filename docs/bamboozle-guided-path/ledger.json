@@ -1,0 +1,10 @@
+{
+"slice": "The guided screen, contract first: bamboozle as ten facades with contracts, a state machine, measured strategies, vendor catalogues and a ratatui interface, at 100 percent coverage through the contracts",
+"steps": [
+{"id":"names-are-bamboozle","title":"The crates are named bamboozle-*, and a check refuses bfi in a crate name or path","status":"done","proof":"sh scripts/check-names.sh","demo":"The check lists no crate, path or import that still says bfi","surface":["scripts/check-names.sh","Cargo.toml"],"red":{"atEpochMs":1798629737181,"surfaceDigest":"3667cf4e0e630377d7d197e25b9d56f6b29f989cc4e09ea9e3823ef477c10e60","exit":1,"summary":"the probe exited non-zero","quality":{},"qualityMeasured":{}},"declaredReds":0,"provenInMs":512,"inferenceTokens":54,"toolCalls":4,"retainedBytes":1950,"rebuilds":0,"closedAtEpochMs":1798629827547,"cacheReadTokens":7184226},
+{"id":"coverage-is-measured","title":"The gate prints the line coverage and the files it excludes, without failing yet","status":"current","proof":"sh scripts/check-coverage.sh --report","surface":["scripts/check-coverage.sh"],"currentSince":1798629827550},
+{"id":"exports-are-the-facades","title":"A check holds each crate's public items equal to the facades it declares","status":"open","proof":"sh scripts/check-facades.sh","surface":["scripts/check-facades.sh"]},
+{"id":"contracts-are-written","title":"Ten contract documents with numbered clauses, each clause cited by a test or by an open step","status":"open","proof":"sh scripts/check-contracts.sh","surface":["scripts/check-contracts.sh"]},
+{"id":"facades-exist-and-refuse","title":"Every facade compiles and answers not built, so each contract suite can run and fail","status":"open","proof":"sh scripts/check-facades.sh --built","surface":["crates/bamboozle-run/src/port_*.rs"]}
+]
+}

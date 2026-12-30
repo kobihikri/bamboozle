@@ -1,13 +1,13 @@
 [
   {
     "fixture": "identity_shape_is_standalone",
-    "file": "crates/bfi-preset/src/identity.rs",
+    "file": "crates/bamboozle-preset/src/identity.rs",
     "from": "!TIES.contains(key) && saved(key)",
     "to": "saved(key)"
   },
   {
     "fixture": "identity_shape_shares_one_id",
-    "file": "crates/bfi-preset/src/identity.rs",
+    "file": "crates/bamboozle-preset/src/identity.rs",
     "from": "let id = filament_id(filament, user, taken);",
     "to": "let id = filament_id(flat.name(), user, taken);"
   }

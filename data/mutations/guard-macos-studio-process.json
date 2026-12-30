@@ -1,13 +1,13 @@
 [
   {
     "fixture": "mac_studio_reads_running_from_the_process_list",
-    "file": "crates/bfi-studio/src/mac_studio.rs",
+    "file": "crates/bamboozle-studio/src/mac_studio.rs",
     "from": "listed.unwrap_or(false)",
     "to": "listed.unwrap_or(true)"
   },
   {
     "fixture": "mac_studio_quit_waits_until_gone",
-    "file": "crates/bfi-studio/src/mac_studio.rs",
+    "file": "crates/bamboozle-studio/src/mac_studio.rs",
     "from": "!self.running()",
     "to": "true"
   }

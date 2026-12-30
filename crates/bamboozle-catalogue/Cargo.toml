@@ -1,0 +1,13 @@
+[package]
+name = "bamboozle-catalogue"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bamboozle-preset = { path = "../bamboozle-preset" }
+ureq = { version = "3.6.1", default-features = false, features = ["rustls"] }
+
+[lints]
+workspace = true

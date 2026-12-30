@@ -1,13 +1,13 @@
 [
   {
     "fixture": "cli_dry_run_writes_nothing",
-    "file": "crates/bfi-cli/src/pipeline.rs",
+    "file": "crates/bamboozle-cli/src/pipeline.rs",
     "from": "if dry_run {",
     "to": "if dry_run && studio.dir.is_file() {"
   },
   {
     "fixture": "cli_dry_run_exit_codes",
-    "file": "crates/bfi-cli/src/args.rs",
+    "file": "crates/bamboozle-cli/src/args.rs",
     "from": "[flag, value] if VALUED_FLAGS.contains(flag) => Some((*flag, *value)),",
     "to": "[flag, value] => Some((*flag, *value)),"
   }

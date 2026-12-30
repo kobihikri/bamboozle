@@ -1,19 +1,19 @@
 [
   {
     "fixture": "catalogue_source_folder_gives_its_index_and_presets",
-    "file": "crates/bfi-preset/src/catalogue_folder.rs",
+    "file": "crates/bamboozle-preset/src/catalogue_folder.rs",
     "from": "let read = fs::read(self.dir.join(path));",
     "to": "let read = fs::read(self.dir.join(INDEX_FILE));"
   },
   {
     "fixture": "catalogue_source_folder_refuses_a_path_outside_it",
-    "file": "crates/bfi-preset/src/catalogue_folder.rs",
+    "file": "crates/bamboozle-preset/src/catalogue_folder.rs",
     "from": "parts.all(|part| matches!(part, Component::Normal(_)));",
     "to": "parts.all(|part| !matches!(part, Component::RootDir));"
   },
   {
     "fixture": "catalogue_source_folder_names_a_missing_preset",
-    "file": "crates/bfi-preset/src/catalogue_folder.rs",
+    "file": "crates/bamboozle-preset/src/catalogue_folder.rs",
     "from": "read.map_err(|error| Refusal::of(path, &format!(\"{NOT_READ}: {error}\")))",
     "to": "read.map_err(|error| Refusal::of(INDEX_FILE, &format!(\"{NOT_READ}: {error}\")))"
   }

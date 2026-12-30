@@ -1,19 +1,19 @@
 [
   {
     "fixture": "removal_of_installed_takes_the_filament_out",
-    "file": "crates/bfi-studio/src/removal.rs",
+    "file": "crates/bamboozle-studio/src/removal.rs",
     "from": "let mut files = [PRESET_EXTENSION, INFO_EXTENSION].into_iter();",
     "to": "let mut files = [PRESET_EXTENSION].into_iter();"
   },
   {
     "fixture": "removal_of_installed_takes_the_filament_out",
-    "file": "crates/bfi-studio/src/removal.rs",
+    "file": "crates/bamboozle-studio/src/removal.rs",
     "from": "gone.and_then(|()| record.forgetting(name));",
     "to": "gone.and_then(|()| record.noting(name));"
   },
   {
     "fixture": "removal_of_installed_refuses_the_users_own",
-    "file": "crates/bfi-studio/src/removal.rs",
+    "file": "crates/bamboozle-studio/src/removal.rs",
     "from": "record.names().iter().any(|noted| noted == name);",
     "to": "record.names().iter().all(|noted| noted == name);"
   }

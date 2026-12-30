@@ -1,13 +1,13 @@
 [
   {
     "fixture": "standalone_studio_keys_are_all_stated",
-    "file": "crates/bfi-preset/src/flatten.rs",
+    "file": "crates/bamboozle-preset/src/flatten.rs",
     "from": "let lowest = overlaid(Preset::named(preset.name()), &defaults());",
     "to": "let lowest = Preset::named(preset.name());"
   },
   {
     "fixture": "standalone_studio_keys_are_the_only_ones",
-    "file": "crates/bfi-preset/src/identity.rs",
+    "file": "crates/bamboozle-preset/src/identity.rs",
     "from": " && saved(key)",
     "to": ""
   }

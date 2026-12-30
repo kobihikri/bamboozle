@@ -1,6 +1,6 @@
 ---
 name: ratatui
-description: How this repository draws its guided full-screen interface with the ratatui crate — the pinned version and features, the rules for drawing, resizing, restoring the terminal and testing a screen without one, and the one crate allowed to call it. Use before touching crates/bfi-tui or the ratatui dependency.
+description: How this repository draws its guided full-screen interface with the ratatui crate — the pinned version and features, the rules for drawing, resizing, restoring the terminal and testing a screen without one, and the one crate allowed to call it. Use before touching crates/bamboozle-tui or the ratatui dependency.
 ---
 # ratatui — the guided screen, drawn from state
 
@@ -46,7 +46,7 @@ widget; none is used here. Since 0.30 the project is several crates; application
 
 ## Anti-patterns
 
-- Naming `ratatui::` outside `crates/bfi-tui/`.
+- Naming `ratatui::` outside `crates/bamboozle-tui/`.
 - Deciding what happens next inside a draw function: the state machine decides, drawing shows.
 - Remembering the terminal's size, or handling a resize by anything but drawing again.
 - Calling a strategy from the loop's thread.
@@ -54,7 +54,7 @@ widget; none is used here. Since 0.30 the project is several crates; application
 
 ## The seam
 
-`crates/bfi-tui/` is the only place that names `ratatui::`. `scripts/check-ratatui.sh` holds
+`crates/bamboozle-tui/` is the only place that names `ratatui::`. `scripts/check-ratatui.sh` holds
 the measurable rules: the manifest's pin and features, the seam, and that the file entering
 the screen also restores it and filters on key presses.
 

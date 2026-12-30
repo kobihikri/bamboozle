@@ -63,7 +63,7 @@ and unpack it:
 copy until you clear its quarantine mark, `xattr -d com.apple.quarantine
 ./bamboozle`, and Windows may show a SmartScreen warning you have to accept.
 
-Or build it yourself: `cargo install --path crates/bfi-cli`.
+Or build it yourself: `cargo install --path crates/bamboozle-cli`.
 
 </details>
 

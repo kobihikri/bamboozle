@@ -1,6 +1,6 @@
 ---
 name: serde-json
-description: How this repository reads and writes Bambu Studio preset JSON with serde_json — the pinned version, the preserve_order feature and what it changes, and the one module allowed to call it. Use before touching crates/bfi-preset/src/preset_json*.rs or the serde_json dependency.
+description: How this repository reads and writes Bambu Studio preset JSON with serde_json — the pinned version, the preserve_order feature and what it changes, and the one module allowed to call it. Use before touching crates/bamboozle-preset/src/preset_json*.rs or the serde_json dependency.
 ---
 # serde_json — preset files in, preset files out
 
@@ -35,7 +35,7 @@ preset must diff cleanly against the one it came from, so key order is kept end 
 
 ## The seam
 
-`serde_json::` is called only from `crates/bfi-preset/src/preset_json*.rs`. Everything else —
+`serde_json::` is called only from `crates/bamboozle-preset/src/preset_json*.rs`. Everything else —
 the bundle reader, the profile library, the installer, every test — goes through the functions
 that module exports. `scripts/check-serde-json.sh` holds both that and rule 1.
 

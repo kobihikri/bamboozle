@@ -1,13 +1,13 @@
 [
   {
     "fixture": "cli_catalogue_list_shows_offers_with_installs_ticked",
-    "file": "crates/bfi-cli/src/catalogue.rs",
+    "file": "crates/bamboozle-cli/src/catalogue.rs",
     "from": "installed.contains(name));",
     "to": "!installed.contains(name));"
   },
   {
     "fixture": "cli_catalogue_list_refuses_a_catalogue_without_an_index",
-    "file": "crates/bfi-cli/src/catalogue.rs",
+    "file": "crates/bamboozle-cli/src/catalogue.rs",
     "from": "&source.index()?,",
     "to": "&source.index().unwrap_or_default(),"
   }

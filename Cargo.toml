@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/bfi-preset", "crates/bfi-studio", "crates/bfi-catalogue", "crates/bfi-run", "crates/bfi-cli"]
+members = ["crates/bamboozle-preset", "crates/bamboozle-studio", "crates/bamboozle-catalogue", "crates/bamboozle-run", "crates/bamboozle-cli"]
 
 [workspace.package]
 version = "0.4.1"

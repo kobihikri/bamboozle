@@ -1,13 +1,13 @@
 [
   {
     "fixture": "preset_value_reads_back_what_was_set",
-    "file": "crates/bfi-preset/src/preset.rs",
+    "file": "crates/bamboozle-preset/src/preset.rs",
     "from": "None => self.settings.push((key.to_string(), value)),",
     "to": "None => drop(value),"
   },
   {
     "fixture": "preset_value_answers_nothing_for_an_unset_key",
-    "file": "crates/bfi-preset/src/preset.rs",
+    "file": "crates/bamboozle-preset/src/preset.rs",
     "from": "let found = self.settings.iter().find(|(held, _)| held == key);",
     "to": "let found = self.settings.iter().find(|(held, _)| held != key);"
   }

@@ -1,12 +1,12 @@
 #!/bin/sh
 # Holds the ratatui skill's measurable rules: every manifest naming the crate pins
 # 0.30.2 with default features off and the crossterm 0.29 backend alone, only the
-# bfi-tui crate calls it, and a file that enters the screen also restores it and
+# bamboozle-tui crate calls it, and a file that enters the screen also restores it and
 # acts on key presses alone.
 set -eu
 cd "$(dirname "$0")/.."
 
-SEAM='^crates/bfi-tui/'
+SEAM='^crates/bamboozle-tui/'
 failed=0
 
 for manifest in $(git ls-files -co --exclude-standard -- '*Cargo.toml'); do
@@ -20,12 +20,12 @@ done
 
 outside="$(git grep -nI --untracked -e 'ratatui::' -- 'crates/**/*.rs' | grep -Ev "$SEAM" || :)" # wait-exempt: no-capability an absent match is the green case
 if [ -n "$outside" ]; then
-  echo "check-ratatui: ratatui:: is named outside crates/bfi-tui:"
+  echo "check-ratatui: ratatui:: is named outside crates/bamboozle-tui:"
   echo "$outside"
   failed=1
 fi
 
-entered="$(git grep -lI --untracked -E -e 'ratatui::(init|run)\(' -- 'crates/bfi-tui/**/*.rs' || :)" # wait-exempt: no-capability an absent match means nothing enters the screen yet
+entered="$(git grep -lI --untracked -E -e 'ratatui::(init|run)\(' -- 'crates/bamboozle-tui/**/*.rs' || :)" # wait-exempt: no-capability an absent match means nothing enters the screen yet
 for file in $entered; do
   for owed in 'KeyEventKind::Press' 'restore'; do
     grep -qF "$owed" "$file" && continue

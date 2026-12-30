@@ -1,13 +1,13 @@
 [
   {
     "fixture": "identity_id_matches_known_vectors",
-    "file": "crates/bfi-preset/src/identity.rs",
+    "file": "crates/bamboozle-preset/src/identity.rs",
     "from": "let owner = user.map(|id| format!(\"{USER_MARK}{id}\"));",
     "to": "let owner = user.map(|id| format!(\"{id}\"));"
   },
   {
     "fixture": "identity_id_salts_a_collision",
-    "file": "crates/bfi-preset/src/identity.rs",
+    "file": "crates/bamboozle-preset/src/identity.rs",
     "from": "let free = attempts.find(|id| !taken.contains(id));",
     "to": "let free = attempts.find(|id| !taken.contains(id) || !id.is_empty());"
   }

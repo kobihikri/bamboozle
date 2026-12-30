@@ -5,6 +5,6 @@
 set -eu
 bundle=fixtures/golden/polymaker-ht-pla-pro-h2c/Polymaker-HT-PLA-Pro.bbsflmt
 evidence=docs/filament-import-path/evidence/live-import.json
-cargo run -q --release -p bfi-cli -- verify filament "$bundle" --synced
+cargo run -q --release -p bamboozle-cli -- verify filament "$bundle" --synced
 jq -e '.survivedLaunch == true and .synced == true' "$evidence" >/dev/null || { echo "live-verify: $evidence does not record a launch survived and a sync"; exit 1; }
 echo "live-verify: the golden import stands in this machine's Studio, synced"

@@ -1,13 +1,13 @@
 [
   {
     "fixture": "install_running_is_refused",
-    "file": "crates/bfi-studio/src/process.rs",
+    "file": "crates/bamboozle-studio/src/process.rs",
     "from": "let asked = restart.then_some(());",
     "to": "let asked = Some(restart).map(drop);"
   },
   {
     "fixture": "install_running_restart_orders_quit_write_open",
-    "file": "crates/bfi-studio/src/process.rs",
+    "file": "crates/bamboozle-studio/src/process.rs",
     "from": "process.quit().map_err(|error| caused(NOT_QUIT, &error))?;",
     "to": "process.reopen().map_err(|error| caused(NOT_QUIT, &error))?;"
   }

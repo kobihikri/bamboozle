@@ -1,13 +1,13 @@
 [
   {
     "fixture": "catalogue_changes_install_the_ticked_and_remove_the_unticked",
-    "file": "crates/bfi-preset/src/catalogue_changes.rs",
+    "file": "crates/bamboozle-preset/src/catalogue_changes.rs",
     "from": "remove: lacking(installed, ticked),",
     "to": "remove: lacking(ticked, installed),"
   },
   {
     "fixture": "catalogue_changes_are_none_when_ticks_match_installs",
-    "file": "crates/bfi-preset/src/catalogue_changes.rs",
+    "file": "crates/bamboozle-preset/src/catalogue_changes.rs",
     "from": "names.iter().filter(|name| !other.contains(name));",
     "to": "names.iter().filter(|name| other.contains(name));"
   }

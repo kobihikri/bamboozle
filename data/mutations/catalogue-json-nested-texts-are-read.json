@@ -1,13 +1,13 @@
 [
   {
     "fixture": "json_nested_texts_are_read_for_each_record",
-    "file": "crates/bfi-preset/src/preset_json_records.rs",
+    "file": "crates/bamboozle-preset/src/preset_json_records.rs",
     "from": "items.filter_map(|item| item.get(field)?.as_str())",
     "to": "items.filter_map(|item| item.get(field).map(|_| field))"
   },
   {
     "fixture": "json_nested_texts_of_nothing_listed_are_none",
-    "file": "crates/bfi-preset/src/preset_json_records.rs",
+    "file": "crates/bamboozle-preset/src/preset_json_records.rs",
     "from": "objects.iter().map(|object| texts(object, within)).collect()",
     "to": "vec![Vec::new(); objects.len() + within.0.len()]"
   }

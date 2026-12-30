@@ -1,25 +1,25 @@
 [
   {
     "fixture": "site_catalogue_fetches_the_index_and_an_encoded_preset_path",
-    "file": "crates/bfi-catalogue/src/site.rs",
+    "file": "crates/bamboozle-catalogue/src/site.rs",
     "from": "let plain = byte.is_ascii_alphanumeric() || PLAIN.contains(&byte);",
     "to": "let plain = byte.is_ascii_alphanumeric() || PLAIN.contains(&byte) || byte == b'+';"
   },
   {
     "fixture": "site_catalogue_refuses_a_missing_file_by_its_path",
-    "file": "crates/bfi-catalogue/src/site.rs",
+    "file": "crates/bamboozle-catalogue/src/site.rs",
     "from": "read.map_err(|error| Refusal::of(path, &format!(\"{NOT_FETCHED}: {error}\")))",
     "to": "read.map_err(|error| Refusal::of(SECURE, &format!(\"{NOT_FETCHED}: {error}\")))"
   },
   {
     "fixture": "site_catalogue_refuses_a_file_past_its_limit",
-    "file": "crates/bfi-catalogue/src/site.rs",
+    "file": "crates/bamboozle-catalogue/src/site.rs",
     "from": "response.body_mut().with_config().limit(self.limit);",
     "to": "response.body_mut().with_config().limit(USUAL_LIMIT.max(self.limit));"
   },
   {
     "fixture": "site_catalogue_gives_up_on_a_silent_server",
-    "file": "crates/bfi-catalogue/src/site.rs",
+    "file": "crates/bamboozle-catalogue/src/site.rs",
     "from": ".timeout_global(Some(self.patience))",
     "to": ".timeout_global(Some(USUAL_PATIENCE.max(self.patience)))"
   }

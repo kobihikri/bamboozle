@@ -1,13 +1,13 @@
 [
   {
     "fixture": "ports_refusal_of_a_parent_installs_nothing",
-    "file": "crates/bfi-preset/src/ports.rs",
+    "file": "crates/bamboozle-preset/src/ports.rs",
     "from": "paired.collect()",
     "to": "paired.filter(Result::is_ok).collect()"
   },
   {
     "fixture": "ports_refusal_of_an_install_is_answered",
-    "file": "crates/bfi-preset/src/ports.rs",
+    "file": "crates/bamboozle-preset/src/ports.rs",
     "from": "installer.install(identified)?;",
     "to": "drop(installer.install(identified));"
   }

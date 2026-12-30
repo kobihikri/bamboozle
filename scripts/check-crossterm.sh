@@ -6,8 +6,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-SEAM_GLOB='crates/bfi-cli/src/terminal*.rs'
-SEAM='^crates/bfi-cli/src/terminal[^/]*\.rs:'
+SEAM_GLOB='crates/bamboozle-cli/src/terminal*.rs'
+SEAM='^crates/bamboozle-cli/src/terminal[^/]*\.rs:'
 failed=0
 
 for manifest in $(git ls-files -co --exclude-standard -- '*Cargo.toml'); do

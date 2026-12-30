@@ -1,13 +1,13 @@
 [
   {
     "fixture": "cli_catalogue_installs_the_rest_when_one_is_refused",
-    "file": "crates/bfi-cli/src/catalogue_apply.rs",
+    "file": "crates/bamboozle-cli/src/catalogue_apply.rs",
     "from": "installs.chain(removals).collect();",
     "to": "installs.chain(removals).take(1).collect();"
   },
   {
     "fixture": "cli_catalogue_names_every_refused_filament_and_fails",
-    "file": "crates/bfi-cli/src/catalogue_apply.rs",
+    "file": "crates/bamboozle-cli/src/catalogue_apply.rs",
     "from": "let label = format!(\"{} @{}\", offer.material, offer.printers.join(BESIDE));",
     "to": "let label = format!(\"{} @{}\", STORED, offer.printers.join(BESIDE));"
   }

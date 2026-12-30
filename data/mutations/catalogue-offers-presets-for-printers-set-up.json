@@ -1,19 +1,19 @@
 [
   {
     "fixture": "catalogue_offers_studio_presets_for_printers_set_up",
-    "file": "crates/bfi-preset/src/catalogue_offer.rs",
+    "file": "crates/bamboozle-preset/src/catalogue_offer.rs",
     "from": "slicer == Some(\"BambuStudio\")",
     "to": "slicer.is_some()"
   },
   {
     "fixture": "catalogue_offers_studio_presets_for_printers_set_up",
-    "file": "crates/bfi-preset/src/catalogue_offer.rs",
+    "file": "crates/bamboozle-preset/src/catalogue_offer.rs",
     "from": "set_up.filter(|printer| configured.contains(printer))",
     "to": "set_up.filter(|printer| !printer.is_empty() || configured.is_empty())"
   },
   {
     "fixture": "catalogue_offers_nothing_without_a_printer",
-    "file": "crates/bfi-preset/src/catalogue_offer.rs",
+    "file": "crates/bamboozle-preset/src/catalogue_offer.rs",
     "from": "offered.filter(|offer| !offer.printers.is_empty()).collect()",
     "to": "offered.collect()"
   }

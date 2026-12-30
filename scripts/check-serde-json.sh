@@ -5,7 +5,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-SEAM='^crates/bfi-preset/src/preset_json[^/]*\.rs:'
+SEAM='^crates/bamboozle-preset/src/preset_json[^/]*\.rs:'
 failed=0
 
 for manifest in $(git ls-files -co --exclude-standard -- '*Cargo.toml'); do
@@ -24,7 +24,7 @@ if [ -n "$outside" ]; then
   failed=1
 fi
 
-removes="$(git grep -nI --untracked -e '\.remove(' -- 'crates/bfi-preset/src/preset_json*.rs' || :)" # wait-exempt: no-capability an absent match is the green case
+removes="$(git grep -nI --untracked -e '\.remove(' -- 'crates/bamboozle-preset/src/preset_json*.rs' || :)" # wait-exempt: no-capability an absent match is the green case
 if [ -n "$removes" ]; then
   echo "check-serde-json: remove breaks key order under preserve_order; use shift_remove:"
   echo "$removes"

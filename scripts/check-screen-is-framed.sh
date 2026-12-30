@@ -3,7 +3,7 @@
 # the tool's own version, and the bare rows are no longer what it draws.
 set -eu
 
-screen=crates/bfi-cli/src/terminal.rs
+screen=crates/bamboozle-cli/src/terminal.rs
 
 fail() {
     echo "screen-is-framed: $1"

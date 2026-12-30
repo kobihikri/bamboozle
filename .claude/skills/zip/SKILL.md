@@ -1,6 +1,6 @@
 ---
 name: zip
-description: How this repository reads a vendor .bbsflmt bundle with the zip crate — the pinned version and features, the one module allowed to call it, and the rules for archives nobody here wrote. Use before touching crates/bfi-preset/src/bundle*.rs or the zip dependency.
+description: How this repository reads a vendor .bbsflmt bundle with the zip crate — the pinned version and features, the one module allowed to call it, and the rules for archives nobody here wrote. Use before touching crates/bamboozle-preset/src/bundle*.rs or the zip dependency.
 ---
 # zip — reading a vendor bundle
 
@@ -39,7 +39,7 @@ from memory: the bytes are handed in, nothing is extracted to disk.
 
 ## The seam
 
-`zip::` is called only from `crates/bfi-preset/src/bundle*.rs`, behind the `BundleReader` port.
+`zip::` is called only from `crates/bamboozle-preset/src/bundle*.rs`, behind the `BundleReader` port.
 `scripts/check-zip.sh` fails when a manifest enables the crate's defaults or a file outside the
 seam names `zip::`.
 

@@ -1,6 +1,6 @@
 ---
 name: ureq
-description: How this repository fetches a vendor's catalogue over HTTPS with the ureq crate — the pinned version and features, the timeout and size limit every fetch carries, and the one module allowed to call it. Use before touching crates/bfi-catalogue/src/site*.rs or the ureq dependency.
+description: How this repository fetches a vendor's catalogue over HTTPS with the ureq crate — the pinned version and features, the timeout and size limit every fetch carries, and the one module allowed to call it. Use before touching crates/bamboozle-catalogue/src/site*.rs or the ureq dependency.
 ---
 # ureq — fetching a vendor's catalogue, and nothing else
 
@@ -48,14 +48,14 @@ the purposes of semver", so a minor update is read before it is taken.
 
 ## The seam
 
-`ureq::` is called only from `crates/bfi-catalogue/src/site*.rs`, behind the `CatalogueSource`
-port `bfi-preset` declares. `scripts/check-ureq.sh` holds that, the pinned feature set, and that
+`ureq::` is called only from `crates/bamboozle-catalogue/src/site*.rs`, behind the `CatalogueSource`
+port `bamboozle-preset` declares. `scripts/check-ureq.sh` holds that, the pinned feature set, and that
 the seam sets a total time limit and a body limit and never takes an unlimited reader.
 
 ## Not established by the sources read
 
 Which error a body past its limit returns, and whether a redirect from HTTPS to HTTP is followed
-when `https_only` is off. The fixtures of `crates/bfi-catalogue/tests/site_catalogue.rs` hold the
+when `https_only` is off. The fixtures of `crates/bamboozle-catalogue/tests/site_catalogue.rs` hold the
 first; rule 4 makes the second moot.
 
 ## Sources

@@ -1,13 +1,13 @@
 ---
 name: crossterm
-description: How this repository draws its one interactive terminal screen and reads its keys with the crossterm crate — the pinned version and features, the rules for raw mode and for Windows key events, and the one module allowed to call it. Use before touching crates/bfi-cli/src/terminal*.rs or the crossterm dependency.
+description: How this repository draws its one interactive terminal screen and reads its keys with the crossterm crate — the pinned version and features, the rules for raw mode and for Windows key events, and the one module allowed to call it. Use before touching crates/bamboozle-cli/src/terminal*.rs or the crossterm dependency.
 ---
 # crossterm — one checkbox screen, and nothing else
 
 `crossterm` moves the cursor, clears the screen and reads keys on macOS, Linux and Windows.
 The command uses it for one thing: the checkbox screen of `bamboozle catalogue choose`. What
 the screen holds, how its cursor moves and what a toggle does are pure logic in
-`bfi-preset` (`Screen`); the terminal module only turns keys into calls and lines into output.
+`bamboozle-preset` (`Screen`); the terminal module only turns keys into calls and lines into output.
 
 **Pinned:** `crossterm` 0.29, `default-features = false`, `features = ["events", "windows"]`.
 Its manifest states `rust-version = "1.63.0"`. `events` is needed to read keys and `windows`
@@ -38,13 +38,13 @@ the `derive-more` feature and the `IsTty` trait, so the next version is read bef
 
 ## Anti-patterns
 
-- Calling `crossterm::` outside `crates/bfi-cli/src/terminal*.rs`.
+- Calling `crossterm::` outside `crates/bamboozle-cli/src/terminal*.rs`.
 - Putting cursor logic in the terminal module: it cannot be tested there.
 - Returning from the screen on an error path without the guard having run.
 
 ## The seam
 
-`crates/bfi-cli/src/terminal*.rs` is the only place that names `crossterm::`.
+`crates/bamboozle-cli/src/terminal*.rs` is the only place that names `crossterm::`.
 `scripts/check-crossterm.sh` holds the measurable rules: the manifest's features, the seam,
 and that the seam pairs raw mode with its undoing, filters on presses and asks whether it has
 a terminal.

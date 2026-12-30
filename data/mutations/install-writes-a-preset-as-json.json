@@ -1,13 +1,13 @@
 [
   {
     "fixture": "json_write_round_trips_a_studio_file",
-    "file": "crates/bfi-preset/src/preset_json_write.rs",
+    "file": "crates/bamboozle-preset/src/preset_json_write.rs",
     "from": "INDENT.repeat(depth * COLUMNS_PER_COLUMN)",
     "to": "INDENT.repeat(depth)"
   },
   {
     "fixture": "json_write_keeps_text_and_lists_apart",
-    "file": "crates/bfi-preset/src/preset_json_write.rs",
+    "file": "crates/bamboozle-preset/src/preset_json_write.rs",
     "from": "Some(text) => Value::String(text.to_string()),",
     "to": "Some(text) => Value::Array(vec![Value::String(text.to_string())]),"
   }

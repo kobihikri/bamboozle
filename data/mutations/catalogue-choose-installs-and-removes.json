@@ -1,19 +1,19 @@
 [
   {
     "fixture": "cli_catalogue_choose_installs_a_ticked_filament",
-    "file": "crates/bfi-cli/src/catalogue_apply.rs",
+    "file": "crates/bamboozle-cli/src/catalogue_apply.rs",
     "from": "changes.install.contains(name));",
     "to": "!changes.install.contains(name));"
   },
   {
     "fixture": "cli_catalogue_choose_removes_an_unticked_filament",
-    "file": "crates/bfi-cli/src/catalogue_apply.rs",
+    "file": "crates/bamboozle-cli/src/catalogue_apply.rs",
     "from": "(&fetched, &changes.remove));",
     "to": "(&fetched, &[]));"
   },
   {
     "fixture": "cli_catalogue_choose_changes_nothing_without_a_tick",
-    "file": "crates/bfi-cli/src/catalogue.rs",
+    "file": "crates/bamboozle-cli/src/catalogue.rs",
     "from": ".filter(|(_, tick)| *tick);",
     "to": ".filter(|(_, tick)| !*tick);"
   }

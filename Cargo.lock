@@ -25,31 +25,25 @@ dependencies = [
 ]
 
 [[package]]
-name = "base64"
-version = "0.23.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
-
-[[package]]
-name = "bfi-catalogue"
+name = "bamboozle-catalogue"
 version = "0.4.1"
 dependencies = [
- "bfi-preset",
+ "bamboozle-preset",
  "ureq",
 ]
 
 [[package]]
-name = "bfi-cli"
+name = "bamboozle-cli"
 version = "0.4.1"
 dependencies = [
- "bfi-catalogue",
- "bfi-preset",
- "bfi-studio",
+ "bamboozle-catalogue",
+ "bamboozle-preset",
+ "bamboozle-studio",
  "crossterm",
 ]
 
 [[package]]
-name = "bfi-preset"
+name = "bamboozle-preset"
 version = "0.4.1"
 dependencies = [
  "md-5",
@@ -58,15 +52,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "bfi-run"
+name = "bamboozle-run"
 version = "0.4.1"
 
 [[package]]
-name = "bfi-studio"
+name = "bamboozle-studio"
 version = "0.4.1"
 dependencies = [
- "bfi-preset",
+ "bamboozle-preset",
 ]
+
+[[package]]
+name = "base64"
+version = "0.23.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "bitflags"

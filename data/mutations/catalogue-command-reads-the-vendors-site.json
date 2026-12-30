@@ -1,19 +1,19 @@
 [
   {
     "fixture": "cli_catalogue_site_lists_what_a_site_offers",
-    "file": "crates/bfi-cli/src/catalogue.rs",
+    "file": "crates/bamboozle-cli/src/catalogue.rs",
     "from": "url.to_string_lossy().into_owned());",
     "to": "url.to_string_lossy().into_owned() + PROMPT);"
   },
   {
     "fixture": "cli_catalogue_site_refuses_a_site_that_does_not_answer",
-    "file": "crates/bfi-cli/src/catalogue.rs",
+    "file": "crates/bamboozle-cli/src/catalogue.rs",
     "from": "&source.index()?,",
     "to": "&source.index().unwrap_or_default(),"
   },
   {
     "fixture": "cli_catalogue_site_is_taught_by_usage",
-    "file": "crates/bfi-cli/src/main.rs",
+    "file": "crates/bamboozle-cli/src/main.rs",
     "from": "catalogue list|choose [--catalogue-url <url> | --catalogue-dir <dir>]",
     "to": "catalogue list --catalogue-dir <dir>"
   }

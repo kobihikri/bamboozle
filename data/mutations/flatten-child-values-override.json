@@ -1,13 +1,13 @@
 [
   {
     "fixture": "flatten_override_child_wins",
-    "file": "crates/bfi-preset/src/flatten.rs",
+    "file": "crates/bamboozle-preset/src/flatten.rs",
     "from": "chain.iter().rev().chain(iter::once(preset))",
     "to": "iter::once(preset).chain(chain.iter().rev())"
   },
   {
     "fixture": "flatten_override_parent_kept",
-    "file": "crates/bfi-preset/src/flatten.rs",
+    "file": "crates/bamboozle-preset/src/flatten.rs",
     "from": "chain.iter().rev().chain(iter::once(preset))",
     "to": "chain.iter().rev().skip(chain.len()).chain(iter::once(preset))"
   }

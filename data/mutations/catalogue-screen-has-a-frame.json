@@ -1,25 +1,25 @@
 [
   {
     "fixture": "catalogue_screen_frame_opens_with_the_banner",
-    "file": "crates/bfi-preset/src/catalogue_screen_frame.rs",
+    "file": "crates/bamboozle-preset/src/catalogue_screen_frame.rs",
     "from": "chrome(banner).into_iter().chain(rows).collect()",
     "to": "rows.chain(chrome(banner)).collect()"
   },
   {
     "fixture": "catalogue_screen_frame_teaches_its_keys",
-    "file": "crates/bfi-preset/src/catalogue_screen_frame.rs",
+    "file": "crates/bamboozle-preset/src/catalogue_screen_frame.rs",
     "from": "faint(&format!(\"{margin}{ACTING}\")),",
     "to": "faint(&format!(\"{margin}{about}\")),"
   },
   {
     "fixture": "catalogue_screen_frame_makes_the_cursor_row_stand_out",
-    "file": "crates/bfi-preset/src/catalogue_screen_frame.rs",
+    "file": "crates/bamboozle-preset/src/catalogue_screen_frame.rs",
     "from": "at.cmp(&cursor).is_eq()",
     "to": "at.cmp(&cursor).is_ne()"
   },
   {
     "fixture": "catalogue_screen_frame_keeps_within_the_height",
-    "file": "crates/bfi-preset/src/catalogue_screen_frame.rs",
+    "file": "crates/bamboozle-preset/src/catalogue_screen_frame.rs",
     "from": "return self.lines(height);",
     "to": "return Vec::new();"
   }

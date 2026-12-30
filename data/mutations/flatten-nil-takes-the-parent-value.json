@@ -1,13 +1,13 @@
 [
   {
     "fixture": "flatten_nil_falls_back_to_parent",
-    "file": "crates/bfi-preset/src/variants.rs",
+    "file": "crates/bamboozle-preset/src/variants.rs",
     "from": "values.get(at).filter(|value| *value != NIL)",
     "to": "values.get(at)"
   },
   {
     "fixture": "flatten_nil_kept_where_chain_is_silent",
-    "file": "crates/bfi-preset/src/variants.rs",
+    "file": "crates/bamboozle-preset/src/variants.rs",
     "from": "merged.unwrap_or(stated)",
     "to": "merged.unwrap_or_else(|| stated.iter().filter(|value| *value != NIL).cloned().collect())"
   }

@@ -1,13 +1,13 @@
 [
   {
     "fixture": "bundle_reads_golden_preset",
-    "file": "crates/bfi-preset/src/bundle.rs",
+    "file": "crates/bamboozle-preset/src/bundle.rs",
     "from": "extension == Some(PRESET_EXTENSION) && file_name != BUNDLE_STRUCTURE",
     "to": "extension == Some(PRESET_EXTENSION)"
   },
   {
     "fixture": "bundle_reads_keeps_key_order",
-    "file": "crates/bfi-preset/Cargo.toml",
+    "file": "crates/bamboozle-preset/Cargo.toml",
     "from": "serde_json = { version = \"1.0.157\", features = [\"preserve_order\"] }",
     "to": "serde_json = { version = \"1.0.157\" }"
   }
