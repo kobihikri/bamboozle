@@ -30,10 +30,17 @@ run_it() {
 show_in_studio() {
   xdotool search --name Terminal windowminimize
   studio
-  framed Untitled
-  press 596 233
-  sleep 3
-  press 548 513
+  filament_list
+}
+
+# Back in the terminal: untick one filament and apply, which removes it.
+change_mind() {
+  quit_studio
+  xdotool search --name Terminal windowactivate
+  sleep 1
+  run_it
+  keys 29 Down; sleep 0.6; xdotool key space; sleep 1
+  xdotool key Return
   sleep 4
 }
 
@@ -58,5 +65,15 @@ shot R3
 xdotool key Return
 sleep 5
 show_in_studio
+
+# shot C1: what the installed filament looks like in Studio
+shot C1
+filament_settings
+wmctrl -c "Filament settings"
+sleep 1.5
+
+# shot D1: change your mind; untick to remove
+shot D1
+change_mind
 
 finish

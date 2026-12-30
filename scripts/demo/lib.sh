@@ -85,9 +85,48 @@ terminal() {
   sleep 1
 }
 
-# studio: start Bambu Studio detached and wait for its window.
+# studio: start Bambu Studio detached, frame it, open its Prepare tab.
+# Positions below are screen pixels with Studio framed at 1280x720.
 studio() {
   setsid dbus-launch "$STUDIO" > /tmp/studio.log 2>&1 < /dev/null &
   await Untitled
-  sleep 6
+  sleep 4
+  framed Untitled
+  sleep 9
+  press 450 228
+  sleep 4
+}
+
+# quit_studio: File, Quit, and wait until it has gone.
+quit_studio() {
+  press 355 194
+  sleep 0.8
+  press 362 474
+  gone bambu-studio
+  sleep 1
+}
+
+# filament_list: open the project filament's menu and its Custom group.
+filament_list() {
+  press 457 651
+  sleep 1
+  glide 409 716
+  sleep 0.5
+  glide 540 716
+  sleep 2.5
+}
+
+# filament_settings: choose the first Custom filament and open its settings.
+filament_settings() {
+  press 737 716
+  sleep 1.5
+  press 549 652
+  sleep 1.8
+  press 584 690
+  sleep 1.5
+  xdotool search --name 'Filament settings' > /dev/null 2>&1 || xdotool key Return
+  await 'Filament settings'
+  sleep 1
+  framed 'Filament settings'
+  sleep 4
 }

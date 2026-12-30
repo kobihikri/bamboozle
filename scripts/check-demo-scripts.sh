@@ -12,6 +12,11 @@ for script in stage.sh take-tedious.sh take-fast.sh; do
 done
 for shot in L1 L2 L3 L4 L5 L6 L7 L8 L9; do holds take-tedious.sh "$shot"; done
 for shot in R1 R2 R3; do holds take-fast.sh "$shot"; done
-grep -q 'x11grab' scripts/demo/take-fast.sh || fail "take-fast.sh records nothing"
-grep -q 'x11grab' scripts/demo/take-tedious.sh || fail "take-tedious.sh records nothing"
+sh -n scripts/demo/lib.sh || fail "lib.sh does not parse"
+grep -q 'x11grab' scripts/demo/lib.sh || fail "lib.sh records nothing"
+for take in take-fast.sh take-tedious.sh; do
+  grep -q 'lib\.sh' "scripts/demo/$take" || fail "$take does not use the recorder"
+  grep -q '^begin ' "scripts/demo/$take" || fail "$take never starts recording"
+  grep -q '^finish$' "scripts/demo/$take" || fail "$take never ends its recording"
+done
 echo "demo-scripts: stage and both takes are scripted, every shot present"
