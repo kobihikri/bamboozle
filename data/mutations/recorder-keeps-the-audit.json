@@ -38,7 +38,7 @@
   {
     "fixture": "nothing_personal_is_recorded_beyond_paths",
     "file": "crates/bamboozle-studio/src/recorder.rs",
-    "from": "const FIELDS: &str = \"sequence time port operation strategy micros bytes outcome reason\";",
-    "to": "const FIELDS: &str = \"host sequence time port operation strategy micros bytes outcome\";"
+    "from": "const FIELDS: &str = \"sequence time port",
+    "to": "const FIELDS: &str = \"host sequence time port"
   }
 ]

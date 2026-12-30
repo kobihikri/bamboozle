@@ -1,7 +1,7 @@
 //! The recorder contract suite: `docs/contracts/recorder.md`, held against
 //! the audit-file strategy on a system whose user's folders are made here.
 
-use bamboozle_run::{Record, Recorder, Studio};
+use bamboozle_run::{Files, Record, Recorder, Studio};
 use bamboozle_studio::{AuditFile, HOME_VARIABLE, LINUX};
 use std::fs;
 use std::io;
@@ -22,9 +22,19 @@ const CALLS: [&str; 3] = ["find", "offers", "apply"];
 const WHY: &str = "the site refused the fetch";
 const TOOK: u128 = 1500;
 const LINE_OPENS: &str = r#"{"sequence":"1","time":""#;
-const LINE_CLOSES: &str = r#"","port":"vendor-site","operation":"download","strategy":"fetch","micros":"1500","bytes":"0","outcome":"failed","reason":"the site refused the fetch"}"#;
+const LINE_CLOSES: &str = r#"","port":"vendor-site","operation":"download","strategy":"fetch","micros":"1500","bytes":"0","outcome":"failed","reason":"the site refused the fetch","source":"","destination":"","read":"0","written":"0","created":"","changed":"","removed":""}"#;
 /// The fields a line carries, in the order it carries them.
-const FIELDS: &str = "sequence,time,port,operation,strategy,micros,bytes,outcome,reason";
+const FIELDS: &str = "sequence,time,port,operation,strategy,micros,bytes,outcome,reason,\
+    source,destination,read,written,created,changed,removed";
+/// A call that read some bytes and wrote the rest: where they came from
+/// and went, the files it made and took away, and how its line ends.
+const CAME_FROM: &str = "presets.maker.example";
+const WENT_TO: &str = "studio/filament";
+const MADE: [&str; 2] = ["studio/filament/Matte.json", "studio/filament/Matte.info"];
+const GONE: &str = "studio/filament/Old.json";
+const MOVED: u64 = 900;
+const WRITTEN: u64 = 600;
+const LINE_TOUCHED: &str = r#""source":"presets.maker.example","destination":"studio/filament","read":"300","written":"600","created":"studio/filament/Matte.json\nstudio/filament/Matte.info","changed":"","removed":"studio/filament/Old.json"}"#;
 /// Where a field's name stands among the pieces a line's quotes part.
 const FIRST_NAME: usize = 1;
 const TO_THE_NEXT: usize = 4;
@@ -103,6 +113,29 @@ fn a_line_carries_every_field_of_the_record() -> io::Result<()> {
     assert!(line.starts_with(LINE_OPENS), "it opens: {line}");
     assert!(line.ends_with(LINE_CLOSES), "it closes: {line}");
     assert!(time.parse::<u64>().is_ok(), "the time kept: {time}");
+    Ok(())
+}
+
+// contract: REC-2
+#[test]
+fn a_line_names_what_the_call_touched() -> io::Result<()> {
+    let files = Files {
+        created: MADE.map(PathBuf::from).to_vec(),
+        removed: vec![PathBuf::from(GONE)],
+        ..Files::default()
+    };
+    let wrote = Record {
+        bytes: MOVED,
+        written: WRITTEN,
+        source: CAME_FROM.to_string(),
+        destination: WENT_TO.to_string(),
+        files,
+        ..answered(WHY)
+    };
+
+    let line = kept("recorder-touched", &[wrote])?.concat();
+
+    assert!(line.ends_with(LINE_TOUCHED), "what it touched: {line}");
     Ok(())
 }
 

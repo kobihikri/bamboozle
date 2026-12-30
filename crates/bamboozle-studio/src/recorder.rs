@@ -22,7 +22,8 @@ use crate::record::InstallRecord;
 const AUDITS: &str = "bamboozle-audits";
 const LINES: &str = "jsonl";
 /// The fields of a line, in the order written.
-const FIELDS: &str = "sequence time port operation strategy micros bytes outcome reason";
+const FIELDS: &str = "sequence time port operation strategy micros bytes outcome reason \
+    source destination read written created changed removed";
 /// How a call that failed and one that answered are each said.
 const OUTCOMES: [&str; 2] = ["failed", "answered"];
 /// What a record that could not be kept is refused as.
@@ -75,7 +76,10 @@ impl AuditFile {
         let called = [record.port, record.operation, record.strategy];
         let measured = [micros.as_str(), bytes.as_str(), outcome, reason];
         let placed = [sequence.as_str(), time.as_str()];
+        let touched = touched(record);
+        let touched = touched.iter().map(String::as_str);
         let values = placed.into_iter().chain(called).chain(measured);
+        let values = values.chain(touched);
         let fields: Vec<(&str, &str)> = FIELDS.split_whitespace().zip(values).collect();
         let mut line = json_row(&fields);
         line.push(LINE_END);
@@ -90,6 +94,22 @@ impl AuditFile {
         let mut file = options.create(true).append(true).open(&self.file)?;
         file.write_all(line.as_bytes())
     }
+}
+
+/// What a record says its call touched, in the order of a line's last
+/// fields: where the bytes came from and went, how many were read and how
+/// many written, and the files created, changed and removed.
+fn touched(record: &Record) -> Vec<String> {
+    let listed = |files: &Vec<PathBuf>| {
+        let shown = files.iter().map(|file| file.display().to_string());
+        shown.collect::<Vec<String>>().join(&LINE_END.to_string())
+    };
+    let read = record.bytes.saturating_sub(record.written);
+    let ends = [record.source.clone(), record.destination.clone()];
+    let moved = [read.to_string(), record.written.to_string()];
+    let files = &record.files;
+    let files = [&files.created, &files.changed, &files.removed].map(listed);
+    ends.into_iter().chain(moved).chain(files).collect()
 }
 
 impl Recorder for AuditFile {

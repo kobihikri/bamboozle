@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "a_line_names_what_the_call_touched",
+    "file": "crates/bamboozle-studio/src/recorder.rs",
+    "from": "let read = record.bytes.saturating_sub(record.written);",
+    "to": "let read = record.bytes;"
+  },
+  {
+    "fixture": "a_line_names_what_the_call_touched",
+    "file": "crates/bamboozle-studio/src/recorder.rs",
+    "from": "let files = [&files.created, &files.changed, &files.removed].map(listed);",
+    "to": "let files = [&files.changed, &files.changed, &files.removed].map(listed);"
+  },
+  {
+    "fixture": "a_line_names_what_the_call_touched",
+    "file": "crates/bamboozle-studio/src/recorder.rs",
+    "from": "let ends = [record.source.clone(), record.destination.clone()];",
+    "to": "let ends = [record.destination.clone(), record.source.clone()];"
+  },
+  {
+    "fixture": "a_line_names_what_the_call_touched",
+    "file": "crates/bamboozle-studio/src/recorder.rs",
+    "from": "shown.collect::<Vec<String>>().join(&LINE_END.to_string())",
+    "to": "shown.take(usize::from(true)).collect::<Vec<String>>().join(&LINE_END.to_string())"
+  }
+]
