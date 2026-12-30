@@ -117,9 +117,14 @@ fn vendor(around: &Path) -> io::Result<PathBuf> {
     Ok(vendor)
 }
 
+#[path = "command_contract/dry.rs"]
+mod dry;
+
+type Held = (String, Vec<u8>);
+
 /// Runs the program in plain mode, asking for the one filament. Answers the
 /// Studio folder's files before, what the program said, and the files after.
-fn asked(case: &str, more: &[&str]) -> io::Result<(Vec<String>, Output, Vec<String>)> {
+fn asked(case: &str, more: &[&str]) -> io::Result<(Vec<Held>, Output, Vec<Held>)> {
     let around = scratch(case)?;
     let (studio, vendor) = (studio(&around)?, vendor(&around)?);
     let (before, mut command) = (files(&studio), program());
@@ -133,19 +138,19 @@ fn said(ended: &Output) -> String {
     String::from_utf8_lossy(&ended.stdout).into_owned()
 }
 
-/// Every file under a folder, by its name.
-fn files(under: &Path) -> Vec<String> {
+/// Every file under a folder, by its name, with its bytes.
+fn files(under: &Path) -> Vec<Held> {
     let entries = fs::read_dir(under).into_iter().flatten().flatten();
     let paths = entries.map(|entry| entry.path());
-    let name = |path: &PathBuf| {
-        path.file_name()
-            .map(|name| name.to_string_lossy().into_owned())
+    let held = |path: &PathBuf| {
+        let name = path.file_name()?.to_string_lossy().into_owned();
+        fs::read(path).ok().map(|bytes| (name, bytes))
     };
     let inside = |path: PathBuf| match path.is_dir() {
         true => files(&path),
-        false => name(&path).into_iter().collect(),
+        false => held(&path).into_iter().collect(),
     };
-    let mut names: Vec<String> = paths.flat_map(inside).collect();
+    let mut names: Vec<Held> = paths.flat_map(inside).collect();
     names.sort();
     names
 }
@@ -160,7 +165,7 @@ fn the_flags_choose_and_yes_applies() -> io::Result<()> {
     assert!(ended.status.success(), "the run ended well: {said}");
     assert!(said.lines().any(|line| line == ADDITION));
     assert!(said.lines().any(measured));
-    assert!(after.iter().any(|name| name == WRITTEN), "{after:?}");
+    assert!(after.iter().any(|(name, _)| name == WRITTEN));
     Ok(())
 }
 

@@ -9,17 +9,23 @@ use std::time::Instant;
 use bamboozle_catalogue::SiteCatalogue;
 use bamboozle_cli::Plain;
 use bamboozle_preset::{CatalogueSource, FolderCatalogue};
-use bamboozle_run::{run, Catalogue, Clock, Face, Ports, State, Task};
+use bamboozle_run::{run, Catalogue, Clock, Face, Outcome, Ports, PresetWriter, State, Task};
 
 use crate::args::kept_by_this_system;
-use crate::arguments::{help, Arguments, CATALOGUE_DIR, CATALOGUE_URL, HELP, STUDIO_DIR};
+use crate::arguments::{help, Arguments, CATALOGUE_DIR, CATALOGUE_URL, DRY_RUN, HELP, STUDIO_DIR};
 use crate::catalogue::VENDOR_SITE;
+use crate::dry_writer::DryWriter;
 use crate::studio_folder::StudioFolder;
 use crate::vendor_source::VendorSource;
 
 /// The ports whose calls are recorded, and the strategy composed for each.
 const RECORDED: &str = "locator catalogue acquisition writer recorder";
-const COMPOSED: &str = "studio-folder vendor-source vendor-source studio-folder studio-folder";
+const COMPOSED: &str = "studio-folder vendor-source vendor-source studio-writer studio-folder";
+const REAL_WRITER: &str = "studio-writer";
+const DRY_WRITER: &str = "dry-run-writer";
+/// What every line of a dry run begins with, and what any other begins with.
+const DRY: &str = "dry run: ";
+const PLAINLY: &str = "";
 const BETWEEN_LABELS: char = '.';
 /// The label of a site's address that names its owner, counted from the end.
 const OWNER: usize = 1;
@@ -82,22 +88,50 @@ fn vendor(asked: &Arguments) -> VendorSource {
 
 /// Composes the ports, runs, shows the result, and answers how it ended.
 fn told(asked: &Arguments, studio: &StudioFolder, vendor: &VendorSource) -> State {
-    let say = |line: &str| said(line);
+    let dry = asked.has(DRY_RUN);
+    let mark = if dry { DRY } else { PLAINLY };
+    let say = |line: &str| said(&[mark, line].concat());
     let face = Plain::new(asked.flags(), &say);
-    let ports = RECORDED.split_whitespace().zip(COMPOSED.split_whitespace());
-    let strategies: Vec<(&str, &str)> = ports.collect();
+    let outcome = ran(&face, dry, (studio, vendor));
+    if dry {
+        say(&format!(
+            "{} would be written; nothing was",
+            outcome.plan.changes.len()
+        ));
+    } else {
+        face.result(&outcome);
+    }
+    outcome.ended
+}
+
+/// Chooses each port's strategy, the dry-run writer under a dry run, and
+/// runs.
+fn ran(face: &Plain, dry: bool, from: (&StudioFolder, &VendorSource)) -> Outcome {
+    let (studio, vendor) = from;
+    let strategies = composed(dry);
+    let writer: &dyn PresetWriter = if dry { &DryWriter } else { studio };
     let catalogues: &[&dyn Catalogue] = &[vendor];
     let ports = Ports {
         strategies: &strategies,
         locator: studio,
         catalogues,
         acquisition: vendor,
-        writer: studio,
+        writer,
         recorder: studio,
-        face: &face,
+        face,
         clock: &Started(Instant::now()),
     };
-    let outcome = run(&Task::default(), &ports);
-    face.result(&outcome);
-    outcome.ended
+    let task = Task {
+        dry_run: dry,
+        ..Task::default()
+    };
+    run(&task, &ports)
+}
+
+/// Each recorded port with the name of the strategy composed for it.
+fn composed(dry: bool) -> Vec<(&'static str, &'static str)> {
+    let writer = if dry { DRY_WRITER } else { REAL_WRITER };
+    let named = |name| if name == REAL_WRITER { writer } else { name };
+    let real = COMPOSED.split_whitespace().map(named);
+    RECORDED.split_whitespace().zip(real).collect()
 }

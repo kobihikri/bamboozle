@@ -6,6 +6,7 @@ mod args;
 mod arguments;
 mod catalogue;
 mod compose;
+mod dry_writer;
 mod journal;
 mod pipeline;
 mod plan;

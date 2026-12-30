@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "a_dry_run_shows_the_run_and_leaves_the_folder_unchanged",
+    "file": "crates/bamboozle-cli/src/compose.rs",
+    "from": "let writer: &dyn PresetWriter = if dry { &DryWriter } else { studio };",
+    "to": "let writer: &dyn PresetWriter = studio;"
+  },
+  {
+    "fixture": "a_dry_run_shows_the_run_and_leaves_the_folder_unchanged",
+    "file": "crates/bamboozle-cli/src/compose.rs",
+    "from": "let mark = if dry { DRY } else { PLAINLY };",
+    "to": "let mark = PLAINLY;"
+  },
+  {
+    "fixture": "a_dry_run_shows_the_run_and_leaves_the_folder_unchanged",
+    "file": "crates/bamboozle-cli/src/compose.rs",
+    "from": "{} would be written; nothing was",
+    "to": "{} written"
+  }
+]

@@ -10,6 +10,7 @@ const TAKING: &str = "--vendor --printer --add --remove --nozzle --studio-dir --
     --catalogue-url";
 const PLAIN: usize = 0;
 const YES: usize = 1;
+pub const DRY_RUN: usize = 2;
 pub const HELP: usize = 3;
 const PRINTER: usize = 1;
 const ADD: usize = 2;
