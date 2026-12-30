@@ -16,6 +16,7 @@ mod offer;
 mod outcome;
 mod package;
 mod plan;
+mod plan_of;
 mod port_acquisition;
 mod port_catalogue;
 mod port_clock;
