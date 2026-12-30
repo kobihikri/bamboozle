@@ -11,6 +11,28 @@ const CALLS: &[(&str, u64, u64)] = &[
     ("Added the first filament, 0.4 nozzle", 2_048, 12),
 ];
 
+/// The two vendors: name, site, and families as `name:filament,filament`
+/// joined by `;`, an installed filament marked with a trailing `*`.
+const MAKERS: [(&str, &str, &str); 2] = [
+    (
+        "Polymaker",
+        "wiki.polymaker.com",
+        "PLA:PolyLite PLA,PolyTerra PLA*;PETG:PolyLite PETG",
+    ),
+    (
+        "eSUN",
+        "www.esun3d.com",
+        "PLA and PLA+:PLA+,ePLA-Matte*;PETG and ABS:ABS+",
+    ),
+];
+const BETWEEN_FAMILIES: char = ';';
+const AFTER_THE_NAME: char = ':';
+const BETWEEN_FILAMENTS: char = ',';
+const INSTALLED: char = '*';
+
+/// The nozzle sizes every made-up filament is published for.
+const SIZES: &str = "0.2,0.4,0.6,0.8";
+
 /// The states in which the made-up run has a failure to show.
 const WITH_A_FAILURE: [State; 2] = [State::PartlyDone, State::Failed];
 
@@ -80,40 +102,34 @@ fn call(told: &(&str, u64, u64)) -> Call {
 
 /// The first vendor of the made-up run, or the second.
 fn maker(second: bool) -> Maker {
-    if second {
-        let rigid = [("PLA+", false), ("ePLA-Matte", true)];
-        let tough = [("ABS+", false)];
-        let families = vec![
-            family("PLA and PLA+", &rigid),
-            family("PETG and ABS", &tough),
-        ];
-        return Maker {
-            name: "eSUN",
-            host: "www.esun3d.com",
-            families,
-        };
-    }
-    let rigid = [("PolyLite PLA", false), ("PolyTerra PLA", true)];
-    let tough = [("PolyLite PETG", false)];
-    let families = vec![family("PLA", &rigid), family("PETG", &tough)];
+    let (name, host, offered) = MAKERS[usize::from(second)];
+    let families = offered.split(BETWEEN_FAMILIES).map(family).collect();
     Maker {
-        name: "Polymaker",
-        host: "wiki.polymaker.com",
+        name,
+        host,
         families,
     }
 }
 
-fn family(name: &str, listed: &[(&str, bool)]) -> Family {
-    let row = |named: &(&str, bool)| Row {
-        name: named.0.to_string(),
-        installed: named.1,
-        ticked: Some(!named.1),
-        nozzles: ["0.2", "0.4", "0.6", "0.8"].map(String::from).to_vec(),
-        ..Row::default()
-    };
+/// One family from its line of the table: its name, then its filaments.
+fn family(line: &str) -> Family {
+    let (name, listed) = line.split_once(AFTER_THE_NAME).unwrap_or_default();
     Family {
         name: name.to_string(),
         open: true,
-        rows: listed.iter().map(row).collect(),
+        rows: listed.split(BETWEEN_FILAMENTS).map(row).collect(),
+    }
+}
+
+/// One filament from the table; a trailing mark says it is installed, and
+/// an installed one is no longer wanted.
+fn row(listed: &str) -> Row {
+    let installed = listed.ends_with(INSTALLED);
+    Row {
+        name: listed.trim_end_matches(INSTALLED).to_string(),
+        installed,
+        ticked: Some(!installed),
+        nozzles: SIZES.split(BETWEEN_FILAMENTS).map(String::from).collect(),
+        ..Row::default()
     }
 }

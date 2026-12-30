@@ -71,7 +71,8 @@ fn group(view: &View, numbered: (usize, &Family), room: (usize, bool)) -> Vec<(S
     if rows.is_empty() && view.find.is_some() {
         return Vec::new();
     }
-    let mut all = vec![(heading(family, room.0), false)];
+    let title = heading(family, room.0);
+    let mut all = vec![(title, false)];
     all.extend(rows);
     all
 }

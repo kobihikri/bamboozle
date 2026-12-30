@@ -53,8 +53,13 @@ fn main() {
     for (name, state) in states.filter(|(name, _)| name.contains(&only)) {
         println!("{name}");
         let rows = drawn(&sample(state, false), size);
-        rows.iter().for_each(|row| println!("{row}"));
+        rows.iter().for_each(|row| line(row));
     }
+}
+
+/// Prints one row of a drawing.
+fn line(row: &str) {
+    println!("{row}");
 }
 
 /// Prints the page: a heading for each state, and each drawing in a fence.
@@ -77,7 +82,7 @@ fn shot(state: State, second: bool, size: (u16, u16)) {
     let (vendor, (wide, tall)) = (vendor(second), size);
     println!("\n### {vendor}, {wide} by {tall}\n\n{FENCE}text");
     let rows = drawn(&sample(state, second), size);
-    rows.iter().for_each(|row| println!("{}", row.trim_end()));
+    rows.iter().for_each(|row| line(row.trim_end()));
     println!("{FENCE}");
 }
 
