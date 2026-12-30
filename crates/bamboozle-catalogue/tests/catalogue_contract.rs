@@ -6,6 +6,8 @@ use bamboozle_run::{Offer, Package, Printer};
 
 #[path = "catalogue_contract/absent.rs"]
 mod absent;
+#[path = "catalogue_contract/families.rs"]
+mod families;
 mod rows;
 use rows::{rows, Row};
 

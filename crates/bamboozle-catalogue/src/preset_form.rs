@@ -12,6 +12,8 @@ const USUAL: &str = "0.4 nozzle";
 const SPACE: &str = " ";
 /// The material families a filament's name may carry, the longer first.
 const FAMILIES: &str = "PETG PLA ABS ASA TPU PET PPS PA PC";
+/// The family of a filament whose name carries none of them.
+const UNNAMED: &str = "Other";
 
 pub(crate) fn refusal(reason: String) -> Refusal {
     let way_on = None;
@@ -51,7 +53,8 @@ pub(crate) fn named(vendor: &str, wanted: (&Offer, &str)) -> (String, String) {
 }
 
 /// The family a filament's name carries: a word of it that begins with a
-/// family and goes on with no letter.
+/// family and goes on with no letter; or, when no word does, the family
+/// of the unnamed.
 pub(crate) fn family(material: &str) -> String {
     let carries = |word: &str, family: &str| {
         let rest = word.strip_prefix(family);
@@ -62,7 +65,7 @@ pub(crate) fn family(material: &str) -> String {
         families.find(|family| carries(word, family))
     };
     let mut found = material.split([' ', '-']).filter_map(of);
-    found.next().unwrap_or_default().to_string()
+    found.next().unwrap_or(UNNAMED).to_string()
 }
 
 /// A stored preset listing this printer among those it is for, whatever
