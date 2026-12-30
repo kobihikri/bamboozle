@@ -11,9 +11,9 @@ use crate::{asking, outcome, sentences, AGAIN, GO_AHEAD, LEAVE, WHY};
 
 /// How many states the face is asked to show.
 const SHOWN: usize = 2;
-/// The keys of a person who asks for every record, puts them away, and
-/// leaves.
-const RECORDS_AND_BACK: &str = "d d q";
+/// The keys of a person who asks for every record, presses a key that
+/// means nothing, puts the records away, and leaves.
+const RECORDS_AND_BACK: &str = "d tab d q";
 
 // contract: FACE-8, FACE-9
 #[test]

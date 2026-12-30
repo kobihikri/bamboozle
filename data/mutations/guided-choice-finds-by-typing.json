@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "typing_after_the_find_key_keeps_matching_filaments_until_esc",
+    "file": "crates/bamboozle-cli/src/choice.rs",
+    "from": "text.pop();",
+    "to": "text.clear();"
+  },
+  {
+    "fixture": "typing_after_the_find_key_keeps_matching_filaments_until_esc",
+    "file": "crates/bamboozle-cli/src/choice.rs",
+    "from": "self.find = (place != Some(BACK)).then_some(text);",
+    "to": "self.find = Some(text);"
+  },
+  {
+    "fixture": "letters_typed_after_the_find_key_reach_the_screen_as_letters",
+    "file": "crates/bamboozle-cli/src/face_guided.rs",
+    "from": "up d / backspace\";",
+    "to": "up d ? backspace\";"
+  }
+]

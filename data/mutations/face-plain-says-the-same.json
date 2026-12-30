@@ -19,15 +19,15 @@
   },
   {
     "fixture": "the_guided_face_moves_ticks_and_leaves_by_its_keys",
-    "file": "crates/bamboozle-cli/src/choosing.rs",
-    "from": "ticked[*at] = !ticked[*at];",
-    "to": "ticked[*at] = true;"
+    "file": "crates/bamboozle-cli/src/choice.rs",
+    "from": "self.ticked[self.at] = !self.ticked[self.at];",
+    "to": "self.ticked[self.at] = true;"
   },
   {
     "fixture": "the_guided_face_moves_ticks_and_leaves_by_its_keys",
     "file": "crates/bamboozle-cli/src/choosing.rs",
-    "from": "return None;",
-    "to": "return Some(Vec::new());"
+    "from": ".then_some(place == GO_AHEAD)",
+    "to": ".then_some(true)"
   },
   {
     "fixture": "each_face_asks_to_close_studio_and_to_try_again",

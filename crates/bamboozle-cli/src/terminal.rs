@@ -13,7 +13,7 @@ use crossterm::{cursor, queue, terminal};
 
 /// Each key acted on, and the name the screen's footer gives each, in the
 /// same order.
-const KEYS: [KeyCode; 8] = [
+const KEYS: [KeyCode; 9] = [
     KeyCode::Up,
     KeyCode::Down,
     KeyCode::Char(' '),
@@ -22,8 +22,9 @@ const KEYS: [KeyCode; 8] = [
     KeyCode::Esc,
     KeyCode::Enter,
     KeyCode::Char('d'),
+    KeyCode::Backspace,
 ];
-const NAMES: &str = "up down space r q esc enter d";
+const NAMES: &str = "up down space r q esc enter d backspace";
 /// The key that interrupts when held with Control, and what it is heard
 /// as: raw mode keeps the terminal from raising the interrupt itself.
 const INTERRUPT: KeyCode = KeyCode::Char('c');
@@ -47,12 +48,14 @@ fn wiped() -> io::Result<()> {
     out.flush()
 }
 
-/// The name of a key: the footer's, or nothing for a key no state acts on.
+/// The name of a key: the footer's, the letter it types, or nothing.
 fn named(key: &KeyEvent) -> String {
     let interrupted = key.code == INTERRUPT && key.modifiers.contains(KeyModifiers::CONTROL);
     let place = KEYS.iter().position(|code| *code == key.code);
     let name = place.and_then(|place| NAMES.split_whitespace().nth(place));
-    [name.unwrap_or_default(), LEAVING][usize::from(interrupted)].to_string()
+    let letter = key.code.as_char().map(String::from).unwrap_or_default();
+    let name = name.map_or(letter, str::to_string);
+    [name.as_str(), LEAVING][usize::from(interrupted)].to_string()
 }
 
 impl Screen {

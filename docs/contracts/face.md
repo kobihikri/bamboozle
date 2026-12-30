@@ -16,4 +16,5 @@ feeds both the same run and compares what they said.
 - **FACE-10** (every-line-is-run-by-a-contract-test) On the guided screen the cursor moves from one family of offers into the next, and a key that means nothing there is passed over without a redraw.
 - **FACE-11** (every-line-is-run-by-a-contract-test) Plain lines tick only offers for the printer the flags name, when they name one.
 - **FACE-12** (guided-screen-shows-its-manner) The guided face shows every state in the manner it was given: its marks, its colour and whether it is a dry run.
-- **FACE-13** (guided-result-shows-its-records) On the guided result `d` shows every record of the run and what was not touched, `d` again shows the summary, and `q` leaves.
+- **FACE-13** (guided-result-shows-its-records) On the guided result `d` shows every record of the run and what was not touched, `d` again shows the summary, and `q` leaves; any other key is passed over and nothing is drawn for it.
+- **FACE-14** (guided-choice-finds-by-typing) While choosing on the guided screen, `/` starts a find: every key typed after it is a letter of what is looked for, Backspace erases one, and only matching filaments stay, the cursor on the first; Enter ends the typing and keeps them, so the keys tick and move again; while nothing matches the keys tick nothing; Esc, while typing or after, brings every filament back.

@@ -14,6 +14,8 @@ use bamboozle_tui::View;
 mod asks;
 #[path = "face_contract/choices.rs"]
 mod choices;
+#[path = "face_contract/finds.rs"]
+mod finds;
 
 const HOST: &str = "presets.face-suite.example";
 const WHOSE: &str = "These are the face suite manufacturer's own files.";

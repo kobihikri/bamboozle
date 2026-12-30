@@ -22,7 +22,7 @@ const TERMINAL: &str = "script";
 const NO_FILE: [&str; 2] = ["-q", "/dev/null"];
 const SHELL: [&str; 2] = ["/bin/sh", "-c"];
 /// Sizes the window, runs the program and says how the terminal was left.
-const WHOLE_RUN: &str = r#"stty cols 80 rows 24; "$@"; code=$?; stty -a; exit $code"#;
+pub(super) const WHOLE_RUN: &str = r#"stty cols 80 rows 24; "$@"; code=$?; stty -a; exit $code"#;
 /// The same, with the window made smaller a little after the program starts.
 const RESIZED_RUN: &str = r#"stty cols 80 rows 24; (sleep 2; stty cols 64 rows 18 </dev/tty) </dev/null >/dev/null 2>&1 & "$@"; code=$?; stty -a; exit $code"#;
 /// Tick the first filament, go on, approve, and leave the result.
@@ -39,7 +39,7 @@ const RAW: &str = "-icanon";
 const CHOOSING: &str = "Choose";
 /// What the folder of audits is named after the tool.
 const KEPT_IN: &str = "audits";
-const ONCE: usize = 1;
+pub(super) const ONCE: usize = 1;
 const TWICE: usize = 2;
 const CHUNK: usize = 4096;
 const PATIENCE: Duration = Duration::from_secs(10);
@@ -50,7 +50,7 @@ const ONLY_ASCII: &str = "C";
 const UNTICKED: &str = "[ ]";
 
 /// The program's words for a Studio folder and a vendor folder laid here.
-fn asking(around: &Path) -> io::Result<(PathBuf, Vec<OsString>)> {
+pub(super) fn asking(around: &Path) -> io::Result<(PathBuf, Vec<OsString>)> {
     let (studio, vendor) = (studio(around)?, vendor(around, &[])?);
     let places = [
         (STUDIO_DIR, &studio),
@@ -66,7 +66,7 @@ fn asking(around: &Path) -> io::Result<(PathBuf, Vec<OsString>)> {
 
 /// A shell line run in a terminal of its own, with these words as its
 /// arguments: asked of `script` as macOS takes it, or as Linux does.
-fn in_terminal(line: &str, words: &[OsString]) -> Command {
+pub(super) fn in_terminal(line: &str, words: &[OsString]) -> Command {
     let ([quiet, nowhere], [shell, run]) = (NO_FILE, SHELL);
     let mut command = Command::new(TERMINAL);
     if cfg!(target_os = "macos") {
@@ -117,7 +117,7 @@ fn until(arriving: &Receiver<Vec<u8>>, seen: &mut Vec<u8>, times: usize) {
 
 /// Runs the command, types the keys once the screen was drawn whole this
 /// many times, and answers whether it ended well and everything it drew.
-fn typed(mut command: Command, whole: usize, keys: &str) -> io::Result<(bool, String)> {
+pub(super) fn typed(mut command: Command, whole: usize, keys: &str) -> io::Result<(bool, String)> {
     let mut child = command.spawn()?;
     let (arriving, mut seen) = (reading(child.stdout.take()), Vec::new());
     until(&arriving, &mut seen, whole);

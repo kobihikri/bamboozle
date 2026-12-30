@@ -8,10 +8,12 @@ use crate::choosing;
 use crate::sentences;
 
 /// The keys a person answers with, by the names the screen's footer gives.
-const KEYS: &str = "enter esc q r space down up d";
+const KEYS: &str = "enter esc q r space down up d / backspace";
 const RECORDS: usize = 7;
+pub(crate) const FIND: usize = 8;
+pub(crate) const ERASE: usize = 9;
 pub(crate) const GO_AHEAD: usize = 0;
-const BACK: usize = 1;
+pub(crate) const BACK: usize = 1;
 pub(crate) const LEAVE: usize = 2;
 const AGAIN: usize = 3;
 pub(crate) const TICK: usize = 4;
@@ -46,6 +48,13 @@ impl<'a> Guided<'a> {
         let mut view = self.view.borrow_mut();
         change(&mut view);
         (self.show)(&view);
+    }
+
+    /// Reads one key: its place among the named keys, when it has one,
+    /// and the key itself.
+    pub(crate) fn heard(&self) -> (Option<usize>, String) {
+        let key = (self.key)();
+        (KEYS.split_whitespace().position(|name| name == key), key)
     }
 
     /// Reads keys until one of `known` is pressed, and answers which.
