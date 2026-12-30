@@ -1,7 +1,7 @@
 {
   "version": 2,
   "ledger": {
-    "path": "docs/filament-import-path/ledger.json"
+    "path": "docs/guided-screen-path/ledger.json"
   },
   "process": {
     "mode": "ledger",
