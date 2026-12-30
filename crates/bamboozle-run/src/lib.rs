@@ -5,11 +5,13 @@
 mod event;
 mod machine;
 mod measured;
+mod port_clock;
 mod record;
 mod state;
 
 pub use event::Event;
 pub use machine::next;
 pub use measured::measured;
+pub use port_clock::Clock;
 pub use record::Record;
 pub use state::State;
