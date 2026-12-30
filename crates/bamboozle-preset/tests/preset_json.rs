@@ -21,6 +21,7 @@ const ODD_KEY: &str = "filament_density";
 const ODD_JSON: &[u8] = br#"{"name": "Odd", "filament_density": 1.2}"#;
 const NOT_JSON: &[u8] = b"not json at all";
 
+// contract: PRE-33
 #[test]
 fn preset_json_keeps_file_order() -> Result<(), String> {
     let preset = preset_from_json(PRESET_JSON)?;
@@ -39,6 +40,7 @@ fn preset_json_keeps_file_order() -> Result<(), String> {
     Ok(())
 }
 
+// contract: PRE-34
 #[test]
 fn preset_json_tells_text_from_list() -> Result<(), String> {
     let preset = preset_from_json(PRESET_JSON)?;
@@ -58,6 +60,7 @@ fn preset_json_tells_text_from_list() -> Result<(), String> {
     Ok(())
 }
 
+// contract: PRE-35
 #[test]
 fn preset_json_refuses_a_value_that_is_neither() {
     let refused = preset_from_json(ODD_JSON).err().unwrap_or_default();
@@ -68,6 +71,7 @@ fn preset_json_refuses_a_value_that_is_neither() {
     );
 }
 
+// contract: PRE-36
 #[test]
 fn preset_json_refuses_what_is_not_json() {
     assert!(

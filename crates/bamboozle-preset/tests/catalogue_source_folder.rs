@@ -33,6 +33,7 @@ fn catalogue(case: &str) -> PathBuf {
     dir
 }
 
+// contract: SRC-1
 #[test]
 fn catalogue_source_folder_gives_its_index_and_presets() {
     let source = FolderCatalogue::in_folder(&catalogue("catalogue_source_folder_gives"));
@@ -46,6 +47,7 @@ fn catalogue_source_folder_gives_its_index_and_presets() {
     );
 }
 
+// contract: SRC-2
 #[test]
 fn catalogue_source_folder_refuses_a_path_outside_it() {
     let source = FolderCatalogue::in_folder(&catalogue("catalogue_source_folder_refuses"));
@@ -58,6 +60,7 @@ fn catalogue_source_folder_refuses_a_path_outside_it() {
     );
 }
 
+// contract: SRC-3
 #[test]
 fn catalogue_source_folder_names_a_missing_preset() {
     let source = FolderCatalogue::in_folder(&catalogue("catalogue_source_folder_missing"));

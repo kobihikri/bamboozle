@@ -3,38 +3,3 @@
 # This list may only shrink: scripts/check-contracts.sh refuses a new line that is not needed
 # and a line whose file is gone or now stands on contracts.
 
-crates/bamboozle-catalogue/tests/site_catalogue.rs
-crates/bamboozle-preset/tests/bundle_reads.rs
-crates/bamboozle-preset/tests/bundle_refuses.rs
-crates/bamboozle-preset/tests/catalogue_changes.rs
-crates/bamboozle-preset/tests/catalogue_choice.rs
-crates/bamboozle-preset/tests/catalogue_list.rs
-crates/bamboozle-preset/tests/catalogue_offers.rs
-crates/bamboozle-preset/tests/catalogue_rows.rs
-crates/bamboozle-preset/tests/catalogue_screen.rs
-crates/bamboozle-preset/tests/catalogue_screen_frame.rs
-crates/bamboozle-preset/tests/catalogue_screen_layout.rs
-crates/bamboozle-preset/tests/catalogue_source_folder.rs
-crates/bamboozle-preset/tests/fixtures_manifest.rs
-crates/bamboozle-preset/tests/flatten_golden.rs
-crates/bamboozle-preset/tests/flatten_nil.rs
-crates/bamboozle-preset/tests/flatten_override.rs
-crates/bamboozle-preset/tests/flatten_variants.rs
-crates/bamboozle-preset/tests/flatten_widen.rs
-crates/bamboozle-preset/tests/identity_id.rs
-crates/bamboozle-preset/tests/identity_shape.rs
-crates/bamboozle-preset/tests/json_nested.rs
-crates/bamboozle-preset/tests/json_nested_texts.rs
-crates/bamboozle-preset/tests/json_records.rs
-crates/bamboozle-preset/tests/json_row.rs
-crates/bamboozle-preset/tests/json_text.rs
-crates/bamboozle-preset/tests/json_write.rs
-crates/bamboozle-preset/tests/ports_compose.rs
-crates/bamboozle-preset/tests/ports_flatten_identify.rs
-crates/bamboozle-preset/tests/ports_install_journal.rs
-crates/bamboozle-preset/tests/ports_read_resolve.rs
-crates/bamboozle-preset/tests/ports_refusal.rs
-crates/bamboozle-preset/tests/preset_json.rs
-crates/bamboozle-preset/tests/preset_order.rs
-crates/bamboozle-preset/tests/preset_value.rs
-crates/bamboozle-preset/tests/standalone_studio_keys.rs

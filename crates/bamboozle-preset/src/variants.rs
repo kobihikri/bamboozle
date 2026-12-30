@@ -10,8 +10,10 @@ use crate::Preset;
 use std::iter;
 
 /// The key naming a preset's extruder variants, one per slot of a per-variant value.
+/// Contract: docs/contracts/preset-files.md
 pub const VARIANT_KEY: &str = "filament_extruder_variant";
 /// What a slot holds when it states nothing of its own for its variant.
+/// Contract: docs/contracts/preset-files.md
 pub const NIL: &str = "nil";
 /// The keys Studio merges per variant, and those among them it replaces whole.
 const PER_VARIANT_KEYS: &str =

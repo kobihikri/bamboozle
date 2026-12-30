@@ -4,7 +4,7 @@
 //! One hash per attempt; an attempt is spent only when its id is taken, so
 //! the work is linear in the ids taken that happen to collide.
 
-use crate::bundle::FILAMENT_ID_KEY;
+use crate::bundle::SETTINGS_ID_KEY;
 use crate::flatten::studio_shape::{listed, saved, written};
 use crate::preset_json::{INCLUDE_KEY, INHERITS_KEY, NAME_KEY};
 use crate::Preset;
@@ -12,16 +12,23 @@ use md5::{Digest, Md5};
 use std::iter;
 
 /// The keys a standalone preset states its identity under.
+/// Contract: docs/contracts/preset-files.md
 pub const ID_KEY: &str = "filament_id";
+/// Contract: docs/contracts/preset-files.md
 pub const FROM_KEY: &str = "from";
+/// Contract: docs/contracts/preset-files.md
 pub const PRINTERS_KEY: &str = "compatible_printers";
 /// The keys that tie a preset to a cloud record or a system preset.
+/// Contract: docs/contracts/preset-files.md
 pub const SETTING_ID_KEY: &str = "setting_id";
+/// Contract: docs/contracts/preset-files.md
 pub const BASE_ID_KEY: &str = "base_id";
 /// What a preset the user owns states as its origin.
+/// Contract: docs/contracts/preset-files.md
 pub const USER_ORIGIN: &str = "User";
 
 /// The standalone presets one flattened preset becomes, one per compatible printer.
+/// Contract: docs/contracts/preset-files.md
 pub fn standalone_presets(flat: &Preset, user: Option<&str>, taken: &[String]) -> Vec<Preset> {
     let filament = filament_name(flat.name());
     let id = filament_id(filament, user, taken);
@@ -53,7 +60,7 @@ fn for_printer(flat: &Preset, filament: &str, printer: &str) -> Preset {
     });
     let renamed = carried
         .with_text(NAME_KEY, &name)
-        .with(FILAMENT_ID_KEY, vec![name]);
+        .with(SETTINGS_ID_KEY, vec![name]);
     let owned = renamed
         .with_text(INHERITS_KEY, "")
         .with_text(FROM_KEY, USER_ORIGIN);
@@ -82,6 +89,7 @@ const ATTEMPT_MARK: char = '#';
 
 /// The id Studio would give a custom filament of this name: for this user
 /// when one is logged in, and clear of the ids already taken.
+/// Contract: docs/contracts/preset-files.md
 pub fn filament_id(filament: &str, user: Option<&str>, taken: &[String]) -> String {
     let owner = user.map(|id| format!("{USER_MARK}{id}"));
     let named = format!("{filament}{}", owner.unwrap_or_default());

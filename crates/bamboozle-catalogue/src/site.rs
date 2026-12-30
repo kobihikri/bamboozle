@@ -24,6 +24,7 @@ const PLAIN: &[u8] = b"-._~/";
 const NOT_FETCHED: &str = "was not fetched from the catalogue's site";
 
 /// The catalogue one site serves.
+/// Contract: docs/contracts/vendor-source.md
 pub struct SiteCatalogue {
     base: String,
     limit: u64,

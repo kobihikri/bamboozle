@@ -16,6 +16,7 @@ const OTHER_SECTION_KEY: &str = "machine";
 const TOP_LEVEL_KEY: &str = "header";
 const ABSENT_SECTION: &str = "filaments";
 
+// contract: PRE-23
 #[test]
 fn json_nested_reads_a_string_in_a_section() {
     let folder = json_text_within(CONFIGURATION, SECTION, FOLDER_KEY);
@@ -27,6 +28,7 @@ fn json_nested_reads_a_string_in_a_section() {
     );
 }
 
+// contract: PRE-24
 #[test]
 fn json_nested_answers_nothing_outside_the_section() {
     let outside = [

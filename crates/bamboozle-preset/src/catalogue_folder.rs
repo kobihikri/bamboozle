@@ -18,6 +18,7 @@ const OUTSIDE: &str = "names a place outside the catalogue";
 const NOT_READ: &str = "was not read from the catalogue";
 
 /// The catalogue one folder holds.
+/// Contract: docs/contracts/vendor-source.md
 pub struct FolderCatalogue {
     dir: PathBuf,
 }

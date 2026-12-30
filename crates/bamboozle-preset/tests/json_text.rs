@@ -16,6 +16,7 @@ const LIST_KEY: &str = "filament_list";
 const ABSENT_KEY: &str = "force_update";
 const NOT_AN_OBJECT: &[u8] = b"[\"02.00.00.54\"]";
 
+// contract: PRE-29
 #[test]
 fn json_text_reads_a_top_level_string() {
     let version = json_text(PROFILE_SET, VERSION_KEY);
@@ -27,6 +28,7 @@ fn json_text_reads_a_top_level_string() {
     );
 }
 
+// contract: PRE-30
 #[test]
 fn json_text_answers_nothing_where_no_string_stands() {
     assert_eq!(

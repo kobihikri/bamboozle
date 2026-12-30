@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "bytes_that_are_no_archive_are_refused",
+    "file": "crates/bamboozle-preset/src/bundle.rs",
+    "from": "caused(WHOLE_BUNDLE, NOT_A_BUNDLE, &error)",
+    "to": "caused(WHOLE_BUNDLE, NOT_UNPACKED, &error)"
+  }
+]

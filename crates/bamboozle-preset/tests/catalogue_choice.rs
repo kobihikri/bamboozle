@@ -26,6 +26,7 @@ fn printers_after(chosen: &[&str]) -> Vec<String> {
     narrowed.value(PRINTERS_KEY).unwrap_or_default().to_vec()
 }
 
+// contract: PRE-1
 #[test]
 fn catalogue_choice_keeps_the_chosen_printers_alone() {
     let kept = printers_after(&[
@@ -41,6 +42,7 @@ fn catalogue_choice_keeps_the_chosen_printers_alone() {
     );
 }
 
+// contract: PRE-2
 #[test]
 fn catalogue_choice_of_none_leaves_no_printer() {
     let narrowed = chosen_for(&stored(), &[]);

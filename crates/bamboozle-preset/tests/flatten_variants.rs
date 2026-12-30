@@ -2,7 +2,7 @@
 //! lands at the parent's slot of the same name, wherever the child listed it,
 //! and a variant only the parent names keeps the parent's value.
 
-use bamboozle_preset::ports::Flattener;
+use bamboozle_preset::Flattener;
 use bamboozle_preset::{Preset, StudioFlattener, VARIANT_KEY};
 
 const CHILD: &str = "Vendor PETG @BBL H2D";
@@ -34,6 +34,7 @@ fn flattened() -> Preset {
     StudioFlattener.flatten(&child.with(PER_VARIANT, child_values), &layers)
 }
 
+// contract: PRE-13
 #[test]
 fn flatten_variants_align_by_name() {
     let flat = flattened();
@@ -51,6 +52,7 @@ fn flatten_variants_align_by_name() {
     );
 }
 
+// contract: PRE-14
 #[test]
 fn flatten_variants_keep_unnamed() {
     let flat = flattened();

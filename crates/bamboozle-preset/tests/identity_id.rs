@@ -13,6 +13,7 @@ const ID_FOR_USER: &str = "P3b6ce60";
 /// md5("Polymaker HT-PLA Pro#1") begins 642207a.
 const ID_SECOND_ATTEMPT: &str = "P642207a";
 
+// contract: PRE-17
 #[test]
 fn identity_id_matches_known_vectors() {
     assert_eq!(
@@ -27,6 +28,7 @@ fn identity_id_matches_known_vectors() {
     );
 }
 
+// contract: PRE-18
 #[test]
 fn identity_id_salts_a_collision() {
     let taken = [ID_ALONE.to_string()];

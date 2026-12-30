@@ -12,6 +12,7 @@ fn flow() -> Vec<String> {
     vec![FLOW_VALUE.to_string()]
 }
 
+// contract: PRE-40
 #[test]
 fn preset_value_reads_back_what_was_set() {
     let preset = Preset::named(PRESET_NAME).with(FLOW_KEY, flow());
@@ -24,6 +25,7 @@ fn preset_value_reads_back_what_was_set() {
     );
 }
 
+// contract: PRE-41
 #[test]
 fn preset_value_answers_nothing_for_an_unset_key() {
     let preset = Preset::named(PRESET_NAME).with(FLOW_KEY, flow());

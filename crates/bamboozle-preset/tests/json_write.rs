@@ -23,6 +23,7 @@ fn shipped() -> String {
     fs::read_to_string(file).unwrap_or_default()
 }
 
+// contract: PRE-31
 #[test]
 fn json_write_round_trips_a_studio_file() {
     let shipped = shipped();
@@ -38,6 +39,7 @@ fn json_write_round_trips_a_studio_file() {
     );
 }
 
+// contract: PRE-32
 #[test]
 fn json_write_keeps_text_and_lists_apart() {
     let bare = Preset::named(BARE_KEY).with_text(BARE_KEY, ONE_VALUE);

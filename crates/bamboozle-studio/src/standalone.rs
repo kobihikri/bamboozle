@@ -3,7 +3,7 @@
 //! given the user's identity, as the standalone file Studio itself would
 //! write. One walk of the preset's ancestry: linear in its settings.
 
-use bamboozle_preset::ports::Flattener;
+use bamboozle_preset::Flattener;
 use bamboozle_preset::{chosen_for, preset_from_json, preset_to_json, standalone_presets};
 use bamboozle_preset::{Preset as Stored, Refusal as Cause, StudioFlattener};
 use bamboozle_run::{Preset, Studio};

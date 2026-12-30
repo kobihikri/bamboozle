@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "preset_json_keeps_file_order",
+    "file": "crates/bamboozle-preset/Cargo.toml",
+    "from": "serde_json = { version = \"1.0.157\", features = [\"preserve_order\"] }",
+    "to": "serde_json = { version = \"1.0.157\" }"
+  }
+]

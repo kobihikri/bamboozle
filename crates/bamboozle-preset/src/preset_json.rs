@@ -6,12 +6,16 @@ use crate::Preset;
 use serde_json::Value;
 
 /// The key a preset's own name stands under.
+/// Contract: docs/contracts/preset-files.md
 pub const NAME_KEY: &str = "name";
 /// The keys a preset names its ancestry under: the one parent it inherits
 /// from, and the templates merged in ahead of its own values.
+/// Contract: docs/contracts/preset-files.md
 pub const INHERITS_KEY: &str = "inherits";
+/// Contract: docs/contracts/preset-files.md
 pub const INCLUDE_KEY: &str = "include";
 /// The extension a preset file carries, in a bundle and on disk.
+/// Contract: docs/contracts/preset-files.md
 pub const PRESET_EXTENSION: &str = "json";
 /// What each refusal reads as.
 const NOT_JSON: &str = "not JSON";
@@ -19,6 +23,7 @@ const NOT_AN_OBJECT: &str = "the JSON is not an object";
 const NEITHER: &str = "is neither a string nor a list of strings";
 
 /// The preset a JSON object holds, or why it holds none.
+/// Contract: docs/contracts/preset-files.md
 pub fn preset_from_json(bytes: &[u8]) -> Result<Preset, String> {
     let parsed: Value =
         serde_json::from_slice(bytes).map_err(|error| format!("{NOT_JSON}: {error}"))?;
@@ -32,6 +37,7 @@ pub fn preset_from_json(bytes: &[u8]) -> Result<Preset, String> {
 
 /// The string standing at a key of a JSON object, whatever else the object
 /// holds; nothing when the bytes are no object or the key holds no string.
+/// Contract: docs/contracts/preset-files.md
 pub fn json_text(bytes: &[u8], key: &str) -> Option<String> {
     let parsed: Value = serde_json::from_slice(bytes).ok()?;
     let found = parsed.get(key)?;
@@ -40,6 +46,7 @@ pub fn json_text(bytes: &[u8], key: &str) -> Option<String> {
 
 /// The string standing at a key inside one section of a JSON object; nothing
 /// when the section is absent or the key holds no string there.
+/// Contract: docs/contracts/preset-files.md
 pub fn json_text_within(bytes: &[u8], section: &str, key: &str) -> Option<String> {
     let parsed: Value = serde_json::from_slice(bytes).ok()?;
     let held = parsed.get(section)?;

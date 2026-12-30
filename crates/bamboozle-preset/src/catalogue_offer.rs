@@ -14,6 +14,7 @@ const PATH: &str = "path";
 
 /// One preset the catalogue offers: the material it is for, where the vendor
 /// keeps its file, and the printers set up that it is for.
+/// Contract: docs/contracts/preset-files.md
 pub struct Offer {
     pub material: String,
     pub path: String,
@@ -22,6 +23,7 @@ pub struct Offer {
 
 /// What an index offers for the printers set up, in the index's order: every
 /// Bambu Studio preset that is for at least one of them.
+/// Contract: docs/contracts/preset-files.md
 pub fn offers(index: &[u8], configured: &[String]) -> Vec<Offer> {
     let listed = records(index, PRESETS);
     let named = nested_texts(index, PRESETS, ("compatiblePrinters", "fullName"));

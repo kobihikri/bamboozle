@@ -5,6 +5,7 @@ use std::fmt;
 
 /// One refusal: what was refused — a bundle entry, a preset, a path — and why.
 #[derive(Debug, Clone, PartialEq, Eq)]
+/// Contract: docs/contracts/preset-files.md
 pub struct Refusal {
     entry: String,
     reason: String,

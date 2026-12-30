@@ -16,6 +16,7 @@ const INDENT: &str = " ";
 const NOT_WRITTEN: &str = "the preset could not be written as JSON";
 
 /// The JSON text of a preset, or why it could not be written.
+/// Contract: docs/contracts/preset-files.md
 pub fn preset_to_json(preset: &Preset) -> Result<String, String> {
     let members = preset
         .keys()
@@ -45,6 +46,7 @@ fn widened(line: &str) -> String {
 }
 
 /// One journal row as a single line of JSON, its fields in the order given.
+/// Contract: docs/contracts/preset-files.md
 pub fn json_row(fields: &[(&str, &str)]) -> String {
     let members = fields
         .iter()

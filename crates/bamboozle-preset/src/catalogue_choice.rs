@@ -10,6 +10,7 @@ use crate::Preset;
 /// A stored preset as it is installed for a choice of printers: every setting
 /// as stored, and for those of its own printers that were chosen, in its own
 /// order. A printer it is not for is never added.
+/// Contract: docs/contracts/preset-files.md
 pub fn chosen_for(stored: &Preset, chosen: &[String]) -> Preset {
     let own = stored.value(PRINTERS_KEY).unwrap_or_default().iter();
     let kept = own.filter(|printer| chosen.contains(printer));

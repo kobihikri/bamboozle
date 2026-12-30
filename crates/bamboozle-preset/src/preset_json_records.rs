@@ -9,10 +9,12 @@ use serde_json::{Deserializer, Value};
 use std::collections::BTreeMap;
 
 /// One record: its text fields by name.
+/// Contract: docs/contracts/preset-files.md
 pub type Record = BTreeMap<String, String>;
 
 /// The records a document lists under a key, in the order listed; none when
 /// the document does not read or the key lists nothing.
+/// Contract: docs/contracts/preset-files.md
 pub fn records(document: &[u8], key: &str) -> Vec<Record> {
     listed(document, key).iter().map(record).collect()
 }
@@ -20,6 +22,7 @@ pub fn records(document: &[u8], key: &str) -> Vec<Record> {
 /// For each record a document lists under a key, in the order listed, the
 /// texts one field holds across a list nested inside the record: `within`
 /// names that list and that field. A record without the list gives no text.
+/// Contract: docs/contracts/preset-files.md
 pub fn nested_texts(document: &[u8], key: &str, within: (&str, &str)) -> Vec<Vec<String>> {
     let objects = listed(document, key);
     objects.iter().map(|object| texts(object, within)).collect()

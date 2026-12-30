@@ -61,6 +61,7 @@ fn answered(stream: TcpStream, reply: &str) -> String {
     request
 }
 
+// contract: SRC-4
 #[test]
 fn site_catalogue_fetches_the_index_and_an_encoded_preset_path() {
     let (base, seen) = serving(&[(FOUND, INDEX), (FOUND, PRESET)]);
@@ -84,6 +85,7 @@ fn site_catalogue_fetches_the_index_and_an_encoded_preset_path() {
     );
 }
 
+// contract: SRC-5
 #[test]
 fn site_catalogue_refuses_a_missing_file_by_its_path() {
     let (base, _seen) = serving(&[(MISSING, MISSING)]);
@@ -98,6 +100,7 @@ fn site_catalogue_refuses_a_missing_file_by_its_path() {
     );
 }
 
+// contract: SRC-6
 #[test]
 fn site_catalogue_refuses_a_file_past_its_limit() {
     let (base, _seen) = serving(&[(FOUND, PRESET), (FOUND, PRESET)]);
@@ -115,6 +118,7 @@ fn site_catalogue_refuses_a_file_past_its_limit() {
     );
 }
 
+// contract: SRC-7
 #[test]
 fn site_catalogue_gives_up_on_a_silent_server() {
     let (listener, base) = listening();

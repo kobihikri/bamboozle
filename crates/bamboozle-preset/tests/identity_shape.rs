@@ -42,6 +42,7 @@ fn first_standalone() -> Preset {
     first.unwrap_or_else(|| Preset::named(FILAMENT))
 }
 
+// contract: PRE-19
 #[test]
 fn identity_shape_is_standalone() {
     let preset = first_standalone();
@@ -73,6 +74,7 @@ fn carried(preset: &Preset) -> bool {
     valued && preset.text(FROM_KEY) == Some(USER_ORIGIN)
 }
 
+// contract: PRE-20
 #[test]
 fn identity_shape_shares_one_id() {
     let presets = standalone_presets(&flat(), None, &[]);

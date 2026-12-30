@@ -2,7 +2,7 @@
 //! made standalone, states at every key the reference holds the value Studio
 //! itself resolved for that preset.
 
-use bamboozle_preset::ports::Flattener;
+use bamboozle_preset::Flattener;
 use bamboozle_preset::{
     preset_from_json, standalone_presets, Preset, StudioFlattener, INCLUDE_KEY, INHERITS_KEY,
 };
@@ -45,6 +45,7 @@ fn stated(preset: &Preset, key: &str) -> (Option<String>, Option<Vec<String>>) {
     (text, preset.value(key).map(<[String]>::to_vec))
 }
 
+// contract: PRE-8
 #[test]
 fn flatten_golden_equals_studio_resolved() {
     let (ours, studio) = (standalone(), read(STUDIO_RESOLVED));

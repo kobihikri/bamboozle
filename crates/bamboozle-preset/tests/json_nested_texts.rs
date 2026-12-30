@@ -10,6 +10,7 @@ const INDEX: &str = r#"{"presets":[
   {"path":"c.json","compatiblePrinters":[{"model":"unnamed"},{"fullName":"Printer Two 0.4 nozzle"}]}]}"#;
 const WITHIN: (&str, &str) = ("compatiblePrinters", "fullName");
 
+// contract: PRE-21
 #[test]
 fn json_nested_texts_are_read_for_each_record() {
     let read = nested_texts(INDEX.as_bytes(), "presets", WITHIN);
@@ -22,6 +23,7 @@ fn json_nested_texts_are_read_for_each_record() {
     assert_eq!(read, expected, "one list for each record, in order; a record with no list, and an item without the field, give nothing");
 }
 
+// contract: PRE-22
 #[test]
 fn json_nested_texts_of_nothing_listed_are_none() {
     let read = nested_texts(INDEX.as_bytes(), "materials", WITHIN);

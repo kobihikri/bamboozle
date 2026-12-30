@@ -157,6 +157,7 @@ fn fixture_files() -> Vec<String> {
     found
 }
 
+// contract: PRE-5
 #[test]
 fn fixtures_manifest_digest_matches_the_standard() {
     let digest = sha256_hex(KNOWN_MESSAGE);
@@ -166,6 +167,7 @@ fn fixtures_manifest_digest_matches_the_standard() {
     );
 }
 
+// contract: PRE-6
 #[test]
 fn fixtures_manifest_matches() -> io::Result<()> {
     for (recorded, path) in recorded()? {
@@ -175,6 +177,7 @@ fn fixtures_manifest_matches() -> io::Result<()> {
     Ok(())
 }
 
+// contract: PRE-7
 #[test]
 fn fixtures_manifest_lists_every_fixture_file() -> io::Result<()> {
     let listed: Vec<String> = recorded()?.into_iter().map(|(_, path)| path).collect();

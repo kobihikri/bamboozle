@@ -10,6 +10,7 @@ const SETTINGS: &str = r#"{"app":{"version":"02.09"},"models":[
   {"model":"Printer Two"}]}
 # a checksum line that is not JSON"#;
 
+// contract: PRE-25
 #[test]
 fn json_records_are_read_by_their_text_fields() {
     let read = records(SETTINGS.as_bytes(), LISTED);
@@ -35,6 +36,7 @@ fn json_records_are_read_by_their_text_fields() {
     assert!(!counted, "a field that is no text is left out");
 }
 
+// contract: PRE-26
 #[test]
 fn json_records_of_nothing_listed_are_none() {
     let unlisted = records(SETTINGS.as_bytes(), "printers");

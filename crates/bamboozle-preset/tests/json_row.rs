@@ -18,6 +18,7 @@ fn read_back(row: &str, field: &str) -> Option<String> {
     json_text(row.as_bytes(), field)
 }
 
+// contract: PRE-27
 #[test]
 fn json_row_is_one_line_that_reads_back() {
     let row = row();
@@ -35,6 +36,7 @@ fn json_row_is_one_line_that_reads_back() {
     );
 }
 
+// contract: PRE-28
 #[test]
 fn json_row_keeps_the_order_given() {
     let row = row();

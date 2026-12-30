@@ -20,6 +20,7 @@ fn set_up() -> Vec<String> {
     names.iter().map(|name| name.to_string()).collect()
 }
 
+// contract: PRE-3
 #[test]
 fn catalogue_offers_studio_presets_for_printers_set_up() {
     let offered = offers(INDEX.as_bytes(), &set_up());
@@ -52,6 +53,7 @@ fn catalogue_offers_studio_presets_for_printers_set_up() {
     );
 }
 
+// contract: PRE-4
 #[test]
 fn catalogue_offers_nothing_without_a_printer() {
     let offered = offers(INDEX.as_bytes(), &[]);

@@ -19,6 +19,7 @@ fn written() -> Preset {
         .with(WRITTEN_THIRD, vec![PRINTER.to_string()])
 }
 
+// contract: PRE-37
 #[test]
 fn preset_order_lists_keys_as_written() {
     let preset = written();
@@ -29,6 +30,7 @@ fn preset_order_lists_keys_as_written() {
     assert_eq!(keys, expected, "keys stand in the order they were written");
 }
 
+// contract: PRE-38
 #[test]
 fn preset_order_rewriting_a_key_keeps_its_place() {
     let preset = written().with_text(WRITTEN_FIRST, PARENT_TEXT);
@@ -47,6 +49,7 @@ fn preset_order_rewriting_a_key_keeps_its_place() {
     );
 }
 
+// contract: PRE-39
 #[test]
 fn preset_order_tells_text_from_list() {
     let preset = written();

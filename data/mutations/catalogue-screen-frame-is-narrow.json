@@ -1,8 +1,0 @@
-[
-  {
-    "fixture": "catalogue_screen_frame_keeps_its_banner_narrow",
-    "file": "crates/bamboozle-preset/src/catalogue_screen_frame.rs",
-    "from": "faint(&format!(\"{margin}{MOVING}\")),",
-    "to": "faint(&format!(\"{margin}{MOVING}   {ACTING}\")),"
-  }
-]

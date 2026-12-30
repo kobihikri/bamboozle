@@ -6,6 +6,7 @@
 use crate::Refusal;
 
 /// Where a catalogue's index and presets come from.
+/// Contract: docs/contracts/vendor-source.md
 pub trait CatalogueSource {
     /// The vendor's index, as the bytes it is published as.
     fn index(&self) -> Result<Vec<u8>, Refusal>;

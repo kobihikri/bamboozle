@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 /// Settings stand in the order they were written, so a preset written back
 /// out diffs cleanly against the file it came from.
 #[derive(Debug, Clone, PartialEq, Eq)]
+/// Contract: docs/contracts/preset-files.md
 pub struct Preset {
     name: String,
     settings: Vec<(String, Vec<String>)>,

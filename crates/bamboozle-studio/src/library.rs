@@ -5,7 +5,7 @@
 //! files under the directory; each ancestor is then one lookup and one read,
 //! so resolving a chain is linear in its length.
 
-use bamboozle_preset::ports::ProfileLibrary;
+use bamboozle_preset::ProfileLibrary;
 use bamboozle_preset::{json_text, preset_from_json, Preset, Refusal};
 use bamboozle_preset::{INCLUDE_KEY, INHERITS_KEY, PRESET_EXTENSION, VERSION_KEY};
 use std::collections::BTreeMap;

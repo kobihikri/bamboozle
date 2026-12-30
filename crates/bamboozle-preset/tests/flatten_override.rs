@@ -1,7 +1,7 @@
 //! Flattening lays a preset over its ancestry: what the child states wins,
 //! and what it leaves out is kept from the parent.
 
-use bamboozle_preset::ports::Flattener;
+use bamboozle_preset::Flattener;
 use bamboozle_preset::{Preset, StudioFlattener};
 
 const CHILD: &str = "Vendor ABS @BBL X1C";
@@ -29,6 +29,7 @@ fn flattened() -> Preset {
     StudioFlattener.flatten(&child, &[parent, root])
 }
 
+// contract: PRE-11
 #[test]
 fn flatten_override_child_wins() {
     let flat = flattened();
@@ -46,6 +47,7 @@ fn flatten_override_child_wins() {
     );
 }
 
+// contract: PRE-12
 #[test]
 fn flatten_override_parent_kept() {
     let flat = flattened();

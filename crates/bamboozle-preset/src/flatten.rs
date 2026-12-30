@@ -15,6 +15,7 @@ pub(crate) mod studio_shape;
 
 /// Flattens as Studio resolves a preset: the farthest ancestor first, each
 /// nearer layer written over it, the preset itself last.
+/// Contract: docs/contracts/preset-files.md
 pub struct StudioFlattener;
 
 impl Flattener for StudioFlattener {

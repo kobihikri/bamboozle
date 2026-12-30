@@ -2,7 +2,7 @@
 //! every per-variant value below gains a slot for each new variant, as Studio
 //! writes them, and a layer naming no new variant widens nothing.
 
-use bamboozle_preset::ports::Flattener;
+use bamboozle_preset::Flattener;
 use bamboozle_preset::{Preset, StudioFlattener, NIL, VARIANT_KEY};
 
 const CHILD: &str = "Vendor TPU @BBL H2C";
@@ -32,6 +32,7 @@ fn root() -> Preset {
     layer(ROOT, &[FIRST], &[ROOT_SPEED]).with(ROOT_ONLY, listed(&[ROOT_ADAPTIVE]))
 }
 
+// contract: PRE-15
 #[test]
 fn flatten_widen_adds_a_slot_for_each_new_variant() {
     let wide = layer(WIDE, &[FIRST, SECOND], &[ROOT_SPEED, WIDE_SPEED_SECOND]);
@@ -47,6 +48,7 @@ fn flatten_widen_adds_a_slot_for_each_new_variant() {
     assert_eq!(values, [Some(variants), Some(speed), Some(adaptive)]);
 }
 
+// contract: PRE-16
 #[test]
 fn flatten_widen_spares_a_layer_naming_no_new_variant() {
     let child = layer(CHILD, &[FIRST], &[CHILD_SPEED]);
