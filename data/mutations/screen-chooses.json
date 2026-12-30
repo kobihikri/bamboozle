@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "choosing_groups_filaments_under_families_with_counts",
+    "file": "crates/bamboozle-tui/src/choosing.rs",
+    "from": "None => family.open,",
+    "to": "None => true,"
+  },
+  {
+    "fixture": "choosing_shows_ticks_and_nozzle_sizes_with_the_usual_one_on",
+    "file": "crates/bamboozle-tui/src/choosing.rs",
+    "from": "const USUAL: f32 = 0.4;",
+    "to": "const USUAL: f32 = 0.6;"
+  },
+  {
+    "fixture": "choosing_narrows_the_list_as_the_person_types",
+    "file": "crates/bamboozle-tui/src/choosing.rs",
+    "from": "Some(typed) => row.name.to_lowercase().contains(&typed.to_lowercase()),",
+    "to": "Some(_) => true,"
+  },
+  {
+    "fixture": "choosing_keeps_the_cursor_in_view_and_counts_what_will_change",
+    "file": "crates/bamboozle-tui/src/choosing.rs",
+    "from": "frame.render_widget(Paragraph::new(lines).scroll((scroll, NO_SCROLL)), body);",
+    "to": "frame.render_widget(Paragraph::new(lines), body);"
+  }
+]

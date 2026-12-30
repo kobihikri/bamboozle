@@ -71,7 +71,9 @@ const PAGES: &[(State, &str, &str, &[&str])] = &[
 
 /// Draws the frame every state shares, laid out from the frame's own size.
 /// It answers the area left for the state's own part.
-pub(crate) fn chrome(state: State, frame: &mut Frame) -> Rect {
+/// `own` is the state's own question, when it has one, and what will change.
+pub(crate) fn chrome(state: State, own: (Option<String>, String), frame: &mut Frame) -> Rect {
+    let (asked, change) = own;
     let Some((_, step, says, keys)) = PAGES.iter().find(|page| page.0 == state) else {
         return Rect::default();
     };
@@ -79,7 +81,9 @@ pub(crate) fn chrome(state: State, frame: &mut Frame) -> Rect {
     let [header, _, sentence, body, rule, footer] = Layout::vertical(ROWS).areas(column);
     frame.render_widget(Paragraph::new(WORDMARK), header);
     frame.render_widget(right(step.to_string()), header);
-    frame.render_widget(Paragraph::new(*says).style(bold()), sentence);
+    let says = asked.unwrap_or(says.to_string());
+    frame.render_widget(Paragraph::new(says).style(bold()), sentence);
+    frame.render_widget(Paragraph::new(change), footer);
     frame.render_widget(Paragraph::new(ruled(rule)), rule);
     frame.render_widget(right(keys.join(&SPACE.repeat(BETWEEN_KEYS))), footer);
     body

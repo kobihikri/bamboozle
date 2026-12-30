@@ -1,6 +1,7 @@
 use bamboozle_run::State;
 
 use crate::call::Call;
+use crate::family::Family;
 
 /// Everything one frame is drawn from: the run as it stands at this moment.
 /// Contract: docs/contracts/screen.md
@@ -14,6 +15,16 @@ pub struct View {
     pub whose: String,
     /// The calls made so far, oldest first.
     pub calls: Vec<Call>,
+    /// The vendor whose filaments are offered.
+    pub vendor: String,
+    /// The printer they are offered for.
+    pub printer: String,
+    /// The filaments offered, by family.
+    pub families: Vec<Family>,
+    /// Where the cursor is: the family, then the row in it.
+    pub cursor: (usize, usize),
+    /// What the person typed to find a filament, while they are finding.
+    pub find: Option<String>,
 }
 
 impl View {
@@ -25,6 +36,11 @@ impl View {
             hosts: Vec::new(),
             whose: String::new(),
             calls: Vec::new(),
+            vendor: String::new(),
+            printer: String::new(),
+            families: Vec::new(),
+            cursor: Default::default(),
+            find: None,
         }
     }
 }
