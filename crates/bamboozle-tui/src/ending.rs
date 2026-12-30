@@ -2,6 +2,7 @@
 //! each failure with its reason, and where the audit is; or, when asked for,
 //! every record and what was not touched.
 
+use bamboozle_run::{Glyphs, Mark};
 use ratatui::layout::Rect;
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Wrap};
@@ -9,8 +10,6 @@ use ratatui::Frame;
 
 use crate::applying::record;
 use crate::view::View;
-
-const FAILED: &str = "×";
 
 /// Draws the result, or the records behind it when the person asked.
 pub(crate) fn ending(view: &View, body: Rect, frame: &mut Frame) {
@@ -25,14 +24,16 @@ pub(crate) fn ending(view: &View, body: Rect, frame: &mut Frame) {
 
 /// The counts, which add up, the totals, each failure, and the audit file.
 fn summary(view: &View) -> Vec<String> {
+    let marks = view.manner.marks;
     let (planned, failed) = (view.planned, view.failed.len());
     let done = planned.saturating_sub(failed);
     let bytes: u64 = view.calls.iter().map(|call| call.bytes).sum();
     let millis: u64 = view.calls.iter().map(|call| call.millis).sum();
-    let counts = format!("{planned} planned · {done} done · {failed} failed");
+    let (dot, cross) = (marks.mark(Mark::Dot), marks.mark(Mark::Failed));
+    let counts = format!("{planned} planned {dot} {done} done {dot} {failed} failed");
     let mut lines = vec![counts, format!("{bytes} B in {millis} ms"), String::new()];
     let reasons = view.failed.iter();
-    lines.extend(reasons.map(|(name, why)| format!("{FAILED} {name}: {why}")));
+    lines.extend(reasons.map(|(name, why)| format!("{cross} {name}: {why}")));
     lines.push(format!("Audit: {}", view.audit));
     lines
 }

@@ -1,0 +1,32 @@
+[
+  {
+    "fixture": "a_frame_stripped_of_colour_says_the_same",
+    "file": "crates/bamboozle-tui/src/chrome.rs",
+    "from": "if view.manner.plain {",
+    "to": "if false {"
+  },
+  {
+    "fixture": "each_mark_has_a_unicode_form_of_width_one_and_an_ascii_twin",
+    "file": "crates/bamboozle-tui/src/marks.rs",
+    "from": "const ASCII: &str = \"*|o|[x]|[ ]|>|x|+|-|...|-|#|.|-\";",
+    "to": "const ASCII: &str = \"*|o|[x]|[ ]|>|x|+|-|…|-|#|.|-\";"
+  },
+  {
+    "fixture": "the_ascii_set_is_chosen_by_the_environment",
+    "file": "crates/bamboozle-tui/src/marks.rs",
+    "from": "ascii: asked.is_some() || plain,",
+    "to": "ascii: asked.is_some(),"
+  },
+  {
+    "fixture": "with_the_ascii_marks_no_cell_is_outside_ascii",
+    "file": "crates/bamboozle-tui/src/chrome.rs",
+    "from": "let rule = marks.mark(Mark::Rule);",
+    "to": "let rule = \"─\";"
+  },
+  {
+    "fixture": "under_a_dry_run_every_state_says_so",
+    "file": "crates/bamboozle-tui/src/chrome.rs",
+    "from": "if view.manner.dry_run {",
+    "to": "if false {"
+  }
+]

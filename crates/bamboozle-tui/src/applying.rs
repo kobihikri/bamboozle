@@ -1,6 +1,7 @@
 //! Applying: one bar for the whole plan, and one line per call with its
 //! bytes and milliseconds at the right edge.
 
+use bamboozle_run::{Glyphs, Mark};
 use ratatui::layout::Rect;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
@@ -9,8 +10,6 @@ use ratatui::Frame;
 use crate::call::Call;
 use crate::view::View;
 
-const FILLED: &str = "█";
-const EMPTY: &str = "░";
 const BAR_WIDTH: usize = 30;
 
 /// Draws how far the plan has come and each call made for it.
@@ -25,10 +24,14 @@ pub(crate) fn applying(view: &View, body: Rect, frame: &mut Frame) {
 /// The share of the planned changes that have finished, as a bar and a count.
 fn bar(view: &View) -> String {
     let (planned, calls) = (view.planned, view.calls.iter());
+    let marks = view.manner.marks;
     let done = calls.filter(|call| call.finished).count();
     let share = (done * BAR_WIDTH).checked_div(planned);
     let filled = share.unwrap_or_default().min(BAR_WIDTH);
-    let (full, rest) = (FILLED.repeat(filled), EMPTY.repeat(BAR_WIDTH - filled));
+    let (full, rest) = (
+        marks.mark(Mark::Filled).repeat(filled),
+        marks.mark(Mark::Empty).repeat(BAR_WIDTH - filled),
+    );
     format!("{full}{rest}  {done} of {planned}")
 }
 

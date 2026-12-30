@@ -2,6 +2,7 @@ use bamboozle_run::State;
 
 use crate::call::Call;
 use crate::family::Family;
+use crate::manner::Manner;
 
 /// Everything one frame is drawn from: the run as it stands at this moment.
 /// Contract: docs/contracts/screen.md
@@ -41,6 +42,8 @@ pub struct View {
     pub untouched: String,
     /// Whether the person asked for every record.
     pub details: bool,
+    /// How the run is shown.
+    pub manner: Manner,
 }
 
 impl View {
@@ -65,6 +68,7 @@ impl View {
             audit: String::new(),
             untouched: String::new(),
             details: false,
+            manner: Manner::default(),
         }
     }
 }

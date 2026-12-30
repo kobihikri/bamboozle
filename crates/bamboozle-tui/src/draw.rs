@@ -48,7 +48,7 @@ pub fn draw(view: &View, frame: &mut Frame) {
         return ask(frame);
     }
     let tight = tightness(frame.area().width);
-    let body = chrome(view.state, says(view, tight), frame);
+    let body = chrome(view, says(view, tight), frame);
     let own = BODIES.iter().find(|(state, _)| *state == view.state);
     if let Some((_, own)) = own {
         own(view, body, frame);

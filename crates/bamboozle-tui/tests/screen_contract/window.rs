@@ -67,7 +67,7 @@ fn gathered() -> (Call, Family) {
 }
 
 /// A state with everything a run could have gathered by then.
-fn full(state: State) -> View {
+pub(crate) fn full(state: State) -> View {
     let (call, family) = gathered();
     View {
         hosts: vec!["files.pearl.example".to_string()],

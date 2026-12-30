@@ -1,16 +1,20 @@
 //! What every state shows: the wordmark and the step, one sentence, one
 //! rule, and at most four keys.
 
-use bamboozle_run::State;
+use bamboozle_run::{Glyphs, Mark, State};
 use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
-use ratatui::style::{Modifier, Style};
+use ratatui::style::{Color, Modifier, Style};
 use ratatui::widgets::{Paragraph, Wrap};
 use ratatui::Frame;
 
+use crate::marks::Marks;
 use crate::small::{tightness, NO_MARGIN};
+use crate::view::View;
+
+/// What the header says after the wordmark under a dry run.
+const DRY_RUN: &str = "(dry run, nothing is written)";
 
 const WORDMARK: &str = "bamboozle";
-const RULE: &str = "─";
 const SPACE: &str = " ";
 const BETWEEN_KEYS: usize = 2;
 const SIDE: u16 = 2;
@@ -23,10 +27,10 @@ const ONE: u16 = 1;
 /// The widest the column gets, however wide the window.
 const WIDEST: u16 = 76;
 
-const LOOK: &str = "Look · 1 of 4";
-const CHOOSE: &str = "Choose · 2 of 4";
-const REVIEW: &str = "Review · 3 of 4";
-const APPLY: &str = "Apply · 4 of 4";
+const LOOK: &str = "Look 1 of 4";
+const CHOOSE: &str = "Choose 2 of 4";
+const REVIEW: &str = "Review 3 of 4";
+const APPLY: &str = "Apply 4 of 4";
 const RESULT: &str = "Result";
 const LOOKING: &str = "Let me look around...";
 const UPDATING: &str = "Updating Bambu Studio. You can leave this running.";
@@ -81,19 +85,20 @@ const PAGES: &[(State, &str, &str, &[&str])] = &[
 /// It answers the area left for the state's own part.
 /// `own` is the state's own sentence, when it has one, what will change,
 /// and whether there is something to write.
-pub(crate) fn chrome(state: State, own: (Option<String>, String, bool), frame: &mut Frame) -> Rect {
+pub(crate) fn chrome(view: &View, own: (Option<String>, String, bool), frame: &mut Frame) -> Rect {
     let (asked, change, writes) = own;
-    let Some((_, step, says, keys)) = PAGES.iter().find(|page| page.0 == state) else {
+    let (marks, tint) = (view.manner.marks, tint(view));
+    let Some((_, step, says, keys)) = PAGES.iter().find(|page| page.0 == view.state) else {
         return Rect::default();
     };
     let (column, says) = (column(frame), asked.unwrap_or(says.to_string()));
     let rows = rows(&says, column.width);
     let [header, _, sentence, body, rule, footer] = Layout::vertical(rows).areas(column);
-    frame.render_widget(Paragraph::new(WORDMARK), header);
-    frame.render_widget(right(step.to_string()), header);
+    frame.render_widget(Paragraph::new(wordmark(view)).style(tint), header);
+    frame.render_widget(right(step_of(step, marks)).style(tint), header);
     frame.render_widget(asking(says), sentence);
     frame.render_widget(Paragraph::new(change), footer);
-    frame.render_widget(Paragraph::new(ruled(rule)), rule);
+    frame.render_widget(Paragraph::new(ruled(rule, marks)), rule);
     frame.render_widget(right(offered(keys, writes)), footer);
     body
 }
@@ -140,6 +145,32 @@ fn bold() -> Style {
     Style::new().add_modifier(Modifier::BOLD)
 }
 
-fn ruled(across: Rect) -> String {
-    RULE.repeat(usize::from(across.width))
+/// The colour of the wordmark and the step, or none when the run goes
+/// without colour.
+fn tint(view: &View) -> Style {
+    if view.manner.plain {
+        return Style::new();
+    }
+    Style::new().fg(Color::Cyan)
+}
+
+/// The wordmark, which under a dry run says that nothing is written.
+fn wordmark(view: &View) -> String {
+    if view.manner.dry_run {
+        return format!("{WORDMARK} {DRY_RUN}");
+    }
+    WORDMARK.to_string()
+}
+
+/// The step's name and, when it is one of the numbered steps, which.
+fn step_of(step: &str, marks: Marks) -> String {
+    let Some((name, which)) = step.split_once(SPACE) else {
+        return step.to_string();
+    };
+    format!("{name} {} {which}", marks.mark(Mark::Dot))
+}
+
+fn ruled(across: Rect, marks: Marks) -> String {
+    let rule = marks.mark(Mark::Rule);
+    rule.repeat(usize::from(across.width))
 }

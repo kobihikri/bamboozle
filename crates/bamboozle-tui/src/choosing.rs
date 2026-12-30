@@ -1,20 +1,19 @@
 //! Choosing: families as headings with counts, their filaments as rows that
 //! tick, nozzle sizes on a ticked row, and the list narrowed by what is typed.
 
+use bamboozle_run::{Glyphs, Mark};
 use ratatui::layout::Rect;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 
 use crate::family::Family;
+use crate::marks::Marks;
 use crate::row::Row;
 use crate::small::{tightness, NO_UNTICKED};
 use crate::view::View;
 
-const HERE: &str = "›";
 const NOT_HERE: &str = " ";
-const TICKED: &str = "■";
-const UNTICKED: &str = "□";
 /// The nozzle size, in millimetres, that is on until the person picks another.
 const USUAL: f32 = 0.4;
 const NAME_WIDTH: usize = 28;
@@ -35,7 +34,8 @@ pub(crate) fn changes(view: &View) -> String {
     let rows = || view.families.iter().flat_map(|family| family.rows.iter());
     let adding = rows().filter(|row| wanted(row) && !row.installed).count();
     let removing = rows().filter(|row| row.installed && !wanted(row)).count();
-    let told = format!("{adding} to add · {removing} to remove");
+    let dot = view.manner.marks.mark(Mark::Dot);
+    let told = format!("{adding} to add {dot} {removing} to remove");
     let any = adding + removing != NOTHING;
     any.then_some(told).into_iter().collect()
 }
@@ -60,7 +60,13 @@ fn group(view: &View, numbered: (usize, &Family), room: (usize, bool)) -> Vec<(S
     let (place, family) = numbered;
     let rows: Vec<(String, bool)> = (family.rows.iter().enumerate())
         .filter(|(_, row)| shown(view, family, row))
-        .map(|(number, row)| line(row, view.cursor == (place, number), room.1))
+        .map(|(number, row)| {
+            line(
+                row,
+                view.cursor == (place, number),
+                (room.1, view.manner.marks),
+            )
+        })
         .collect();
     if rows.is_empty() && view.find.is_some() {
         return Vec::new();
@@ -93,30 +99,35 @@ fn heading(family: &Family, width: usize) -> String {
     format!("{NOT_HERE}{NOT_HERE}{name:<room$}{count}")
 }
 
-fn line(row: &Row, here: bool, roomy: bool) -> (String, bool) {
-    let cursor = if here { HERE } else { NOT_HERE };
-    let (tick, name) = (mark(wanted(row)), &row.name);
-    let sizes = sizes(row, roomy);
+fn line(row: &Row, here: bool, room: (bool, Marks)) -> (String, bool) {
+    let cursor = if here {
+        room.1.mark(Mark::Here)
+    } else {
+        NOT_HERE
+    };
+    let (tick, name) = (mark(wanted(row), room.1), &row.name);
+    let sizes = sizes(row, room);
     (format!("{cursor} {tick} {name:<NAME_WIDTH$}{sizes}"), here)
 }
 
 /// The nozzle sizes of a wanted row, the usual one on until another is
 /// picked; a row not wanted shows none.
 /// In a list narrower than the roomy one, the sizes that are off go too.
-fn sizes(row: &Row, roomy: bool) -> String {
+fn sizes(row: &Row, room: (bool, Marks)) -> String {
+    let (roomy, marks) = room;
     let usual = |size: &String| row.picked.is_empty() && size.parse() == Ok(USUAL);
     let on = |size: &String| row.picked.contains(size) || usual(size);
-    let each = |size: &String| format!("{} {size}", mark(on(size)));
+    let each = |size: &String| format!("{} {size}", mark(on(size), marks));
     let published = row.nozzles.iter().filter(|_| wanted(row));
     let published = published.filter(|size| roomy || on(size));
     let all: Vec<String> = published.map(each).collect();
     all.join("  ")
 }
 
-fn mark(on: bool) -> &'static str {
+fn mark(on: bool, marks: Marks) -> &'static str {
     if on {
-        TICKED
+        marks.mark(Mark::Ticked)
     } else {
-        UNTICKED
+        marks.mark(Mark::Unticked)
     }
 }
