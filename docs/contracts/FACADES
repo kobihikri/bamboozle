@@ -113,3 +113,5 @@ bamboozle-tui facade View
 bamboozle-run facade Task
 bamboozle-run facade Fate
 bamboozle-tui facade Call
+bamboozle-tui facade Family
+bamboozle-tui facade Row
