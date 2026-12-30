@@ -90,6 +90,11 @@ at most four keys on the right.
   a user ever removes something by reflex.)
 - **Bambu Studio open** is a waiting state on Review that re-checks, with
   the sentence "Please close it and I will carry on", never an exit.
+- **Whose files** (owner, 2026-12-30). Before any vendor's files move,
+  Look says one sentence, the same for every vendor: they are downloaded
+  from the manufacturer's own site and belong to the manufacturer. The
+  user picks whether bamboozle fetches them or they download the package
+  themselves and bamboozle imports it.
 - **Hosts before contact.** Look shows "bamboozle will contact: <hosts>.
   No account, no telemetry." Contacting an unlisted host is a failure.
 - **Progress.** A step under 150 ms shows only its finished sentence; a

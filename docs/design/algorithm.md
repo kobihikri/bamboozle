@@ -86,6 +86,18 @@ No transition reaches a write except Reviewing → Applying.
 | Face | announce, choose, review, show progress, show the result | the guided screen; plain lines | — |
 | Glyphs | the mark for each state | thirteen single-width marks; an ASCII twin | — |
 
+### How a vendor's files arrive (owner's ruling, 2026-12-30)
+
+A second port, Acquisition, with two strategies the user chooses between
+for any vendor: **Fetch** (the tool downloads from the manufacturer's
+site) and **Bring** (the tool points at the manufacturer's page, the user
+downloads in their browser, and the tool finds the package and imports
+from it). The tool never carries a vendor's files. Both strategies say
+the same sentence before anything moves, and it is one shared message,
+Polymaker's included: the files come from the manufacturer's own site
+and belong to the manufacturer. A Fetch the site refuses offers Bring
+instead of failing. Second vendor: eSUN (see `research.md`).
+
 A vendor is one Catalogue strategy and nothing else in the tool names a
 vendor. A new task (a new use case) is a new Main Algorithm over the same
 ports, wrapper and Face.
