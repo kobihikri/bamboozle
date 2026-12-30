@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_retry_applies_only_the_failed_changes",
+    "file": "crates/bamboozle-run/src/apply.rs",
+    "from": "let open = |place: &usize| walk.fates[*place] != Fate::Done;",
+    "to": "let open = |place: &usize| *place < walk.fates.len();"
+  },
+  {
+    "fixture": "stopping_finishes_the_change_in_flight_and_counts_the_rest_as_not_tried",
+    "file": "crates/bamboozle-run/src/apply.rs",
+    "from": "return Some(Event::Stopped);",
+    "to": "continue;"
+  }
+]

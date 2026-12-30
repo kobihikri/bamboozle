@@ -4,7 +4,7 @@ use bamboozle_run::{Fate, Outcome, State, Task, Verdict};
 
 use crate::states::{name_of, tick, two_offers, FIRST, SECOND};
 use crate::support::script::Script;
-use crate::support::script_studio::{APPLY, WRITE_FAILED};
+use crate::support::script_studio::{APPLY, VERIFY, WRITE_FAILED};
 
 const ONE: usize = 1;
 const BOTH: usize = 2;
@@ -21,6 +21,51 @@ fn first_fails() -> Script {
 /// How many changes of the outcome met one fate.
 fn met(outcome: &Outcome, fate: &Fate) -> usize {
     outcome.fates.iter().filter(|met| *met == fate).count()
+}
+
+/// The presets the writer was asked for, in the order it was asked.
+fn written(world: &Script) -> Vec<String> {
+    let said = world.said();
+    let pairs = said.windows(BOTH);
+    let asked = pairs.filter(|pair| pair[FIRST] == APPLY);
+    asked.map(|pair| pair[SECOND].clone()).collect()
+}
+
+// contract: RUN-14
+#[test]
+fn a_retry_applies_only_the_failed_changes() {
+    let world = first_fails();
+    world.verdicts.replace([Verdict::Approved].into());
+    world.retries.replace([true].into());
+
+    let outcome = world.run(&Task::default());
+
+    let (first, second) = (name_of(&world, FIRST), name_of(&world, SECOND));
+    assert_eq!(
+        written(&world),
+        [first.clone(), second.clone(), first.clone()]
+    );
+    assert_eq!(outcome.ended, State::Done);
+    assert_eq!(outcome.held, [first, second]);
+    assert!(outcome.failed.is_empty());
+}
+
+// contract: RUN-15
+#[test]
+fn stopping_finishes_the_change_in_flight_and_counts_the_rest_as_not_tried() {
+    let world = two_offers();
+    let both = [tick(FIRST), tick(SECOND)].concat();
+    world.choices.replace([both].into());
+    world.verdicts.replace([Verdict::Approved].into());
+    world.stops.replace([true].into());
+
+    let outcome = world.run(&Task::default());
+
+    let verified = world.said().iter().filter(|call| *call == VERIFY).count();
+    assert_eq!(written(&world), [name_of(&world, FIRST)]);
+    assert_eq!(outcome.fates, [Fate::Done, Fate::NotTried]);
+    assert!(outcome.failed.is_empty());
+    assert_eq!((verified, outcome.ended), (ONE, State::PartlyDone));
 }
 
 // contract: RUN-12

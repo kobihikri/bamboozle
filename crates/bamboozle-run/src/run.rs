@@ -24,6 +24,7 @@ const HANDLERS: &[(State, Handler)] = &[
     (State::Applying, apply),
     (State::Verifying, verify),
     (State::Failed, retry),
+    (State::PartlyDone, retry),
 ];
 
 /// What one state does to the walk, answering the event that moves it on.

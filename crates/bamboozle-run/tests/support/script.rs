@@ -41,6 +41,8 @@ pub struct Script {
     /// What the person says to each failure shown; none left means no. A
     /// missing Studio is there once the person has been asked.
     pub retries: RefCell<VecDeque<bool>>,
+    /// Whether the person stops the work, after each change; none left means no.
+    pub stops: RefCell<VecDeque<bool>>,
     /// Whether Studio runs, each time the run asks; none left means closed.
     pub running: RefCell<VecDeque<bool>>,
     /// The presets whose writing fails.

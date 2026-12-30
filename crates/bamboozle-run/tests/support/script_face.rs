@@ -31,6 +31,9 @@ impl Face for Script {
         self.note(CLOSE);
         !self.running.borrow().is_empty()
     }
+    fn stopped(&self) -> bool {
+        self.stops.borrow_mut().pop_front().unwrap_or(false)
+    }
     fn retry(&self, _reason: &str) -> bool {
         self.note(RETRY);
         self.retries.borrow_mut().pop_front().unwrap_or(false)

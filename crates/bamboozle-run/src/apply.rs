@@ -4,17 +4,23 @@ use crate::event::Event;
 use crate::fate::Fate;
 use crate::walk::Walk;
 
-/// Applying: asks the writer for each change of the plan the person
-/// approved, in the plan's order, and keeps what became of each. A change
-/// the writer refuses is kept with its reason and the others are still
-/// tried; a plan with no change asks the writer nothing.
+/// Applying: asks the writer for each change of the approved plan that is
+/// not done yet, in the plan's order, and keeps what became of each. A
+/// change the writer refuses is kept with its reason and the others are
+/// still tried. After each change the person may stop the work: the change
+/// in flight is finished and the rest stay not tried.
 pub(crate) fn apply(walk: &mut Walk) -> Option<Event> {
     let changes = walk.plan.changes.clone();
-    for (place, change) in changes.iter().enumerate() {
-        let asked = || walk.ports.writer.apply(&walk.studio, change);
+    let open = |place: &usize| walk.fates[*place] != Fate::Done;
+    let open: Vec<usize> = (usize::MIN..changes.len()).filter(open).collect();
+    for place in open {
+        let asked = || walk.ports.writer.apply(&walk.studio, &changes[place]);
         let written = call(walk.ports, Asked::Apply, asked);
         walk.fates[place] = written.map_or_else(Fate::Failed, |_| Fate::Done);
         fail(walk, place);
+        if walk.ports.face.stopped() {
+            return Some(Event::Stopped);
+        }
     }
     Some(Event::AllTried)
 }

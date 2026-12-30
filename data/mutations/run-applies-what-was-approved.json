@@ -8,8 +8,8 @@
   {
     "fixture": "the_writer_is_called_only_for_changes_the_face_approved",
     "file": "crates/bamboozle-run/src/apply.rs",
-    "from": "for (place, change) in changes.iter().enumerate() {",
-    "to": "for (place, change) in changes.iter().enumerate().rev() {"
+    "from": "let open: Vec<usize> = (usize::MIN..changes.len()).filter(open).collect();",
+    "to": "let open: Vec<usize> = (usize::MIN..changes.len()).rev().filter(open).collect();"
   },
   {
     "fixture": "an_empty_plan_is_never_applied",

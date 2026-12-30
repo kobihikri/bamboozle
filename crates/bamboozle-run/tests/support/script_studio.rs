@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use bamboozle_run::{Answer, Change, Files, Plan, PresetWriter, Record, Recorder, Refusal, Studio};
 
 use super::script::{refusal, Script, FOLDER, NO_AUDIT, NO_BYTES};
+use super::script_face::RETRY;
 
 pub const APPLY: &str = "writer.apply";
 pub const VERIFY: &str = "writer.verify";
@@ -19,7 +20,9 @@ pub fn change_name(change: &Change) -> &str {
 
 impl Script {
     fn fails(&self, change: &Change) -> bool {
-        self.failing.iter().any(|name| name == change_name(change))
+        let mended = self.said().iter().any(|call| call == RETRY);
+        let named = self.failing.iter().any(|name| name == change_name(change));
+        named && !mended
     }
 }
 
