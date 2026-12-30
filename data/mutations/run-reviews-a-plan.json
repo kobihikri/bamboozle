@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "going_back_from_review_returns_to_choosing_with_the_ticks_kept",
+    "file": "crates/bamboozle-run/src/review.rs",
+    "from": "Verdict::Back => Event::WentBack,",
+    "to": "Verdict::Back => Event::Quit,"
+  },
+  {
+    "fixture": "going_back_from_review_returns_to_choosing_with_the_ticks_kept",
+    "file": "crates/bamboozle-run/src/choose.rs",
+    "from": "walk.ticks = ticks;",
+    "to": "drop(ticks);"
+  },
+  {
+    "fixture": "a_run_left_at_review_ends_left_and_writes_nothing",
+    "file": "crates/bamboozle-run/src/review.rs",
+    "from": "Verdict::Quit => Event::Quit,",
+    "to": "Verdict::Quit => Event::Approved,"
+  }
+]

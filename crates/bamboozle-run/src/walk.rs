@@ -1,4 +1,8 @@
+use std::path::PathBuf;
+
 use crate::offer::Offer;
+use crate::package::Package;
+use crate::plan::Plan;
 use crate::ports::Ports;
 use crate::refusal::Refusal;
 use crate::state::State;
@@ -11,12 +15,20 @@ pub(crate) struct Walk<'a> {
     pub visited: Vec<State>,
     /// What failed, by name, with its reason.
     pub failed: Vec<(String, Refusal)>,
+    /// The folder holding the user's own filament presets.
+    pub folder: PathBuf,
+    /// Each vendor's package, in the order of the catalogues.
+    pub packages: Vec<Package>,
     /// What the vendors offer for the printers found.
     pub offers: Vec<Offer>,
+    /// The place of each offer's vendor among the catalogues.
+    pub owners: Vec<usize>,
     /// The presets this tool installed before the run.
     pub installed: Vec<String>,
     /// What the person ticked.
     pub ticks: Vec<Tick>,
+    /// What the ticks ask for, as the person last reviewed it.
+    pub plan: Plan,
 }
 
 impl<'a> Walk<'a> {
@@ -26,9 +38,13 @@ impl<'a> Walk<'a> {
             ports,
             visited: vec![State::Starting],
             failed: Vec::new(),
+            folder: PathBuf::new(),
+            packages: Vec::new(),
             offers: Vec::new(),
+            owners: Vec::new(),
             installed: Vec::new(),
             ticks: Vec::new(),
+            plan: Plan::default(),
         }
     }
 }

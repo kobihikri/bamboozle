@@ -3,6 +3,7 @@ use std::path::Path;
 use bamboozle_run::{Face, Offer, Outcome, Plan, Record, Tick, Verdict};
 
 use super::script::Script;
+use super::script_studio::change_name;
 
 pub const ANNOUNCE: &str = "face.announce";
 pub const CHOOSE: &str = "face.choose";
@@ -17,8 +18,10 @@ impl Face for Script {
         self.note(CHOOSE);
         self.choices.borrow_mut().pop_front()
     }
-    fn review(&self, _plan: &Plan, _folder: &Path) -> Verdict {
+    fn review(&self, plan: &Plan, _folder: &Path) -> Verdict {
         self.note(REVIEW);
+        let changes = plan.changes.iter().map(change_name);
+        changes.for_each(|name| self.note(name));
         let said = self.verdicts.borrow_mut().pop_front();
         said.unwrap_or(Verdict::Quit)
     }
