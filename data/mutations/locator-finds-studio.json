@@ -1,0 +1,44 @@
+[
+  {
+    "fixture": "the_locator_finds_studio_on_each_systems_layout",
+    "file": "crates/bamboozle-studio/src/locator.rs",
+    "from": "filaments: user_filament_dir(&self.data),",
+    "to": "filaments: self.data.clone(),"
+  },
+  {
+    "fixture": "the_locator_finds_studio_on_each_systems_layout",
+    "file": "crates/bamboozle-studio/src/locator.rs",
+    "from": "Ok((studio, weight(&settings(&self.data))))",
+    "to": "Ok((studio, NOTHING))"
+  },
+  {
+    "fixture": "no_studio_is_refused_naming_where_it_looked",
+    "file": "crates/bamboozle-studio/src/locator.rs",
+    "from": "if !self.data.is_dir() {",
+    "to": "if self.data.is_file() {"
+  },
+  {
+    "fixture": "no_studio_is_refused_naming_where_it_looked",
+    "file": "crates/bamboozle-studio/src/locator.rs",
+    "from": "let reason = format!(\"{NO_STUDIO} {}\", self.data.display());",
+    "to": "let reason = NO_STUDIO.to_string();"
+  },
+  {
+    "fixture": "the_printers_set_up_are_answered_with_their_nozzle_sizes",
+    "file": "crates/bamboozle-studio/src/locator.rs",
+    "from": "Some(known) => known.nozzles.extend(nozzles),",
+    "to": "Some(known) => known.nozzles = nozzles,"
+  },
+  {
+    "fixture": "the_printers_set_up_are_answered_with_their_nozzle_sizes",
+    "file": "crates/bamboozle-studio/src/locator.rs",
+    "from": "Ok((sized.iter().fold(Vec::new(), take), weight(&settings)))",
+    "to": "Ok((sized.iter().fold(Vec::new(), take), NOTHING))"
+  },
+  {
+    "fixture": "is_running_is_asked_fresh_each_time",
+    "file": "crates/bamboozle-studio/src/locator.rs",
+    "from": "Ok((self.process.running(), NOTHING))",
+    "to": "Ok((true, NOTHING))"
+  }
+]

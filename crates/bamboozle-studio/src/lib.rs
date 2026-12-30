@@ -32,6 +32,7 @@ pub use locate::{
     logged_in_folder, user_filament_dir, APP_SECTION, CONFIGURATION, FILAMENT_KIND, NOBODY_FOLDER,
     PRESET_FOLDER_KEY,
 };
+pub use locator::InstalledStudio;
 pub use mac_studio::MacStudio;
 pub use printers::configured_printers;
 pub use process::{while_closed, StudioProcess};
