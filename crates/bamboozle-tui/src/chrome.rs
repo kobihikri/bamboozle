@@ -4,8 +4,10 @@
 use bamboozle_run::State;
 use ratatui::layout::{Alignment, Constraint, Layout, Margin, Rect};
 use ratatui::style::{Modifier, Style};
-use ratatui::widgets::Paragraph;
+use ratatui::widgets::{Paragraph, Wrap};
 use ratatui::Frame;
+
+use crate::small::{tightness, NO_MARGIN};
 
 const WORDMARK: &str = "bamboozle";
 const RULE: &str = "─";
@@ -15,7 +17,11 @@ const SIDE: u16 = 2;
 const NONE: u16 = 0;
 const ONE_ROW: Constraint = Constraint::Length(1);
 const THE_REST: Constraint = Constraint::Min(NONE);
-const ROWS: [Constraint; 6] = [ONE_ROW, ONE_ROW, ONE_ROW, THE_REST, ONE_ROW, ONE_ROW];
+/// The header, a gap, the sentence, the state's own part, the rule, the keys.
+const ROW_COUNT: usize = 6;
+const ONE: u16 = 1;
+/// The widest the column gets, however wide the window.
+const WIDEST: u16 = 76;
 
 const LOOK: &str = "Look · 1 of 4";
 const CHOOSE: &str = "Choose · 2 of 4";
@@ -80,12 +86,12 @@ pub(crate) fn chrome(state: State, own: (Option<String>, String, bool), frame: &
     let Some((_, step, says, keys)) = PAGES.iter().find(|page| page.0 == state) else {
         return Rect::default();
     };
-    let column = frame.area().inner(Margin::new(SIDE, NONE));
-    let [header, _, sentence, body, rule, footer] = Layout::vertical(ROWS).areas(column);
+    let (column, says) = (column(frame), asked.unwrap_or(says.to_string()));
+    let rows = rows(&says, column.width);
+    let [header, _, sentence, body, rule, footer] = Layout::vertical(rows).areas(column);
     frame.render_widget(Paragraph::new(WORDMARK), header);
     frame.render_widget(right(step.to_string()), header);
-    let says = asked.unwrap_or(says.to_string());
-    frame.render_widget(Paragraph::new(says).style(bold()), sentence);
+    frame.render_widget(asking(says), sentence);
     frame.render_widget(Paragraph::new(change), footer);
     frame.render_widget(Paragraph::new(ruled(rule)), rule);
     frame.render_widget(right(offered(keys, writes)), footer);
@@ -98,6 +104,32 @@ fn offered(keys: &[&str], writes: bool) -> String {
     let kept = keys.iter().filter(|key| writes || **key != GO_AHEAD);
     let kept: Vec<&str> = kept.copied().collect();
     kept.join(&SPACE.repeat(BETWEEN_KEYS))
+}
+
+/// The one column: the window inside its margins, which go when the window
+/// is narrow, and never wider than the widest column.
+fn column(frame: &Frame) -> Rect {
+    let window = frame.area();
+    let keeps = tightness(window.width) < NO_MARGIN;
+    let side = [SIDE].into_iter().filter(|_| keeps).sum();
+    let inner = window.inner(Margin::new(side, NONE));
+    Rect {
+        width: inner.width.min(WIDEST),
+        ..inner
+    }
+}
+
+/// The rows of the column, the sentence as tall as its words need.
+fn rows(says: &str, wide: u16) -> [Constraint; ROW_COUNT] {
+    let long = u16::try_from(says.chars().count()).unwrap_or(u16::MAX);
+    let tall = long.div_ceil(wide.max(ONE)).max(ONE);
+    let sentence = Constraint::Length(tall);
+    [ONE_ROW, ONE_ROW, sentence, THE_REST, ONE_ROW, ONE_ROW]
+}
+
+/// The sentence: the only bold text, wrapped where the column ends.
+fn asking(says: String) -> Paragraph<'static> {
+    Paragraph::new(says).style(bold()).wrap(Wrap { trim: true })
 }
 
 fn right(text: String) -> Paragraph<'static> {

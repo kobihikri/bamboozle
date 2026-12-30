@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "every_state_fits_three_window_sizes_without_cutting_a_word",
+    "file": "crates/bamboozle-tui/src/chrome.rs",
+    "from": "width: inner.width.min(WIDEST),",
+    "to": "width: inner.width,"
+  },
+  {
+    "fixture": "narrowing_collapses_the_helper_the_changes_the_margin_then_the_sizes",
+    "file": "crates/bamboozle-tui/src/draw.rs",
+    "from": "let kept = goes.is_none_or(|(_, at)| tight < *at);",
+    "to": "let kept = goes.is_none_or(|(_, at)| tight <= *at);"
+  },
+  {
+    "fixture": "a_window_too_small_asks_for_a_larger_one",
+    "file": "crates/bamboozle-tui/src/small.rs",
+    "from": "window.width < NARROWEST || window.height < SHORTEST",
+    "to": "window.width < NARROWEST"
+  }
+]

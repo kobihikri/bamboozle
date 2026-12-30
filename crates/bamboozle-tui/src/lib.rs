@@ -10,6 +10,7 @@ mod family;
 mod looking;
 mod reviewing;
 mod row;
+mod small;
 mod view;
 
 pub use call::Call;

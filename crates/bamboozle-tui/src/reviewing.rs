@@ -3,7 +3,7 @@
 
 use ratatui::layout::Rect;
 use ratatui::text::Line;
-use ratatui::widgets::Paragraph;
+use ratatui::widgets::{Paragraph, Wrap};
 use ratatui::Frame;
 
 use crate::view::View;
@@ -35,7 +35,7 @@ pub(crate) fn reviewing(view: &View, body: Rect, frame: &mut Frame) {
     lines.push(String::new());
     lines.push(NOTHING_ELSE.to_string());
     let lines: Vec<Line> = lines.into_iter().map(Line::from).collect();
-    frame.render_widget(Paragraph::new(lines), body);
+    frame.render_widget(Paragraph::new(lines).wrap(Wrap { trim: false }), body);
 }
 
 /// Draws what is said while Bambu Studio is still open.

@@ -4,7 +4,7 @@
 
 use ratatui::layout::Rect;
 use ratatui::text::Line;
-use ratatui::widgets::Paragraph;
+use ratatui::widgets::{Paragraph, Wrap};
 use ratatui::Frame;
 
 use crate::applying::record;
@@ -20,7 +20,7 @@ pub(crate) fn ending(view: &View, body: Rect, frame: &mut Frame) {
         summary(view)
     };
     let lines: Vec<Line> = lines.into_iter().map(Line::from).collect();
-    frame.render_widget(Paragraph::new(lines), body);
+    frame.render_widget(Paragraph::new(lines).wrap(Wrap { trim: false }), body);
 }
 
 /// The counts, which add up, the totals, each failure, and the audit file.

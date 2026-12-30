@@ -8,6 +8,7 @@ use ratatui::Frame;
 
 use crate::family::Family;
 use crate::row::Row;
+use crate::small::{tightness, NO_UNTICKED};
 use crate::view::View;
 
 const HERE: &str = "›";
@@ -41,9 +42,10 @@ pub(crate) fn changes(view: &View) -> String {
 
 /// Draws the list, scrolled so the cursor's row is in view.
 pub(crate) fn choosing(view: &View, body: Rect, frame: &mut Frame) {
-    let width = usize::from(body.width);
+    let roomy = tightness(frame.area().width) < NO_UNTICKED;
+    let room = (usize::from(body.width), roomy);
     let entries: Vec<(String, bool)> = (view.families.iter().enumerate())
-        .flat_map(|numbered| group(view, numbered, width))
+        .flat_map(|numbered| group(view, numbered, room))
         .collect();
     let at = entries.iter().position(|(_, here)| *here);
     let below = (at.unwrap_or_default() + LAST_ROW).saturating_sub(usize::from(body.height));
@@ -54,16 +56,16 @@ pub(crate) fn choosing(view: &View, body: Rect, frame: &mut Frame) {
 
 /// One family's heading and the rows of it that show, each with whether the
 /// cursor is on it; nothing when a search leaves the family empty.
-fn group(view: &View, numbered: (usize, &Family), width: usize) -> Vec<(String, bool)> {
+fn group(view: &View, numbered: (usize, &Family), room: (usize, bool)) -> Vec<(String, bool)> {
     let (place, family) = numbered;
     let rows: Vec<(String, bool)> = (family.rows.iter().enumerate())
         .filter(|(_, row)| shown(view, family, row))
-        .map(|(number, row)| line(row, view.cursor == (place, number)))
+        .map(|(number, row)| line(row, view.cursor == (place, number), room.1))
         .collect();
     if rows.is_empty() && view.find.is_some() {
         return Vec::new();
     }
-    let mut all = vec![(heading(family, width), false)];
+    let mut all = vec![(heading(family, room.0), false)];
     all.extend(rows);
     all
 }
@@ -91,20 +93,22 @@ fn heading(family: &Family, width: usize) -> String {
     format!("{NOT_HERE}{NOT_HERE}{name:<room$}{count}")
 }
 
-fn line(row: &Row, here: bool) -> (String, bool) {
+fn line(row: &Row, here: bool, roomy: bool) -> (String, bool) {
     let cursor = if here { HERE } else { NOT_HERE };
     let (tick, name) = (mark(wanted(row)), &row.name);
-    let sizes = sizes(row);
+    let sizes = sizes(row, roomy);
     (format!("{cursor} {tick} {name:<NAME_WIDTH$}{sizes}"), here)
 }
 
 /// The nozzle sizes of a wanted row, the usual one on until another is
 /// picked; a row not wanted shows none.
-fn sizes(row: &Row) -> String {
+/// In a list narrower than the roomy one, the sizes that are off go too.
+fn sizes(row: &Row, roomy: bool) -> String {
     let usual = |size: &String| row.picked.is_empty() && size.parse() == Ok(USUAL);
     let on = |size: &String| row.picked.contains(size) || usual(size);
     let each = |size: &String| format!("{} {size}", mark(on(size)));
     let published = row.nozzles.iter().filter(|_| wanted(row));
+    let published = published.filter(|size| roomy || on(size));
     let all: Vec<String> = published.map(each).collect();
     all.join("  ")
 }

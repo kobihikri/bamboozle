@@ -2,8 +2,8 @@
   {
     "fixture": "every_state_shows_the_wordmark_its_step_and_one_sentence",
     "file": "crates/bamboozle-tui/src/chrome.rs",
-    "from": "frame.render_widget(Paragraph::new(says).style(bold()), sentence);",
-    "to": "frame.render_widget(Paragraph::new(says), sentence);"
+    "from": "Paragraph::new(says).style(bold()).wrap(Wrap { trim: true })",
+    "to": "Paragraph::new(says).wrap(Wrap { trim: true })"
   },
   {
     "fixture": "no_state_shows_more_than_four_hints_or_a_second_rule",
