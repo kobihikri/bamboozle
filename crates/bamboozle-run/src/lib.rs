@@ -39,6 +39,7 @@ mod state;
 mod studio;
 mod task;
 mod tick;
+mod trace;
 mod verdict;
 mod verify;
 mod wait;

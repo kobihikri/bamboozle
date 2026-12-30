@@ -34,7 +34,12 @@ impl PresetWriter for Script {
         if self.fails(change) {
             return Err(refusal(WRITE_FAILED));
         }
-        Ok((Files::default(), NO_BYTES))
+        let name = change_name(change);
+        let placed = Files {
+            created: vec![PathBuf::from(FOLDER).join(name)],
+            ..Files::default()
+        };
+        Ok((placed, name.len() as u64))
     }
     fn verify(&self, _studio: &Studio, plan: &Plan) -> Answer<Vec<bool>> {
         self.note(VERIFY);

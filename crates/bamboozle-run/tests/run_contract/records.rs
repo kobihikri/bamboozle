@@ -1,10 +1,13 @@
 //! What a run records of its calls: clauses RUN-9 to RUN-11, CLK-1 and CLK-2.
 
-use bamboozle_run::{Record, State, Task, Verdict};
+use std::path::PathBuf;
+
+use bamboozle_run::{Files, Record, State, Task, Verdict};
 
 use crate::states::{tick, two_offers, FIRST};
 use crate::support::script::{self, Script, STEP};
-use crate::support::script_vendor::{PACKAGE, PACKAGE_BYTES};
+use crate::support::script_studio::APPLY;
+use crate::support::script_vendor::{HOST, PACKAGE, PACKAGE_BYTES};
 
 /// The count of calls made once the first has been.
 const FIRST_CALL: usize = 1;
@@ -88,6 +91,27 @@ fn a_record_carries_the_clocks_microseconds_and_the_calls_bytes() {
     let fetched = kept.iter().find(|record| spelled(record) == PACKAGE);
     assert!(kept.iter().all(|record| record.micros == STEP));
     assert_eq!(fetched.map(|record| record.bytes), Some(PACKAGE_BYTES));
+}
+
+// contract: RUN-17
+#[test]
+fn a_record_carries_what_its_call_touched() {
+    let world = whole_run();
+
+    let kept = world.kept.borrow();
+    let of = |call: &str| kept.iter().find(|record| spelled(record) == call);
+    let fetched = of(PACKAGE).cloned().unwrap_or_default();
+    let wrote = of(APPLY).cloned().unwrap_or_default();
+    let placed = |file: &PathBuf| file.starts_with(script::FOLDER);
+    assert_eq!(fetched.source, HOST);
+    assert_eq!(fetched.files, Files::default());
+    assert_eq!(wrote.destination, script::FOLDER);
+    assert!(wrote.files.created.iter().any(placed));
+    assert!(wrote.bytes > script::NO_BYTES);
+    assert_eq!(
+        (wrote.written, fetched.written),
+        (wrote.bytes, script::NO_BYTES)
+    );
 }
 
 // contract: RUN-10

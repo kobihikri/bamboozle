@@ -21,6 +21,7 @@ Each clause names, in brackets, the ledger step whose tests hold it.
 - **RUN-9** (run-records-every-call) Every call the run makes to a port leaves exactly one record with the recorder, in call order, naming the port, the operation and the strategy.
 - **RUN-10** (run-records-every-call) A record carries the microseconds between two readings of the clock port and the bytes the call reported; a failed call is recorded as failed with its reason and zero bytes.
 - **RUN-11** (run-records-every-call) The face is shown each record as it is made, so progress and audit are the same facts.
+- **RUN-17** (record-carries-what-a-call-touched) A record carries what its call touched, as the answer states it: where the bytes came from, where they went, how many of them were written, and the files created, changed and removed; a call that wrote nothing carries no file and no written byte.
 - **RUN-12** (run-reconciles-its-result) The outcome counts planned, done, failed and not tried, and the four always reconcile: done + failed + not tried = planned.
 - **RUN-13** (run-reconciles-its-result) One failed change does not stop the others; the outcome's state is PartlyDone and names each failure with its reason.
 - **RUN-14** (run-reconciles-its-result) A retry from PartlyDone applies only the failed changes, and done changes are kept.

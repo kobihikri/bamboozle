@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "a_record_carries_what_its_call_touched",
+    "file": "crates/bamboozle-run/src/trace.rs",
+    "from": "record.source = self.source.clone();",
+    "to": "drop(record);"
+  },
+  {
+    "fixture": "a_record_carries_what_its_call_touched",
+    "file": "crates/bamboozle-run/src/trace.rs",
+    "from": "record.files = self.clone();",
+    "to": "record.files = Files::default();"
+  },
+  {
+    "fixture": "a_record_carries_what_its_call_touched",
+    "file": "crates/bamboozle-run/src/trace.rs",
+    "from": "record.written = record.bytes;",
+    "to": "record.written = u64::MIN;"
+  },
+  {
+    "fixture": "a_record_carries_what_its_call_touched",
+    "file": "crates/bamboozle-run/src/trace.rs",
+    "from": "record.destination = folder.map(shown).unwrap_or_default();",
+    "to": "record.destination = String::new();"
+  }
+]

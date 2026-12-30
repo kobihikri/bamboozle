@@ -48,7 +48,7 @@ fn audit(case: &str, begun: u64) -> (AuditFile, PathBuf) {
 /// One call that answered, moving some bytes.
 fn answered(operation: &'static str) -> Record {
     let (port, strategy, answered) = ("writer", "folder", true);
-    let (micros, bytes, reason) = (TOOK, FIRST_RUN, None);
+    let (micros, bytes) = (TOOK, FIRST_RUN);
     Record {
         port,
         operation,
@@ -56,7 +56,7 @@ fn answered(operation: &'static str) -> Record {
         micros,
         bytes,
         answered,
-        reason,
+        ..Record::default()
     }
 }
 
