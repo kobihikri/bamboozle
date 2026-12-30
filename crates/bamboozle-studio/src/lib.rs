@@ -41,6 +41,7 @@ pub use mac_studio::MacStudio;
 pub use printers::configured_printers;
 pub use process::{while_closed, StudioProcess};
 pub use record::InstallRecord;
+pub use recorder::AuditFile;
 pub use removal::removed;
 pub use system_tool::SystemTool;
 pub use writer::FolderWriter;

@@ -1,0 +1,44 @@
+[
+  {
+    "fixture": "each_record_is_one_line_in_the_order_kept",
+    "file": "crates/bamboozle-studio/src/recorder.rs",
+    "from": "let mut file = options.create(true).append(true).open(&self.file)?;",
+    "to": "let mut file = options.create(true).write(true).truncate(true).open(&self.file)?;"
+  },
+  {
+    "fixture": "each_record_is_one_line_in_the_order_kept",
+    "file": "crates/bamboozle-studio/src/recorder.rs",
+    "from": "line.push(LINE_END);",
+    "to": "drop(LINE_END);"
+  },
+  {
+    "fixture": "a_line_carries_every_field_of_the_record",
+    "file": "crates/bamboozle-studio/src/recorder.rs",
+    "from": "let outcome = OUTCOMES[usize::from(record.answered)];",
+    "to": "let outcome = OUTCOMES[usize::from(!record.answered)];"
+  },
+  {
+    "fixture": "a_line_carries_every_field_of_the_record",
+    "file": "crates/bamboozle-studio/src/recorder.rs",
+    "from": "let reason = record.reason.as_deref().unwrap_or_default();",
+    "to": "let reason = OUTCOMES[usize::MIN];"
+  },
+  {
+    "fixture": "what_was_installed_survives_across_runs",
+    "file": "crates/bamboozle-studio/src/recorder.rs",
+    "from": "let file = studio.data.join(&self.installs);",
+    "to": "let file = studio.filaments.join(&self.installs);"
+  },
+  {
+    "fixture": "what_was_installed_survives_across_runs",
+    "file": "crates/bamboozle-studio/src/recorder.rs",
+    "from": "Ok((InstallRecord::at(&file).names(), read.unwrap_or_default()))",
+    "to": "Ok((InstallRecord::at(&file).names(), u64::MIN))"
+  },
+  {
+    "fixture": "nothing_personal_is_recorded_beyond_paths",
+    "file": "crates/bamboozle-studio/src/recorder.rs",
+    "from": "const FIELDS: &str = \"sequence time port operation strategy micros bytes outcome reason\";",
+    "to": "const FIELDS: &str = \"host sequence time port operation strategy micros bytes outcome\";"
+  }
+]

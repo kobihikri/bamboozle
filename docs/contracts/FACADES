@@ -120,3 +120,4 @@ bamboozle-cli facade Flags
 bamboozle-studio facade InstalledStudio
 bamboozle-studio facade FolderWriter
 bamboozle-studio facade DryRun
+bamboozle-studio facade AuditFile
