@@ -49,7 +49,7 @@ const PAGES: &[(State, &str, &str, &[&str])] = &[
         State::Choosing,
         CHOOSE,
         "Which filaments do you want?",
-        &["space tick", "enter review", "/ find", "? keys"],
+        &["space tick", "enter review", "/ find", QUIT],
     ),
     (
         State::Reviewing,

@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "choosing_offers_only_the_keys_that_are_heard",
+    "file": "crates/bamboozle-tui/src/chrome.rs",
+    "from": "\"/ find\", QUIT],",
+    "to": "\"/ find\", BACK],"
+  }
+]

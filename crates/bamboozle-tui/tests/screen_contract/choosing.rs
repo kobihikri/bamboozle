@@ -19,6 +19,11 @@ const LAST: usize = 39;
 /// What the sentence begins with while the person finds, and what they typed.
 const FINDING: &str = "Find:";
 const TYPED: &str = "shi";
+/// The first key the footer offers while choosing, the word of the last,
+/// and the mark of a key nothing hears.
+const TICKS: &str = "space";
+const LEAVES: &str = "quit";
+const UNHEARD: char = '?';
 
 /// A filament the vendor publishes for two nozzle sizes, not yet touched.
 fn row(name: &str) -> Row {
@@ -144,4 +149,15 @@ fn choosing_shows_what_was_typed_to_find() {
 
     assert!(line_with(&finding, FINDING).ends_with(TYPED));
     assert!(line_with(&all, FINDING).is_empty());
+}
+
+// contract: SCR-23
+#[test]
+fn choosing_offers_only_the_keys_that_are_heard() {
+    let view = choosing(vec![family(RIGID, true, vec![row(MATTE)])]);
+
+    let footer = line_with(&view, TICKS);
+
+    assert!(footer.ends_with(LEAVES), "the way out is offered: {footer}");
+    assert!(!footer.contains(UNHEARD), "no key nothing hears: {footer}");
 }
