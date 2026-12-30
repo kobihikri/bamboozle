@@ -11,8 +11,7 @@
 
 <p align="center">
   <a href="#install">Install</a> ·
-  <a href="#use">Use</a> ·
-  <a href="#the-tedious-way-and-the-fast-way">Why</a> ·
+  <a href="#use-cases">Use cases</a> ·
   <a href="#how-it-behaves">How it behaves</a> ·
   <a href="#what-is-proven-and-where">What is proven</a>
 </p>
@@ -24,14 +23,8 @@ Bambu Lab printers. It takes the repetitive jobs in the Bambu ecosystem and
 does them for you, the way the vendors meant them to be done: with the
 materials they publish, in the places their software already looks.
 
-Its first job is filament profiles. Polymaker publishes a tuned profile for
-each of its filaments and each printer. `bamboozle` lists them for the
-printers you own, and installs the ones you tick as **real custom filaments**
-in Bambu Studio, each carrying the vendor's own values.
-
-<p align="center">
-  <img src="assets/demo-fast.gif" alt="Install bamboozle, run it, tick PolyLite PLA, press enter, and Bambu Studio lists it as a custom filament with Polymaker's values" width="100%">
-</p>
+It grows one use case at a time. The first is
+[importing vendor filament profiles](#import-vendor-filament-profiles).
 
 ## Install
 
@@ -74,7 +67,30 @@ Or build it yourself: `cargo install --path crates/bfi-cli`.
 
 </details>
 
-## Use
+## Use cases
+
+Each use case is one tedious job, done for you. More use cases will follow.
+
+### Import vendor filament profiles
+
+Polymaker publishes a tuned profile for each of its filaments and each
+printer. `bamboozle` lists them for the printers you own, and installs the
+ones you tick as **custom filaments** in Bambu Studio, each carrying the
+vendor's own values.
+
+<p align="center">
+  <a href="https://github.com/kobihikri/bamboozle/releases/download/v0.4.1/demo-filament-import.mp4"><img src="assets/demo-filament-import.webp" alt="Side by side: three Polymaker filaments put into Bambu Studio by hand in nine steps, and with bamboozle in four. Both end with the same vendor values in Studio." width="100%"></a>
+</p>
+
+<p align="center"><sub>
+Recorded on a fresh Ubuntu machine with Bambu Studio 02.09.02.65 and
+bamboozle 0.4.1. Both sides play at twice the speed, and the slow side at
+eight times once the fast one is done. Studio's own start-up is cut from both
+alike. The install is shown but not timed.
+<a href="https://github.com/kobihikri/bamboozle/releases/download/v0.4.1/demo-filament-import.mp4">Watch it in full quality.</a>
+</sub></p>
+
+#### Use it
 
 Close Bambu Studio, then:
 
@@ -98,11 +114,14 @@ Open Bambu Studio again. The filaments you ticked are in its filament list
 under **Custom**, ready to slice with and to assign to a printer slot. Run
 `bamboozle` again and untick one to remove it.
 
-### What you get: a real custom filament
+While it works it says what it is doing: fetching the list, how many
+filaments it found, each one as it is downloaded, and a closing line such as
+`Done: 3 installed, 0 removed`.
 
-A filament `bamboozle` installs is not a shortcut to a generic profile. It is
-a standalone custom filament, the same kind Bambu Studio makes when you
-create one by hand:
+#### What you get: a custom filament
+
+A filament `bamboozle` installs is a standalone custom filament, the same
+kind Bambu Studio makes when you create one by hand:
 
 - **The vendor's own values.** Nozzle and bed temperatures, flow ratio,
   volumetric speed, pressure advance, density, cooling: every setting the
@@ -115,14 +134,18 @@ create one by hand:
 - **Kept by Studio.** It survives a restart, and Studio syncs it to your
   account like any filament you made yourself.
 
-## The tedious way and the fast way
+#### By hand, and with bamboozle
 
-| | The tedious way | The fast way |
+Importing the vendor's files by hand works, and ends with the same vendor
+name and the same values in Studio. What `bamboozle` saves you is the steps.
+
+| | By hand | With bamboozle |
 |---|---|---|
-| Find the profile | Open the vendor's preset site, pick the filament, the printer and the slicer | `bamboozle` lists them for the printers you already have |
-| Get it | Download a file for each filament and each printer | Tick a box |
-| Put it in Studio | File → Import → Import Configs, choose the file, once per file | Press <kbd>enter</kbd> |
-| What you end up with | A preset that leans on a system preset | A standalone custom filament with the vendor's values |
+| Find the profiles | Open the vendor's preset site, choose your slicer and your printer, find each filament | `bamboozle` lists them for the printers you already have |
+| Get them | Tick each one and download an archive, past two notices | Tick a box |
+| Put them in Studio | Open Studio, File → Import → Import Configs, point it at the archive, restart Studio | Press <kbd>enter</kbd> |
+| Steps, as filmed | Nine | Four, counting "open Studio and look" |
+| What you end up with | The vendor's values under the vendor's name, in a preset that inherits from one of Bambu's | The same values under the same name, in a filament that stands alone |
 | Change your mind | Find each preset in Studio and delete it | Untick the box |
 
 ## How it behaves
@@ -200,8 +223,12 @@ This project says only what it has seen.
   open. Against a scratch folder holding that Studio's system profiles, 0.2.0
   listed the catalogue, installed one filament and removed it. Not yet seen
   there: the checkbox screen of 0.3.0, and the filament in Studio's own list.
-- **Linux.** It builds and its tests pass in the release workflow. It has not
-  been run against a Studio there.
+- **Linux (Ubuntu 24.04), real Bambu Studio 02.09.02.65.** The released
+  0.4.1, installed with the one-line installer, installed three Polymaker
+  filaments; Studio listed them under Custom with vendor Polymaker, flow
+  ratio 0.96 and density 1.17 for PolyLite PLA; unticking one removed it.
+  That run is the film above. Studio was not signed in, so nothing is known
+  there about syncing.
 - **Good to know.** `--restart` exists for macOS only; elsewhere close Studio
   yourself. If Studio has never been started it has no system profiles in its
   data folder yet: start it once.

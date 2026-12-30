@@ -59,17 +59,12 @@ download() {
   sleep 3
 }
 
-unpack() {
+open_studio() {
   xdotool search --name 'Mozilla Firefox' windowminimize
-  terminal
-  say 'cd Downloads && unzip polymaker-presets-3.zip'; sleep 0.6
-  xdotool key Return
-  sleep 3
+  studio
 }
 
 open_import() {
-  xdotool search --name Terminal windowminimize
-  studio
   press 355 194
   sleep 0.8
   press 370 373
@@ -79,10 +74,12 @@ open_import() {
   sleep 1.5
 }
 
-choose_files() {
-  press 750 210
-  xdotool keydown shift; press 750 258; xdotool keyup shift
-  press 1460 926
+# Studio reads the vendor's archive as it was downloaded, so nothing is
+# unpacked: the archive is named in the dialog's own location field.
+choose_archive() {
+  xdotool key ctrl+l; sleep 0.8
+  say '~/Downloads/polymaker-presets-3.zip'; sleep 0.8
+  xdotool key Return
   await 'Import result'
   sleep 2.5
   press 1215 580
@@ -112,17 +109,17 @@ tick_three
 shot L5
 download
 
-# shot L6: unpack the archive
+# shot L6: open Bambu Studio
 shot L6
-unpack
+open_studio
 
 # shot L7: open Studio's own import
 shot L7
 open_import
 
-# shot L8: choose the three files; Studio reports the result
+# shot L8: choose the downloaded archive; Studio reports the result
 shot L8
-choose_files
+choose_archive
 
 # shot L9: restart Studio, as the vendor's notice asks, and find the filaments
 shot L9

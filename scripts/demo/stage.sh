@@ -19,5 +19,5 @@ done
 
 # The guest's clock stopped at the snapshot; the vendor's site needs it right.
 ssh -J bigone "demo@$GUEST" "sudo date -s @$(date +%s)" < /dev/null
-scp -q -J bigone lib.sh take-fast.sh take-tedious.sh "demo@$GUEST:takes/"
+scp -q -J bigone lib.sh take-fast.sh take-tedious.sh edit.sh "demo@$GUEST:takes/"
 echo "staged: $GUEST"

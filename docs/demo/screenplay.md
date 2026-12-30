@@ -83,7 +83,7 @@ retake starts from the same state:
 | bamboozle | not installed (the install is part of the film) |
 | Windows | every recorded window is placed at exactly 1280×720, centred |
 
-The three filaments: **PolyLite PLA**, **PolyLite PETG**, **PolyTerra PLA**
+The three filaments: **PolyLite PLA**, **PolyMax PETG**, **PolyTerra PLA**
 (common, recognisable, adjacent enough in the list to keep cursor travel short).
 
 ## How it is recorded
@@ -152,11 +152,11 @@ Left pane, the tedious way. Nine steps:
 | L1 | Edge, empty tab | Address typed: `presets.polymaker.com` | Open the vendor's preset site |
 | L2 | Site, slicer chooser | Choose BambuStudio | Pick your slicer |
 | L3 | Site, printer filter | Choose H2C | Pick your printer |
-| L4 | Preset table | Scroll, tick PolyLite PETG, PolyLite PLA, PolyTerra PLA | Find and tick each filament |
+| L4 | Preset table | Scroll, tick PolyLite PLA, PolyMax PETG, PolyTerra PLA | Find and tick each filament |
 | L5 | Site's restart notice, then Edge's download bubble | "Download Selected", Continue; the zip appears in Downloads | Download |
-| L6 | File Explorer, Downloads | Right-click the zip, Extract All | Unpack |
+| L6 | Bambu Studio starting | Start Bambu Studio (it reads the archive as downloaded, so nothing is unpacked) | Open Bambu Studio |
 | L7 | Bambu Studio, new project | File → Import → Import Configs | Open Studio's import |
-| L8 | File dialog | Select the three `.json` files, Open; Studio's result message | Choose the files |
+| L8 | File dialog | Name the downloaded archive, Open; Studio's result message | Point it at the download |
 | L9 | Bambu Studio | Quit and start again (the vendor's own notice asks for it); open the filament list | Restart Studio |
 
 Right pane, the fast way. Three steps:
@@ -213,9 +213,9 @@ film.
 
 | File | Use | Format | Budget |
 |---|---|---|---|
-| `assets/demo.webp` (fallback `assets/demo.gif`) | Plays inline at the top of the README | 960×540, 12 fps, looped, palette tuned for dark UI | under 4 MB |
-| `assets/demo-poster.png` | Still frame for link previews and the release page | 1280×720 | under 200 kB |
-| `bamboozle-demo.mp4` attached to the GitHub release | Full quality, linked under the animation as "Watch in full quality" | 1920×1080, H.264, 30 fps, no audio, fast-start | under 8 MB |
+| `assets/demo-filament-import.webp` | Plays inline at the top of the README | 960×540, 12 fps, looped, palette tuned for dark UI | under 4 MB |
+| `assets/demo-filament-import-poster.png` | Still frame for link previews and the release page | 1280×720 | under 200 kB |
+| `demo-filament-import.mp4` attached to the GitHub release | Full quality, linked under the animation as "Watch in full quality" | 1920×1080, H.264, 30 fps, no audio, fast-start | under 8 MB |
 
 The current `assets/demo-fast.gif` is replaced, not kept beside the new one.
 
@@ -223,29 +223,29 @@ Checks before it is published: the animation is watched once at README
 width on GitHub in light and dark themes; every caption is read against its
 shot; file sizes are measured and quoted.
 
-## Where the work stands (2026-12-30, after the first scripted dry run)
+## What was recorded (2026-12-30)
 
-- `scripts/demo/lib.sh`, `stage.sh` and `take-fast.sh` exist. A dry run of
-  the fast take on the recorder went through install, the checkbox screen,
-  three ticks and three `installed:` lines in 63 seconds. `take-tedious.sh`
-  is a stub.
-- The filaments are PolyLite PLA (row 30), PolyMax PETG (row 41) and
-  PolyTerra PLA (row 45); Polymaker has no PolyLite PETG for the H2C.
-- To fix in the fast take: Studio opens on its Home page with online models
-  (noise). Keep the terminal above it while it loads, then show it already on
-  the Prepare tab; the Prepare tab is at about x=456, y=228 inside the
-  1280×720 window (add 320, 180 for the screen). The dry run left the three
-  filaments installed and a Studio running; `stage.sh` resets that.
-- The owner, watching the dry run, asked for three changes to the tool
-  itself BEFORE the film is recorded, each to be a ledger step placed before
-  `demo-film-is-recorded` (draft request: `target/req/ux.json`; each needs
-  its failing test file first, or the ledger refuses the step):
-  1. progress reporting: "fetching the vendor's list", each filament as it
-     is installed or removed, a closing summary;
-  2. a laid-out checkbox screen: aligned columns, header row, indentation;
-  3. a welcome banner and visual styling (colour for cursor row and ticks,
-     a styled key line).
-  Then a release (0.4.0) so the film installs the improved tool.
+The film in the README is cut by `scripts/demo/edit.sh` from one take of
+each way, recorded on the recorder machine from its clean state with
+bamboozle 0.4.1 and Bambu Studio 02.09.02.65.
+
+- The filaments are PolyLite PLA, PolyMax PETG and PolyTerra PLA; Polymaker
+  has no PolyLite PETG for the H2C.
+- Bambu Studio imports Polymaker's archive as it is downloaded, so the manual
+  way has no unpack step: its sixth step is opening Bambu Studio, its eighth
+  pointing the import at the archive. Nine steps by hand; four with the tool,
+  counting "open Bambu Studio and look".
+- Studio's loading is cut from both sides alike, and neither clock counts
+  it. Both sides play at twice the speed; once the fast side is done, the
+  rest of the slow side plays at eight times, and says so on screen.
+- The clocks stop at 1:48 by hand and 0:29 with the tool.
+- Act 3 says what Studio really shows: the same vendor, flow ratio and
+  density either way. The film's claim is the number of steps and the time.
+- Measured: the animation is 923,622 bytes, the poster 53,979 bytes, the
+  full film 2,401,589 bytes and 50 seconds long.
+- Not done from the plan above: three takes of each side (one clean take of
+  each was used), the step counter drawn as "n of m", the ringed values in
+  Act 3, and the end card's install line.
 
 ## What has to be true first
 

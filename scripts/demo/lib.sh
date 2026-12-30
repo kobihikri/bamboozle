@@ -81,9 +81,9 @@ framed() {
 # terminal: open the take's terminal in large type at a known place, and
 # wait for it.
 terminal() {
-  xterm -fs 28 -geometry 90x22 > /dev/null 2>&1 < /dev/null &
+  xterm -fs 24 -geometry 88x22 > /dev/null 2>&1 < /dev/null &
   await Terminal
-  wmctrl -r Terminal -e 0,160,120,-1,-1
+  wmctrl -r Terminal -e 0,100,90,-1,-1
   sleep 1
 }
 

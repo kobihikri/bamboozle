@@ -38,6 +38,7 @@ change_mind() {
   quit_studio
   xdotool search --name Terminal windowactivate
   sleep 1
+  shot D2
   run_it
   keys 29 Down; sleep 0.6; xdotool key space; sleep 1
   xdotool key Return

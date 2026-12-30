@@ -15,7 +15,7 @@ ANIMATION=assets/demo-filament-import.webp
 POSTER=assets/demo-filament-import-poster.png
 within "$ANIMATION" 4194304 200000
 within "$POSTER" 204800 10000
-head -c 12 "$ANIMATION" | grep -q 'WEBP' || fail "$ANIMATION is not a WebP file"
-head -c 4 "$POSTER" | grep -q 'PNG' || fail "$POSTER is not a PNG file"
+head -c 12 "$ANIMATION" | LC_ALL=C grep -aq 'WEBP' || fail "$ANIMATION is not a WebP file"
+head -c 4 "$POSTER" | LC_ALL=C grep -aq 'PNG' || fail "$POSTER is not a PNG file"
 [ ! -e assets/demo-fast.gif ] || fail "the superseded clip assets/demo-fast.gif is still here"
 echo "demo-assets: animation and poster present and within budget"
