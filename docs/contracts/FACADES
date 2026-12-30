@@ -1,6 +1,6 @@
 # What each crate may export. "<crate> <kind> <item>".
 # facade: an entry with a contract under docs/contracts/, the only thing a test may reach.
-# legacy: an export that predates the contracts. It may only be removed, never added.
+# legacy: an export that predates the contracts. There is none, and the build refuses one.
 # Held by scripts/check-facades.sh.
 
 bamboozle-cli facade main

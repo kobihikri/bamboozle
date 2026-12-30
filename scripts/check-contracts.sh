@@ -4,7 +4,8 @@
 #   check-contracts.sh          every facade's contract is written, every clause id is
 #                               unique, and every clause is cited by a test or still
 #                               owed by a ledger step that is not done
-#   check-contracts.sh --tests  also: every test file cites a clause, and no export
+#   check-contracts.sh --tests  also: every test file cites a clause, the build runs
+#                               this very mode, and no export
 #                               that predates the contracts is left
 set -eu
 cd "$(dirname "$0")/.."
@@ -123,6 +124,10 @@ if [ -n "$stale" ]; then
 fi
 
 if [ "$mode" = "--tests" ]; then
+  if ! grep -q "scripts/check-contracts.sh --tests" crates/bamboozle-guard/build.rs; then
+    echo "check-contracts: the build does not run this check with --tests, so a new entry on either list would not fail it"
+    failed=1
+  fi
   if [ -s target/contract-legacy.txt ]; then
     echo "check-contracts: $(grep -c . target/contract-legacy.txt) test files that predate the contracts are still listed in $LEGACY"
     failed=1

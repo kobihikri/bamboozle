@@ -1,5 +1,3 @@
 # Test files that predate the contracts. One path a line.
-# Each is moved onto contract clauses or removed as its code comes under a facade.
-# This list may only shrink: scripts/check-contracts.sh refuses a new line that is not needed
-# and a line whose file is gone or now stands on contracts.
-
+# There is none, and there may be none: the build runs scripts/check-contracts.sh --tests,
+# which refuses any line here.

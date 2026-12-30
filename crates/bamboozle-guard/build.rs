@@ -21,7 +21,7 @@ const WATCHED: [&str; 6] = [
 ];
 const GUARDRAILS: [&str; 4] = [
     "scripts/check-facades.sh",
-    "scripts/check-contracts.sh",
+    "scripts/check-contracts.sh --tests",
     "scripts/check-quality.sh",
     "scripts/check-strategies.sh",
 ];
@@ -46,10 +46,11 @@ fn guarded(root: &Path) -> bool {
     GUARDRAILS.iter().all(|guardrail| held(root, guardrail))
 }
 
-/// Runs one guardrail from the repository's root and says what it refused.
+/// Runs one guardrail, a script and the words it takes, from the repository's
+/// root and says what it refused.
 fn held(root: &Path, guardrail: &str) -> bool {
     let ran = Command::new(SHELL)
-        .arg(guardrail)
+        .args(guardrail.split_whitespace())
         .current_dir(root)
         .output();
     let refused = match &ran {
