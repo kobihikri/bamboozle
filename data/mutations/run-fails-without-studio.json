@@ -1,8 +1,8 @@
 [
   {
     "fixture": "a_run_whose_locator_finds_no_studio_ends_failed_with_its_reason",
-    "file": "crates/bamboozle-run/src/run.rs",
-    "from": "Err(refusal) => refusal,",
-    "to": "Err(_) => unwritten(),"
+    "file": "crates/bamboozle-run/src/look.rs",
+    "from": "Some(Event::Refused)",
+    "to": "Some(Event::Found)"
   }
 ]

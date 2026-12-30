@@ -7,6 +7,7 @@ mod change;
 mod event;
 mod files;
 mod licence;
+mod look;
 mod machine;
 mod mark;
 mod measured;
