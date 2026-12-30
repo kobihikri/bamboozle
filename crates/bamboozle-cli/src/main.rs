@@ -9,6 +9,8 @@ mod compose;
 mod journal;
 mod pipeline;
 mod plan;
+mod studio_folder;
+mod vendor_source;
 mod verify;
 
 use std::env;
@@ -40,7 +42,9 @@ fn main() -> ExitCode {
     let versioned = (words == [VERSION_FLAG]).then(version);
     let listed = || catalogue::parse(&words).map(|listing| ended(catalogue::run(&listing)));
     let imported = || args::parse(&words).map(|asked| ended(pipeline::run(&asked)));
-    let answered = versioned.or_else(listed).or_else(imported);
+    let plainly = || arguments::parse(&words).filter(arguments::Arguments::plainly);
+    let guided = || plainly().map(|asked| compose::guided(&asked));
+    let answered = versioned.or_else(guided).or_else(listed).or_else(imported);
     answered.unwrap_or_else(usage)
 }
 

@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "the_flags_choose_and_yes_applies",
+    "file": "crates/bamboozle-cli/src/studio_folder.rs",
+    "from": "let written = staged(&stages, false, (&reader, body.as_bytes()));",
+    "to": "let written = staged(&stages, true, (&reader, body.as_bytes()));"
+  },
+  {
+    "fixture": "the_flags_choose_and_yes_applies",
+    "file": "crates/bamboozle-cli/src/arguments.rs",
+    "from": "add: self.all(ADD),",
+    "to": "add: self.all(REMOVE),"
+  },
+  {
+    "fixture": "without_yes_the_plan_is_printed_and_nothing_is_written",
+    "file": "crates/bamboozle-cli/src/arguments.rs",
+    "from": "yes: self.has(YES),",
+    "to": "yes: !self.has(YES),"
+  },
+  {
+    "fixture": "the_version_and_every_flag_are_named",
+    "file": "crates/bamboozle-cli/src/arguments.rs",
+    "from": "format!(\"flags: {ALONE} {TAKING}\")",
+    "to": "format!(\"flags: {ALONE}\")"
+  }
+]

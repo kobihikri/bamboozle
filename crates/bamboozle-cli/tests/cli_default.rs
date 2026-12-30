@@ -53,7 +53,7 @@ fn cli_default_is_the_checkbox_list() -> io::Result<()> {
 
 #[test]
 fn cli_default_leaves_an_unknown_word_to_usage() -> io::Result<()> {
-    let asked = [run(&["--help"])?, run(&["--studio-dir"])?];
+    let asked = [run(&["--never-a-flag"])?, run(&["--studio-dir"])?];
 
     let codes = asked.each_ref().map(|ended| ended.status.code());
     assert_eq!(

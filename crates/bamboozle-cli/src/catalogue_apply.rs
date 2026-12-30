@@ -34,7 +34,7 @@ const BESIDE: &str = ", ";
 /// Reads a vendor's stored preset as the one preset to install for the
 /// printers chosen.
 pub struct Choice {
-    printers: Vec<String>,
+    pub printers: Vec<String>,
 }
 
 impl BundleReader for Choice {
@@ -138,7 +138,7 @@ fn installed(
 
 /// An import into a Studio folder as nobody typed it: its own system
 /// profiles, a real write, nothing replaced.
-fn unattended(studio: &Path) -> Asked {
+pub fn unattended(studio: &Path) -> Asked {
     Asked {
         bundle: PathBuf::new(),
         studio_dir: studio.to_path_buf(),

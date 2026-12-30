@@ -16,7 +16,7 @@ use std::io;
 use std::path::PathBuf;
 
 #[path = "catalogue_apply.rs"]
-mod catalogue_apply;
+pub mod catalogue_apply;
 #[path = "terminal.rs"]
 mod terminal;
 
@@ -32,7 +32,7 @@ const CATALOGUE_DIR_FLAG: &str = "--catalogue-dir";
 /// The flag naming a site that serves a catalogue, and the site read when
 /// neither a folder nor a site is named: the vendor's own.
 const CATALOGUE_URL_FLAG: &str = "--catalogue-url";
-const VENDOR_SITE: &str = "https://presets.polymaker.com";
+pub const VENDOR_SITE: &str = "https://presets.polymaker.com";
 /// A flag and its value are two words.
 const PAIR_WORDS: usize = 2;
 /// Where, under Studio's folder, the tool records what it installed.
