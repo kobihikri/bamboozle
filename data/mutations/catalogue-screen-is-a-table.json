@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "catalogue_screen_layout_lines_the_boxes_up",
+    "file": "crates/bfi-preset/src/catalogue_screen_table.rs",
+    "from": "{gap}{own}[{}] {name:<width$}",
+    "to": "{gap}{own}[{}] {name}{width}"
+  },
+  {
+    "fixture": "catalogue_screen_layout_opens_with_a_heading_over_its_columns",
+    "file": "crates/bfi-preset/src/catalogue_screen_table.rs",
+    "from": "let between = blank(MARGIN + ONE);",
+    "to": "let between = blank(MARGIN);"
+  },
+  {
+    "fixture": "catalogue_screen_layout_keeps_within_the_height",
+    "file": "crates/bfi-preset/src/catalogue_screen_table.rs",
+    "from": "let page = height.saturating_sub(ONE).max(ONE);",
+    "to": "let page = height.max(ONE);"
+  }
+]

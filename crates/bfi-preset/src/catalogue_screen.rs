@@ -7,6 +7,9 @@
 
 use crate::catalogue_rows::ScreenRow;
 
+#[path = "catalogue_screen_table.rs"]
+mod table;
+
 /// What a box holds when it is on, and when it is not.
 const ON: char = 'x';
 const OFF: char = ' ';
