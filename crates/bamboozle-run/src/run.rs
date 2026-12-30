@@ -3,23 +3,16 @@ use crate::look::look;
 use crate::machine::next;
 use crate::outcome::Outcome;
 use crate::ports::Ports;
-use crate::refusal::Refusal;
 use crate::state::State;
 use crate::task::Task;
+use crate::walk::Walk;
 
 /// What each state does, answering the event that moves the run on. A state
 /// with no entry here ends the run.
-const HANDLERS: &[(State, fn(&mut Walk) -> Option<Event>)] =
-    &[(State::Starting, begin), (State::Looking, look)];
+const HANDLERS: &[(State, Handler)] = &[(State::Starting, begin), (State::Looking, look)];
 
-/// One run in progress: its ports and what it has gathered so far.
-pub(crate) struct Walk<'a> {
-    pub ports: &'a Ports<'a>,
-    /// Every state entered, in order.
-    pub visited: Vec<State>,
-    /// What failed, by name, with its reason.
-    pub failed: Vec<(String, Refusal)>,
-}
+/// What one state does to the walk, answering the event that moves it on.
+type Handler = fn(&mut Walk) -> Option<Event>;
 
 /// Runs one task through its states with the strategies given, and answers
 /// what it left. Contract: docs/contracts/run.md

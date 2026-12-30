@@ -34,6 +34,7 @@ mod studio;
 mod task;
 mod tick;
 mod verdict;
+mod walk;
 
 pub use answer::Answer;
 pub use change::Change;

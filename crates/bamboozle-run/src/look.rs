@@ -2,8 +2,8 @@ use crate::event::Event;
 use crate::port_catalogue::Catalogue;
 use crate::printer::Printer;
 use crate::refusal::Refusal;
-use crate::run::Walk;
 use crate::studio::Studio;
+use crate::walk::Walk;
 
 const LOOKING: &str = "looking for Studio and the vendors' filaments";
 
