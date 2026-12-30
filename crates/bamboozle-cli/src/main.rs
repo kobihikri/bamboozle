@@ -3,7 +3,9 @@
 //! nothing else.
 
 mod args;
+mod arguments;
 mod catalogue;
+mod compose;
 mod journal;
 mod pipeline;
 mod plan;
