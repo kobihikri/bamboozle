@@ -1,1 +1,14 @@
-//! Not yet declared.
+use crate::answer::Answer;
+use crate::package::Package;
+use crate::port_catalogue::Catalogue;
+
+/// How a vendor's files arrive: the tool fetches them from the manufacturer's
+/// site, or the person downloaded them and the tool finds them.
+/// Contract: docs/contracts/acquisition.md
+pub trait Acquisition {
+    /// The vendor's package, with where it came from.
+    fn package(&self, vendor: &dyn Catalogue) -> Answer<Package>;
+    /// The one sentence saying the files come from the manufacturer's own
+    /// site and belong to the manufacturer.
+    fn whose(&self, vendor: &dyn Catalogue) -> String;
+}

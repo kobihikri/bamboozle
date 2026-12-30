@@ -53,7 +53,7 @@ sed -E 's/^- \*\*([A-Z]+-[0-9]+)\*\*.*/\1/' target/contract-clauses.txt | sort -
 sh scripts/check-facades.sh --list > target/contract-exports.txt
 grep -v -e '^#' -e '^$' "$DIR/FACADES" | awk '$2 == "facade" { print $1, $3 }' | while read -r crate item; do
   grep -qx "$crate $item" target/contract-exports.txt || continue
-  named="$(git grep -hI --untracked -B12 -E -e "(pub )?(trait|fn|struct|enum) $item([^A-Za-z0-9_]|\$)" -- "crates/$crate/src" \
+  named="$(git grep -hI --untracked -B12 -E -e "(pub )?(trait|fn|struct|enum|type) $item([^A-Za-z0-9_]|\$)" -- "crates/$crate/src" \
     | grep -oE 'Contract: docs/contracts/[a-z-]+\.md' | sed 's/^Contract: //' | sort -u || :)" # wait-exempt: no-capability an absent annotation is reported just below
   if [ -z "$named" ]; then
     echo "check-contracts: $crate $item is a facade with no \"Contract: docs/contracts/<name>.md\" line above it"
