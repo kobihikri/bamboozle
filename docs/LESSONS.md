@@ -67,3 +67,19 @@ project Studio saved.
 - A tag pushed to a repository created seconds earlier started no workflow;
   pushing the same tag again did. Cause unknown.
 - The packages are unsigned by the owner's ruling of 2026-12-29.
+- GitHub's hosted macOS machines can be out of capacity: the 0.4.0 and 0.4.1
+  release runs built Windows and Linux and cancelled both macOS jobs unstarted
+  ("not acquired by Runner of type hosted"), leaving the newest release
+  without macOS packages until the jobs were run again. Seen 2026-12-30.
+
+## Recording the film
+
+- Bambu Studio's Import Configs reads a vendor's zip archive as downloaded;
+  nothing needs unpacking. Seen on Linux, Studio 02.09.02.65, 2026-12-30.
+- A hand import of Polymaker's presets shows the same vendor, flow ratio and
+  density in Studio as the tool's install. The tool's gain is steps and time,
+  not a different result.
+- A line of the checkbox screen wider than the terminal wraps and pushes the
+  screen out of place; everything above the table is held to 60 columns.
+- A side-by-side film halves each side's width: the terminal needs large
+  type (24 point in the recorder) to be read at a README's width.
