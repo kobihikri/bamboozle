@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/bfi-preset", "crates/bfi-studio", "crates/bfi-catalogue", "crates/bfi-cli"]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 license = "MIT"
 publish = false

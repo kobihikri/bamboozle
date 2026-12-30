@@ -19,7 +19,7 @@ pub fn fetching(aloud: bool) {
 
 /// Says how many filaments the catalogue holds for the printers set up.
 pub fn found(aloud: bool, offered: &[Offer]) {
-    let count: usize = offered.iter().map(|offer| offer.printers.len()).sum();
+    let count = offered.len();
     let ending = ENDINGS[usize::from(count == ONE)];
     if aloud {
         eprintln!("Found {count} filament{ending} for your printers");
