@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "choosing_shows_what_was_typed_to_find",
+    "file": "crates/bamboozle-tui/src/choosing.rs",
+    "from": "finding.or((!vendor.is_empty()).then_some(asked))",
+    "to": "drop(finding);\n    (!vendor.is_empty()).then_some(asked)"
+  }
+]

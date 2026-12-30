@@ -16,6 +16,9 @@ const USUAL_ON: &str = "■ 0.4";
 const FIRST: usize = 0;
 const MANY: usize = 40;
 const LAST: usize = 39;
+/// What the sentence begins with while the person finds, and what they typed.
+const FINDING: &str = "Find:";
+const TYPED: &str = "shi";
 
 /// A filament the vendor publishes for two nozzle sizes, not yet touched.
 fn row(name: &str) -> Row {
@@ -128,4 +131,17 @@ fn choosing_keeps_the_cursor_in_view_and_counts_what_will_change() {
 
     assert!(line_with(&view, &format!("{MATTE} {LAST}")).starts_with('›'));
     assert!(!line_with(&view, "1 to add · 1 to remove").is_empty());
+}
+
+// contract: SCR-22
+#[test]
+fn choosing_shows_what_was_typed_to_find() {
+    let all = choosing(vec![family(RIGID, true, vec![row(MATTE), row(SILK)])]);
+    let finding = View {
+        find: Some(TYPED.to_string()),
+        ..all.clone()
+    };
+
+    assert!(line_with(&finding, FINDING).ends_with(TYPED));
+    assert!(line_with(&all, FINDING).is_empty());
 }

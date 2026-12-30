@@ -21,12 +21,16 @@ const HEADING_INDENT: usize = 2;
 const LAST_ROW: usize = 1;
 const NO_SCROLL: u16 = 0;
 const NOTHING: usize = 0;
+/// What the sentence begins with while the person finds a filament.
+const FIND: &str = "Find: ";
 
-/// The question, with the vendor and the printer in it.
+/// The question, with the vendor and the printer in it; or, while the
+/// person finds a filament, what they typed so far.
 pub(crate) fn question(view: &View) -> Option<String> {
     let (vendor, printer) = (&view.vendor, &view.printer);
     let asked = format!("Which {vendor} filaments do you want on your {printer}?");
-    (!vendor.is_empty()).then_some(asked)
+    let finding = view.find.as_ref().map(|typed| format!("{FIND}{typed}"));
+    finding.or((!vendor.is_empty()).then_some(asked))
 }
 
 /// What the ticks would change, or nothing when they change nothing.
