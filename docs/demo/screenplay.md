@@ -29,7 +29,37 @@ values.
 The viewer should be able to say that sentence after 40 seconds with the
 sound off (a README video has no sound).
 
-## Where it is recorded
+## Where it is recorded (ruled 2026-12-30: a dedicated Linux machine)
+
+The owner ruled that recording happens in a dedicated, clean virtual machine
+on BigOne, preferably Linux, with fresh installs and a clean background.
+That machine exists and replaces the Windows stage described below; where
+the two differ, this section wins.
+
+- VMware guest `recorder` at `F:\VMs\recorder\recorder.vmx` on BigOne:
+  Ubuntu 24.04 from Ubuntu's official cloud image (checksum matched the
+  published one), 8 cores, 16 GB, 80 GB disk. User `demo`, reached with
+  `ssh -J bigone demo@<guest ip>` (`vm.sh ip` gives the address).
+- It has no monitor. The stage is a virtual 1920×1080 screen (`Xvfb :1`)
+  with the `openbox` window manager on a solid `#0d1117` background. Windows
+  are placed and driven with `xdotool` and `wmctrl`, and the screen is
+  recorded with `ffmpeg -f x11grab`. So every take is a script run: the
+  screenplay becomes code, and a retake is the same script again.
+- Installed fresh: Bambu Studio 02.09.02.65 (the official Ubuntu 24.04
+  AppImage, `~/apps/BambuStudio.AppImage`), Firefox, `xterm`, the Inter and
+  Cascadia Code fonts. Studio starts there and shows its Setup Wizard;
+  nobody is signed in.
+- Start Studio there as `dbus-launch ~/apps/BambuStudio.AppImage` with
+  `DISPLAY=:1`, detached with all three streams redirected, or the SSH call
+  never returns.
+- Windows-only details below (Edge, Windows Terminal, PowerShell, Extract
+  All) read as Firefox, `xterm`, the shell and the file manager's extract.
+  The install line in the film is the macOS and Linux one.
+- Still to do there: finish Studio's wizard with the H2C, take a VMware
+  snapshot named `stage` as the state every take starts from, write the
+  stage and take scripts, dry-run both sides.
+
+### The earlier Windows plan (superseded)
 
 BigOne, the Windows workstation, in its own `jbob` desktop session.
 
