@@ -20,6 +20,38 @@ Importing what Studio already carries adds little.
 
 No sales or market-share figure was obtained for any vendor.
 
+### eSUN, as seen in a browser (owner's choice, 2026-12-30)
+
+The owner chose eSUN as the second vendor, its page to be checked first.
+Opened in Firefox on the recording machine, the page reads: "Calibrated,
+slicer-ready profiles for eSUN filaments ... free, no account needed";
+"17 printer models — Bambu Lab and Creality, one package per brand";
+"Ready for common slicers — Bambu Studio, OrcaSlicer and Creality Print";
+"After downloading, use File → Import → Import Configs in your slicer, or
+drag the .json files into an open window." Its download list holds six
+packages, each dated 2026-11-30: Anycubic.zip 15.3 KB, Bambu_Lab.zip
+565.2 KB, Creality.zip 121.2 KB, Elegoo.zip 22.1 KB, Flashforge.zip
+21.7 KB, Snapmaker.zip 40.9 KB. The site carries "Terms & Conditions" and
+"Intellectual Property Rights" pages.
+
+Bambu_Lab.zip, downloaded with the owner's leave to the recording machine
+only (578,765 bytes): 1,175 JSON files in one folder per printer under
+`Bambu Lab/` — A1, A1 Mini, A2L, H2C, H2D, H2S, H3C, P1P, P1S, P2S, X1,
+X1C, X2D among them. `H2C/` holds 98 files, a pair per filament:
+`H2C eSUN ABS Filament.json` and `H2C eSUN ABS Process.json`. The filament
+file reads `"from": "User"`, `"inherits": "Generic ABS @BBL H2C 0.4
+nozzle"`, `"name": "H2C eSUN ABS Filament"`, `"version": "2.5.0.14"`. So:
+one filament preset per printer, 0.4 nozzle, inheriting Studio's generic
+preset the way Polymaker's do; the tool would import the Filament files,
+rename them `eSUN ABS @Bambu Lab H2C 0.4 nozzle`, and leave the Process
+files alone. A Snapmaker.zip (41,909 bytes) was also downloaded there by
+a mis-aimed click; it was not opened.
+
+Not yet known: the package's address and whether it is stable, other
+nozzle sizes, the vendor field's value, and what the terms say about redistribution or
+automated fetching. The page answers a script with 403, so a plain
+request from the tool may be refused where a browser is served.
+
 ## ratatui
 
 - Version 0.30.2 (2026-06-19), needs Rust 1.88 or newer
