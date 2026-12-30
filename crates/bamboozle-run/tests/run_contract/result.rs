@@ -1,6 +1,6 @@
-//! What a run leaves of its plan: clauses RUN-12 and RUN-13.
+//! What a run leaves of its plan and where its audit is kept.
 
-use bamboozle_run::{Fate, Outcome, State, Task, Verdict};
+use bamboozle_run::{Fate, Outcome, Recorder, State, Task, Verdict};
 
 use crate::states::{name_of, tick, two_offers, FIRST, SECOND};
 use crate::support::script::Script;
@@ -103,4 +103,14 @@ fn one_failed_change_does_not_stop_the_others() {
     assert_eq!(outcome.ended, State::PartlyDone);
     assert_eq!(failures, [(name_of(&world, FIRST).as_str(), WRITE_FAILED)]);
     assert_eq!(outcome.fates.last(), Some(&Fate::Done));
+}
+
+// contract: RUN-18
+#[test]
+fn the_outcome_names_the_audit_file() {
+    let world = two_offers();
+
+    let outcome = world.run(&Task::default());
+
+    assert_eq!(outcome.audit, Some(world.path()));
 }

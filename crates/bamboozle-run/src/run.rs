@@ -46,7 +46,7 @@ pub fn run(_task: &Task, ports: &Ports) -> Outcome {
         plan: walk.plan,
         fates: walk.fates,
         failed: walk.failed,
-        audit: None,
+        audit: Some(ports.recorder.path()),
     }
 }
 

@@ -27,3 +27,4 @@ Each clause names, in brackets, the ledger step whose tests hold it.
 - **RUN-14** (run-reconciles-its-result) A retry from PartlyDone applies only the failed changes, and done changes are kept.
 - **RUN-15** (run-reconciles-its-result) When the face stops the work, the change in flight finishes, the rest count as not tried, and the result is verified as usual.
 - **RUN-16** (run-reconciles-its-result) After applying, the writer's verify is asked once for the whole plan and its answer decides between Done and PartlyDone.
+- **RUN-18** (result-names-the-audit-file) The outcome names the audit file the recorder kept, by the full path the recorder answers.
