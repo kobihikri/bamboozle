@@ -21,6 +21,7 @@ mod removal;
 mod standalone;
 mod system_tool;
 mod writer;
+mod writer_dry;
 
 pub use data_dir::{
     studio_data_dir, APPDATA_VARIABLE, DATA_FOLDER, HOME_VARIABLE, LINUX, MACOS, WINDOWS,
