@@ -36,6 +36,12 @@ one record with bytes and microseconds, and that states follow the table.
 per binary crate holding the lines that enter a real terminal or process.
 Measured before this work: 96.13% of lines, 73 of 1,886 missed.
 
+The owner ruled when each guardrail runs. Tests on contracts and declared
+exports are held by every build. Coverage runs the whole suite under
+instrumentation, so it is run at the close of each phase: the last step of
+phases 3 to 6 is followed by `sh scripts/check-coverage.sh --report --missed
+N` with N no larger than at the phase before, and phase 7 brings N to zero.
+
 ## Phases and steps
 
 Every step's proof is a contract suite (or a check script where the promise
@@ -48,6 +54,7 @@ is about the tree). A step that writes production code names its contract.
 
 ### 2. Contracts declared (the skeleton: every facade exists and refuses)
 4. `contracts-are-written` — ten documents under `docs/contracts/`, each clause numbered; a check holds that every clause is cited by a test or by an open step.
+   Then, by the owner's ruling that the build itself must fail on a broken guardrail: `build-fails-on-a-test-off-contract` and `build-fails-on-an-undeclared-export`.
 5. `facades-exist-and-refuse` — every facade compiles and answers "not built"; the command's suite runs and fails on clause 1.
 
 ### 3. The command and the run, on stand-ins

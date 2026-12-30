@@ -4,6 +4,13 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+# The guardrails of .claude/rules/contract-first-tests.md. The build runs them
+# too, through crates/bamboozle-guard; here they name themselves. Coverage is
+# not run here: it is the proof of each ledger phase's closing step.
+echo "local-ci: facades"
+sh scripts/check-facades.sh
+echo "local-ci: contracts"
+sh scripts/check-contracts.sh
 echo "local-ci: fmt"
 cargo fmt --all -- --check
 echo "local-ci: clippy"
