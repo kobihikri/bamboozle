@@ -5,7 +5,8 @@
 use bamboozle_run::{Maker, State};
 use bamboozle_tui::Asked;
 
-use crate::face_guided::{Guided, BACK, DOWN, GO_AHEAD, LEAVE, UP};
+use crate::face_guided::Guided;
+use crate::keys::{BACK, DOWN, GO_AHEAD, LEAVE, UP};
 
 const ONE: usize = 1;
 const WHOSE_STEP: &str = "Maker 2 of 5";
@@ -14,7 +15,8 @@ const WHOSE: &str = "Whose filaments?";
 /// vendor's files arrive.
 const BRING_IT: &str = "Download this file, then press Enter.";
 const ARRIVES: [&str; 2] = ["I get the files for you", "you download one file yourself"];
-/// The place, among what can be done, of using a file the person brings.
+/// The places, among what can be done, of removing filaments and of using a file the person brings.
+pub(crate) const REMOVE: usize = 1;
 const USE_A_FILE: usize = 2;
 /// What can be done, and what each means. The screen has the words of this
 /// question itself: it is the one the state opens on.
@@ -35,6 +37,7 @@ pub(crate) fn ask(face: &Guided, makers: &[Maker]) -> Option<Vec<usize>> {
         face.action.set(Some(chosen));
         let place = vendor(face, chosen, makers);
         if place != Err(BACK) {
+            face.of(place.ok().map(|place| makers[place].name.as_str()));
             return place.ok().map(|place| vec![place]);
         }
         action = answer(face, today(makers));

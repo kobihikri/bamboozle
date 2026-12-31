@@ -1,12 +1,15 @@
 //! What a person has chosen so far on the guided screen.
 
-use crate::face_guided::{BACK, DOWN, ERASE, FIND, GO_AHEAD, TICK, UP};
+use crate::keys::{BACK, DOWN, ERASE, FIND, GO_AHEAD, TICK, UP};
 
 const ONE: usize = 1;
 
-/// The ticks, the filament the cursor is on, what is looked for when
-/// anything is, and whether it is still being typed.
+/// What is installed, whether ticking removes, the ticks, the filament the
+/// cursor is on, what is looked for when anything is, and whether it is
+/// still being typed.
 pub(crate) struct Choice {
+    held: Vec<bool>,
+    pub(crate) removing: bool,
     pub(crate) ticked: Vec<bool>,
     pub(crate) at: usize,
     pub(crate) find: Option<String>,
@@ -14,14 +17,30 @@ pub(crate) struct Choice {
 }
 
 impl Choice {
-    /// A choice that starts from these ticks, on the first filament.
-    pub(crate) fn over(ticked: Vec<bool>) -> Choice {
+    /// A choice over filaments of which these are installed: they start
+    /// ticked while adding, and nothing does while removing.
+    pub(crate) fn over(held: Vec<bool>, removing: bool) -> Choice {
+        let first = held.iter().position(|there| *there || !removing);
         Choice {
-            ticked,
-            at: usize::MIN,
+            ticked: held.iter().map(|there| *there && !removing).collect(),
+            held,
+            removing,
+            at: first.unwrap_or_default(),
             find: None,
             typing: false,
         }
+    }
+
+    /// Whether this filament is listed: while removing, only when installed.
+    pub(crate) fn lists(&self, place: usize) -> bool {
+        self.held[place] || !self.removing
+    }
+
+    /// Which filaments are to be installed in the end.
+    pub(crate) fn wanted(&self) -> Vec<bool> {
+        let both = self.held.iter().zip(&self.ticked);
+        both.map(|(held, ticked)| [*ticked, *held && !ticked][usize::from(self.removing)])
+            .collect()
     }
 
     /// Whether the keys pressed now are letters of what is looked for.
@@ -55,7 +74,8 @@ impl Choice {
     }
 
     /// Ticks or unticks the filament under the cursor, or moves the cursor
-    /// to the next or the last one shown.
+    /// to the next or the last one shown. While adding, the tick of what is
+    /// installed stays.
     fn moved(&mut self, key: usize, shown: &[usize]) {
         let Some(here) = shown.iter().position(|place| *place == self.at) else {
             return;
@@ -67,8 +87,7 @@ impl Choice {
         ];
         let step = steps.iter().find(|step| step.0 == key);
         self.at = shown[step.map_or(here, |step| step.1)];
-        if key == TICK {
-            self.ticked[self.at] = !self.ticked[self.at];
-        }
+        let turns = key == TICK && (self.removing || !self.held[self.at]);
+        self.ticked[self.at] ^= turns;
     }
 }

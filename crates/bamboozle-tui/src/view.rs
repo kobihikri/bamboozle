@@ -23,6 +23,8 @@ pub struct View {
     pub vendor: String,
     /// The printer they are offered for.
     pub printer: String,
+    /// Whether ticked filaments are to be removed, not added.
+    pub removing: bool,
     /// The filaments offered, by family.
     pub families: Vec<Family>,
     /// Where the cursor is: the family, then the row in it.

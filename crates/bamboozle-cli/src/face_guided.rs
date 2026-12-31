@@ -8,23 +8,12 @@ use bamboozle_tui::{Call, Manner, View};
 
 use crate::asking;
 use crate::choosing;
+use crate::keys::{AGAIN, BACK, GO_AHEAD, KEYS, LEAVE, RECORDS};
 use crate::seen::{added, arrived, fresh, reason, removed, writes};
 use crate::sentences;
 
-/// The keys a person answers with, by the names the screen's footer gives.
-const KEYS: &str = "enter esc q r space down up d / backspace";
-const RECORDS: usize = 7;
 /// The port that gets a vendor's package.
 const PACKAGES: &str = "acquisition";
-pub(crate) const FIND: usize = 8;
-pub(crate) const ERASE: usize = 9;
-pub(crate) const GO_AHEAD: usize = 0;
-pub(crate) const BACK: usize = 1;
-pub(crate) const LEAVE: usize = 2;
-const AGAIN: usize = 3;
-pub(crate) const TICK: usize = 4;
-pub(crate) const DOWN: usize = 5;
-pub(crate) const UP: usize = 6;
 
 /// The face that guides a person through the screen: each thing the run
 /// says becomes the view it hands to `show`, and each answer is a key read
@@ -78,6 +67,11 @@ impl<'a> Guided<'a> {
             view.calls.clear();
         });
         true
+    }
+
+    /// Names the vendor whose filaments are offered from here on.
+    pub(crate) fn of(&self, vendor: Option<&str>) {
+        self.view.borrow_mut().vendor = vendor.unwrap_or_default().to_string();
     }
 
     /// Changes the view and shows it.

@@ -5,7 +5,7 @@ and hears them. Strategies: the guided screen and plain lines. The suite
 feeds both the same run and compares what they said.
 
 - **FACE-1** (face-plain-says-the-same) `announce` says which hosts will be contacted and whose files they are, before the run goes on; when none will be contacted, plain mode says only whose they are.
-- **FACE-2** (face-plain-says-the-same) `choose(offers, installed)` answers the ticks, opening with what is installed already ticked.
+- **FACE-2** (face-plain-says-the-same) `choose(offers, installed)` answers the ticks, opening with what is installed already ticked; while removing, FACE-23 says what is ticked.
 - **FACE-3** (face-plain-says-the-same) `review(plan, folder)` shows each addition and removal and the folder, and answers approved, back or quit.
 - **FACE-4** (face-plain-says-the-same) `show(record)` shows one finished call as a past-tense sentence with its bytes and time.
 - **FACE-5** (face-plain-says-the-same) `result(outcome)` shows the counts, the failures with their reasons and the audit file's path.

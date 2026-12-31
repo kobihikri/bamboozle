@@ -99,6 +99,8 @@ mod ending;
 mod getting;
 #[path = "screen_contract/looking.rs"]
 mod looking;
+#[path = "screen_contract/removing.rs"]
+mod removing;
 #[path = "screen_contract/reviewing.rs"]
 mod reviewing;
 #[path = "screen_contract/window.rs"]

@@ -6,14 +6,14 @@ use bamboozle_tui::{Family, Row, View};
 
 use crate::{drawn, rows};
 
-const VENDOR: &str = "Acme Filaments";
+pub(crate) const VENDOR: &str = "Acme Filaments";
 const PRINTER: &str = "Printer Nine";
-const RIGID: &str = "Rigid";
+pub(crate) const RIGID: &str = "Rigid";
 const FLEXIBLE: &str = "Flexible";
-const MATTE: &str = "Plain Matte";
-const SILK: &str = "Shiny Silk";
+pub(crate) const MATTE: &str = "Plain Matte";
+pub(crate) const SILK: &str = "Shiny Silk";
 const TOUGH: &str = "Hard Tough";
-const USUAL_ON: &str = "■ 0.4";
+pub(crate) const USUAL_ON: &str = "■ 0.4";
 const FIRST: usize = 0;
 const MANY: usize = 40;
 const LAST: usize = 39;
@@ -41,14 +41,14 @@ fn row(name: &str) -> Row {
 }
 
 /// The same filament, said by the person to be wanted or not.
-fn said(name: &str, wanted: bool) -> Row {
+pub(crate) fn said(name: &str, wanted: bool) -> Row {
     Row {
         ticked: Some(wanted),
         ..row(name)
     }
 }
 
-fn family(name: &str, open: bool, rows: Vec<Row>) -> Family {
+pub(crate) fn family(name: &str, open: bool, rows: Vec<Row>) -> Family {
     Family {
         name: name.to_string(),
         open,
@@ -56,7 +56,7 @@ fn family(name: &str, open: bool, rows: Vec<Row>) -> Family {
     }
 }
 
-fn choosing(families: Vec<Family>) -> View {
+pub(crate) fn choosing(families: Vec<Family>) -> View {
     View {
         vendor: VENDOR.to_string(),
         printer: PRINTER.to_string(),
@@ -73,7 +73,7 @@ fn lines_with(view: &View, text: &str) -> Vec<String> {
 }
 
 /// The one drawn row holding the text, or nothing when none or several do.
-fn line_with(view: &View, text: &str) -> String {
+pub(crate) fn line_with(view: &View, text: &str) -> String {
     let mut found = lines_with(view, text);
     let one = found.pop().filter(|_| found.is_empty());
     one.unwrap_or_default()

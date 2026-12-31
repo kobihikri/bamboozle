@@ -3,19 +3,22 @@
 use bamboozle_run::{Chosen, Offer, State, Tick};
 use bamboozle_tui::{Family, Row, View};
 
+use crate::asking::REMOVE;
 use crate::choice::Choice;
-use crate::face_guided::{Guided, BACK, DOWN, FIND, GO_AHEAD, LEAVE, TICK, UP};
+use crate::face_guided::Guided;
+use crate::keys::{BACK, DOWN, FIND, GO_AHEAD, LEAVE, TICK, UP};
 
 /// The keys that mean something while nothing is typed.
 const HEARD: [usize; 7] = [GO_AHEAD, LEAVE, TICK, DOWN, UP, FIND, BACK];
 
-/// Shows the offers with what is installed already ticked, moves and ticks
-/// by the person's keys, and answers the ticks, or that they went back or
-/// left.
+/// Shows the offers, moves and ticks by the person's keys, and answers the
+/// ticks, or that they went back or left. While adding, what is installed
+/// is ticked and stays so; while removing, it alone is listed.
 pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> Chosen {
     let sizes = offers.iter().map(|offer| held(offer, installed));
     let held: Vec<Option<String>> = sizes.collect();
-    let mut choice = Choice::over(held.iter().map(Option::is_some).collect());
+    let there = held.iter().map(Option::is_some).collect();
+    let mut choice = Choice::over(there, face.action.get() == Some(REMOVE));
     loop {
         face.drawn(|view| paint(view, offers, (&held, &choice)));
         let (place, letter) = heard(face, choice.typing());
@@ -24,7 +27,7 @@ pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> C
             let found = shown(offers, &choice).first().copied();
             choice.at = found.unwrap_or(choice.at);
         } else if let Some(key) = acted(&mut choice, place, offers) {
-            return ended(key, || ticks(offers, &choice.ticked, &held));
+            return ended(key, || ticks(offers, &choice.wanted(), &held));
         }
     }
 }
@@ -60,13 +63,13 @@ fn acted(choice: &mut Choice, place: Option<usize>, offers: &[Offer]) -> Option<
     ends.then_some(place)
 }
 
-/// The offers that show: all of them, or those whose material holds what
-/// is looked for, whatever its case.
+/// The offers that show: all that are listed, or those whose material holds
+/// what is looked for, whatever its case.
 fn shown(offers: &[Offer], choice: &Choice) -> Vec<usize> {
     let typed = choice.find.clone().unwrap_or_default().to_lowercase();
     let matches = |offer: &Offer| offer.material.to_lowercase().contains(&typed);
     let places = offers.iter().enumerate();
-    let matching = places.filter(|(_, offer)| matches(offer));
+    let matching = places.filter(|(place, offer)| choice.lists(*place) && matches(offer));
     matching.map(|(place, _)| place).collect()
 }
 
@@ -93,28 +96,37 @@ fn ticks(offers: &[Offer], ticked: &[bool], held: &[Option<String>]) -> Vec<Tick
     wanted.map(at).collect()
 }
 
-/// The view of the offers: by family, with the ticks and the cursor.
+/// The view of the offers listed: by family, with the ticks and the cursor.
 fn paint(view: &mut View, offers: &[Offer], marks: (&[Option<String>], &Choice)) {
-    let (held, choice) = marks;
-    let (ticked, at) = (&choice.ticked, &choice.at);
+    let (_, choice) = marks;
+    let families = families(offers, marks);
+    let above = (usize::MIN..choice.at).filter(|place| choice.lists(*place));
     view.find.clone_from(&choice.find);
+    view.state = State::Choosing;
+    view.printer = offers
+        .first()
+        .map_or(String::new(), |offer| offer.printer.clone());
+    view.removing = choice.removing;
+    view.cursor = cursor(&families, above.count());
+    view.families = families;
+}
+
+/// The offers listed, those of one family that stand together under it.
+fn families(offers: &[Offer], marks: (&[Option<String>], &Choice)) -> Vec<Family> {
+    let (held, choice) = marks;
     let mut families: Vec<Family> = Vec::new();
-    for (place, offer) in offers.iter().enumerate() {
+    let listed = offers.iter().enumerate();
+    for (place, offer) in listed.filter(|(place, _)| choice.lists(*place)) {
         if families.last().is_none_or(|last| last.name != offer.family) {
             families.push(family(offer));
         }
-        let row = row(offer, (&held[place], ticked[place]));
+        let row = row(offer, (&held[place], choice.ticked[place]));
         families
             .last_mut()
             .into_iter()
             .for_each(|last| last.rows.push(row.clone()));
     }
-    view.state = State::Choosing;
-    view.printer = offers
-        .first()
-        .map_or(String::new(), |offer| offer.printer.clone());
-    view.cursor = cursor(&families, *at);
-    view.families = families;
+    families
 }
 
 fn family(offer: &Offer) -> Family {

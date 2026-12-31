@@ -22,6 +22,8 @@ mod gets;
 mod points;
 #[path = "face_contract/questions.rs"]
 mod questions;
+#[path = "face_contract/removes.rs"]
+mod removes;
 #[path = "face_contract/works.rs"]
 mod works;
 
@@ -42,8 +44,6 @@ const BYTES: u64 = 2048;
 const MICROS: u128 = 5000;
 const FIRST: usize = 0;
 const SECOND: usize = 1;
-/// The keys of a person who unticks the first filament and ticks the second.
-const MOVES: &str = "space down space up enter";
 
 /// What the run says to a face in one whole run, in order.
 fn told(face: &dyn Face) -> Verdict {
@@ -172,29 +172,4 @@ fn plain_lines_never_wait_for_a_key() {
     assert_eq!(answered, Chosen::Ticks(ticks.clone()));
     assert_eq!(refused, Verdict::Quit);
     assert_eq!(opened, Chosen::Ticks(ticks));
-}
-
-// contract: FACE-2
-#[test]
-fn the_guided_face_moves_ticks_and_leaves_by_its_keys() {
-    let views = RefCell::new(Vec::new());
-    let show = |view: &View| views.borrow_mut().push(view.clone());
-    let keys = RefCell::new(MOVES.split_whitespace().collect::<VecDeque<_>>());
-    let key = || keys.borrow_mut().pop_front().unwrap_or(LEAVE).to_string();
-    let installed = [ADDED.to_string()];
-
-    let both = Guided::new(&show, &key).choose(&offers(), &installed);
-    let left = Guided::new(&show, &key).choose(&offers(), &installed);
-
-    let views = views.borrow();
-    let rows = |view: &View| view.families[FIRST].rows.clone();
-    let opening: Vec<bool> = rows(&views[FIRST])
-        .iter()
-        .map(|row| row.installed)
-        .collect();
-    assert_eq!(both, Chosen::Ticks(vec![ticked(SECOND)]));
-    assert_eq!(left, Chosen::Left);
-    assert_eq!(opening, [true, false]);
-    assert!(views.iter().any(|view| view.cursor == (FIRST, SECOND)));
-    assert_eq!(views.last().map(|view| view.cursor), Some((FIRST, FIRST)));
 }

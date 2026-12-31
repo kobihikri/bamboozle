@@ -24,13 +24,18 @@ const NO_SCROLL: u16 = 0;
 const NOTHING: usize = 0;
 /// What the sentence begins with while the person finds a filament.
 const FIND: &str = "Find: ";
+/// What stands on the row of a filament that is there already.
+const THERE: &str = "added before";
 
 /// The question, with the vendor and the printer in it; or, while the
 /// person finds a filament, what they typed so far; or, once they went on,
 /// how much of what they ticked came.
 pub(crate) fn question(view: &View) -> Option<String> {
     let (vendor, printer) = (&view.vendor, &view.printer);
-    let asked = format!("Which {vendor} filaments do you want on your {printer}?");
+    let on = [format!(" on your {printer}"), String::new()];
+    let on = &on[usize::from(printer.is_empty())];
+    let adding = format!("Which {vendor} filaments do you want{on}?");
+    let asked = removal(view).unwrap_or(adding);
     let count = |(came, all)| format!("Getting what you ticked: {came} of {all}.");
     let getting = view.getting.map(count);
     let finding = view.find.as_ref().map(|typed| format!("{FIND}{typed}"));
@@ -39,11 +44,20 @@ pub(crate) fn question(view: &View) -> Option<String> {
         .or((!vendor.is_empty()).then_some(asked))
 }
 
+/// The question while removing: which to remove, or that there are none.
+fn removal(view: &View) -> Option<String> {
+    let none = format!("I have added no {} filaments here.", view.vendor);
+    let which = format!("Which {} filaments shall I remove?", view.vendor);
+    let asked = [which, none][usize::from(view.families.is_empty())].clone();
+    view.removing.then_some(asked)
+}
+
 /// What the ticks would change, or nothing when they change nothing.
 pub(crate) fn changes(view: &View) -> String {
     let rows = || view.families.iter().flat_map(|family| family.rows.iter());
     let adding = rows().filter(|row| wanted(row) && !row.installed).count();
-    let removing = rows().filter(|row| row.installed && !wanted(row)).count();
+    let goes = |row: &&Row| row.installed && wanted(row) == view.removing;
+    let removing = rows().filter(goes).count();
     let dot = view.manner.marks.mark(Mark::Dot);
     let told = format!("{adding} to add {dot} {removing} to remove");
     let any = adding + removing != NOTHING;
@@ -74,7 +88,7 @@ fn group(view: &View, numbered: (usize, &Family), room: (usize, bool)) -> Vec<(S
         .filter(|(_, row)| shown(view, family, row))
         .map(|(number, row)| {
             line(
-                row,
+                (row, view.removing),
                 view.cursor == (place, number),
                 (room.1, view.manner.marks),
             )
@@ -112,14 +126,17 @@ fn heading(family: &Family, width: usize) -> String {
     format!("{NOT_HERE}{NOT_HERE}{name:<room$}{count}")
 }
 
-fn line(row: &Row, here: bool, room: (bool, Marks)) -> (String, bool) {
+fn line(shown: (&Row, bool), here: bool, room: (bool, Marks)) -> (String, bool) {
+    let (row, removing) = shown;
     let cursor = if here {
         room.1.mark(Mark::Here)
     } else {
         NOT_HERE
     };
     let (tick, name) = (mark(wanted(row), room.1), &row.name);
-    let sizes = sizes(row, room);
+    let there = ["", THERE][usize::from(row.installed)];
+    let sizes = [format!("{}  {there}", sizes(row, room)), String::new()];
+    let sizes = sizes[usize::from(removing)].trim_end();
     (format!("{cursor} {tick} {name:<NAME_WIDTH$}{sizes}"), here)
 }
 

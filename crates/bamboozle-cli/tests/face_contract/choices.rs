@@ -8,7 +8,7 @@ use bamboozle_cli::{Flags, Guided, Plain};
 use bamboozle_run::{Chosen, Face, Offer, Tick};
 use bamboozle_tui::View;
 
-use crate::{asking, offers, ticked, FIRST, GO_AHEAD, LEAVE, NOZZLE, SECOND};
+use crate::{asking, offers, ticked, ADDED, FIRST, GO_AHEAD, LEAVE, NOZZLE, SECOND};
 
 /// Another family, or another printer, than the suite's offers name.
 const ELSEWHERE: &str = "Another face suite shelf";
@@ -19,6 +19,8 @@ const KEYS: &str = "tab down space enter";
 const DRAWN: usize = 4;
 /// A nozzle size that is not the first a filament comes in.
 const WIDE: &str = "0.65 mm";
+/// The keys of a person who ticks the second filament and goes back up.
+const MOVES: &str = "space down space up enter";
 
 // contract: FACE-10
 #[test]
@@ -121,4 +123,29 @@ fn what_is_installed_stays_ticked_unless_removed_on_its_own_printer() {
         Chosen::Ticks(kept),
         "asked away on another printer"
     );
+}
+
+// contract: FACE-2
+#[test]
+fn the_guided_face_moves_ticks_and_leaves_by_its_keys() {
+    let views = RefCell::new(Vec::new());
+    let show = |view: &View| views.borrow_mut().push(view.clone());
+    let keys = RefCell::new(MOVES.split_whitespace().collect::<VecDeque<_>>());
+    let key = || keys.borrow_mut().pop_front().unwrap_or(LEAVE).to_string();
+    let installed = [ADDED.to_string()];
+
+    let both = Guided::new(&show, &key).choose(&offers(), &installed);
+    let left = Guided::new(&show, &key).choose(&offers(), &installed);
+
+    let views = views.borrow();
+    let rows = |view: &View| view.families[FIRST].rows.clone();
+    let opening: Vec<bool> = rows(&views[FIRST])
+        .iter()
+        .map(|row| row.installed)
+        .collect();
+    assert_eq!(both, Chosen::Ticks(vec![ticked(FIRST), ticked(SECOND)]));
+    assert_eq!(left, Chosen::Left);
+    assert_eq!(opening, [true, false]);
+    assert!(views.iter().any(|view| view.cursor == (FIRST, SECOND)));
+    assert_eq!(views.last().map(|view| view.cursor), Some((FIRST, FIRST)));
 }

@@ -6,6 +6,7 @@ mod choosing;
 mod face_guided;
 mod face_plain;
 mod flags;
+mod keys;
 mod seen;
 mod sentences;
 

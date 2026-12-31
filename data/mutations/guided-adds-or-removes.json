@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "adding_never_removes_what_is_installed",
+    "file": "crates/bamboozle-cli/src/choice.rs",
+    "from": "(self.removing || !self.held[self.at])",
+    "to": "(self.removing || self.held[self.at])"
+  },
+  {
+    "fixture": "removing_lists_only_what_is_installed",
+    "file": "crates/bamboozle-cli/src/choice.rs",
+    "from": "self.held[place] || !self.removing",
+    "to": "self.held[place] || self.removing"
+  },
+  {
+    "fixture": "removing_asks_which_to_remove_and_counts_the_ticked_ones",
+    "file": "crates/bamboozle-tui/src/choosing.rs",
+    "from": "wanted(row) == view.removing",
+    "to": "wanted(row) != view.removing"
+  },
+  {
+    "fixture": "adding_says_what_was_added_before_and_names_a_printer_only_when_given",
+    "file": "crates/bamboozle-tui/src/choosing.rs",
+    "from": "usize::from(printer.is_empty())",
+    "to": "usize::from(!printer.is_empty())"
+  }
+]
