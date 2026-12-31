@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "a_preset_is_named_before_it_is_had",
+    "file": "crates/bamboozle-catalogue/src/esun.rs",
+    "from": "let (name, _) = named(self.vendor(), wanted);",
+    "to": "let (_, name) = named(self.vendor(), wanted);"
+  }
+]

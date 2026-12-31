@@ -20,6 +20,9 @@ pub trait Catalogue {
     fn page(&self) -> &str;
     /// One offer per filament published for these printers.
     fn offers(&self, package: &Package, printers: &[Printer]) -> Answer<Vec<Offer>>;
+    /// The name the preset of one offer at one nozzle size carries, told
+    /// without reading the package.
+    fn named(&self, wanted: (&Offer, &str)) -> String;
     /// The preset for one offer at one nozzle size, given as `(offer, nozzle)`.
     fn preset(&self, package: &Package, wanted: (&Offer, &str)) -> Answer<Preset>;
 }

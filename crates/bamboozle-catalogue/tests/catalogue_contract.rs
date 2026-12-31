@@ -124,6 +124,18 @@ fn a_preset_is_named_in_the_promised_form_and_inherits_as_published() {
     }
 }
 
+// contract: CAT-12
+#[test]
+fn a_preset_is_named_before_it_is_had() {
+    for row in rows() {
+        for offer in &row.offers {
+            let nozzle = offer.nozzles.last().cloned().unwrap_or_default();
+            let name = row.catalogue.named((offer, &nozzle));
+            assert_eq!(name, promised(&row, offer, &nozzle));
+        }
+    }
+}
+
 /// Holds that a row refuses a package of another shape, saying whose
 /// shape it is not.
 fn refuses(row: &Row, foreign: &str) {

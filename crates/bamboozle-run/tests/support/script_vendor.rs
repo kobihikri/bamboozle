@@ -46,6 +46,9 @@ impl Catalogue for Script {
         self.note(OFFERS);
         Ok((self.offers.clone(), NO_BYTES))
     }
+    fn named(&self, (offer, nozzle): (&Offer, &str)) -> String {
+        preset_name(offer, nozzle)
+    }
     fn preset(&self, _package: &Package, wanted: (&Offer, &str)) -> Answer<Preset> {
         self.note(PRESET);
         if self.no_preset {

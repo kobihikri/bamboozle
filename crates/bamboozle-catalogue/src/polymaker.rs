@@ -122,6 +122,10 @@ impl Catalogue for Polymaker {
         }
         Ok((offers, size(index)))
     }
+    fn named(&self, wanted: (&Offer, &str)) -> String {
+        let (name, _) = named(self.vendor(), wanted);
+        name
+    }
     fn preset(&self, package: &Package, wanted: (&Offer, &str)) -> Answer<Preset> {
         let (offer, _) = wanted;
         let (name, printer) = named(vendor(), wanted);

@@ -86,6 +86,10 @@ impl Catalogue for Esun {
         }
         Ok((offers, size(&package.bytes)))
     }
+    fn named(&self, wanted: (&Offer, &str)) -> String {
+        let (name, _) = named(self.vendor(), wanted);
+        name
+    }
     fn preset(&self, package: &Package, wanted: (&Offer, &str)) -> Answer<Preset> {
         let (offer, _) = wanted;
         let stored = stored(package, offer)?;

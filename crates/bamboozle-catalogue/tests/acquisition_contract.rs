@@ -58,6 +58,9 @@ impl Catalogue for Vendor {
     fn offers(&self, _package: &Package, _printers: &[Printer]) -> Answer<Vec<Offer>> {
         Ok((Vec::new(), u64::MIN))
     }
+    fn named(&self, (_, nozzle): (&Offer, &str)) -> String {
+        nozzle.to_string()
+    }
     fn preset(&self, _package: &Package, wanted: (&Offer, &str)) -> Answer<Preset> {
         let (offer, nozzle) = wanted;
         let (name, inherits) = (nozzle.to_string(), String::new());
