@@ -21,8 +21,14 @@ if [ "${1:-}" = "once" ]; then
         cargo test --quiet -p bamboozle-cli --test command_contract -- a_resize_redraws_the_same_state
     rm -rf "$play"
     cp -R "$laid" "$play"
+    # watchexec stops this shell alone. The screen is stopped with it: one left
+    # behind would go on reading the keyboard and take keys from the next.
     target/debug/bamboozle --studio-dir "$play/studio-folder" \
-        --catalogue-dir "$play/vendor-folder" --downloads "$play/vendor-folder" || echo "bamboozle left with $?"
+        --catalogue-dir "$play/vendor-folder" --downloads "$play/vendor-folder" < /dev/tty &
+    screen=$!
+    trap 'kill "$screen"; exit' TERM INT HUP
+    wait "$screen" || echo "bamboozle left with $?"
+    trap - TERM INT HUP
     stty sane
     echo "bamboozle ended; r and Enter runs it again, and any change to the source does too"
     while read -r again; do
