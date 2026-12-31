@@ -5,6 +5,7 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use bamboozle_run::{Acquisition, Answer, Catalogue, Package, Refusal};
 
@@ -69,6 +70,10 @@ impl Acquisition for Bring {
     }
     fn folder(&self, _: &dyn Catalogue) -> Option<PathBuf> {
         Some(self.folder.clone())
+    }
+    fn retrieved(&self, vendor: &dyn Catalogue) -> Option<SystemTime> {
+        let found = newest(&self.folder, vendor.package_name())?;
+        fs::metadata(found).and_then(|about| about.modified()).ok()
     }
     fn whose(&self, vendor: &dyn Catalogue) -> String {
         said(vendor)

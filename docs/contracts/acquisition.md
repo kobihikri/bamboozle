@@ -1,8 +1,9 @@
 # Contract: how a vendor's files arrive
 
 **Facade.** The port `bamboozle_run::Acquisition`. Strategies: fetch (the
-tool downloads from the manufacturer's site) and bring (the user downloaded
-the package; the tool finds it). The same suite runs against both, fetch
+tool downloads from the manufacturer's site), bring (the user downloaded
+the package; the tool finds it) and keep (what another strategy had once is
+kept on this machine). The same suite runs against both, fetch
 against a server on this machine.
 
 - **ACQ-1** (acquisition-fetches, acquisition-brings) `package(vendor)` answers the vendor's package as bytes with where it came from: the address fetched, or the file found.
@@ -16,3 +17,4 @@ against a server on this machine.
 - **ACQ-9** (acquisition-fetches, acquisition-brings) Each call reports the bytes it moved.
 - **ACQ-10** (plain-names-only-sites-it-contacts) `contacts(vendor)` answers the hosts that getting the vendor's package will contact: the vendor's own under fetch, none under bring.
 - **ACQ-11** (guided-points-at-the-file) `folder(vendor)` answers the folder a file the person brings is looked for in: the one given under bring, none under fetch.
+- **ACQ-12** (a-package-is-kept-with-its-time) Keep answers what the strategy inside it answers and keeps it, one file a vendor; when that strategy refuses, the kept package is answered, and the refusal stands when none is kept. `retrieved(vendor)` answers when the package was retrieved: the time of the file under bring and keep, none under fetch, whose package is of this moment. A package that cannot be kept is answered all the same.

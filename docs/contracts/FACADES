@@ -21,6 +21,7 @@ bamboozle-tui facade Item
 bamboozle-catalogue facade Polymaker
 bamboozle-catalogue facade Fetch
 bamboozle-catalogue facade Bring
+bamboozle-catalogue facade Keep
 bamboozle-catalogue facade Esun
 bamboozle-preset facade unpacked
 bamboozle-run facade Record

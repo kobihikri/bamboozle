@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "a_package_is_kept_and_answers_when_it_cannot_be_had_again",
+    "file": "crates/bamboozle-catalogue/src/keep.rs",
+    "from": "let read = fs::read(&place).map_err(|_| refused);",
+    "to": "let read: Result<Vec<u8>, _> = Err(refused);"
+  },
+  {
+    "fixture": "a_package_is_kept_with_the_time_it_was_retrieved",
+    "file": "crates/bamboozle-catalogue/src/keep.rs",
+    "from": "file.set_modified(when)",
+    "to": "file.set_modified(when.max(SystemTime::now()))"
+  },
+  {
+    "fixture": "a_package_is_kept_under_the_ways_of_the_strategy_that_had_it",
+    "file": "crates/bamboozle-catalogue/src/keep.rs",
+    "from": "self.had.folder(vendor)",
+    "to": "self.had.folder(vendor).and(None)"
+  }
+]

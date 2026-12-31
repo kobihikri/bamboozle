@@ -1,4 +1,5 @@
 use std::path::PathBuf;
+use std::time::SystemTime;
 
 use crate::answer::Answer;
 use crate::package::Package;
@@ -18,6 +19,11 @@ pub trait Acquisition {
     /// The folder a file the person brings is looked for in; none when the
     /// strategy looks for none.
     fn folder(&self, _: &dyn Catalogue) -> Option<PathBuf> {
+        None
+    }
+    /// When the vendor's package was retrieved; none when it is of this
+    /// moment, or there is none.
+    fn retrieved(&self, _: &dyn Catalogue) -> Option<SystemTime> {
         None
     }
     /// The one sentence saying the files come from the manufacturer's own

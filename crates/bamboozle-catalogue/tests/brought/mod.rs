@@ -16,7 +16,7 @@ const STALE: &str = "an older download";
 pub const PAGE: &str = "https://stand-in.example/presets/";
 
 /// An empty folder of its own for one test.
-fn folder(name: &str) -> PathBuf {
+pub fn folder(name: &str) -> PathBuf {
     let own = format!("bamboozle-{name}-{}", std::process::id());
     let folder = std::env::temp_dir().join(own);
     drop(fs::remove_dir_all(&folder));
@@ -26,7 +26,7 @@ fn folder(name: &str) -> PathBuf {
 }
 
 /// A file kept in a folder under a name; `old` dates it long ago.
-fn kept(folder: &Path, name: &str, old: bool) {
+pub fn kept(folder: &Path, name: &str, old: bool) {
     let path = folder.join(name);
     let body = [PACKAGE, STALE][usize::from(old)];
     let written = fs::write(&path, body).and_then(|()| File::options().write(true).open(&path));
@@ -38,7 +38,7 @@ fn kept(folder: &Path, name: &str, old: bool) {
 }
 
 /// A vendor publishing its package on a page, naming no host.
-fn vendor(page: &str) -> Vendor {
+pub fn vendor(page: &str) -> Vendor {
     let (page, hosts) = (page.to_string(), Vec::new());
     Vendor { page, hosts }
 }
