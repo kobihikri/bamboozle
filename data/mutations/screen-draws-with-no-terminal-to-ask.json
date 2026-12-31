@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "each_new_size_wipes_the_terminal_in_one_sweep",
+    "file": "crates/bamboozle-tui/src/canvas.rs",
+    "from": "            self.terminal = laid_out(&self.out, area)?;\n            self.terminal.backend_mut().clear_region(ClearType::All)?;\n",
+    "to": "            self.terminal.resize(area)?;\n"
+  }
+]

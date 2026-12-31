@@ -43,13 +43,6 @@ pub fn interactive() -> bool {
     io::stdin().is_terminal() && io::stdout().is_terminal()
 }
 
-/// Wipes the terminal, so that what is drawn next is drawn whole.
-fn wiped() -> io::Result<()> {
-    let mut out = io::stdout();
-    queue!(out, terminal::Clear(terminal::ClearType::All))?;
-    out.flush()
-}
-
 /// The name of a key: the footer's, the letter it types, or nothing.
 fn named(key: &KeyEvent) -> String {
     let interrupted = key.code == INTERRUPT && key.modifiers.contains(KeyModifiers::CONTROL);
@@ -69,7 +62,7 @@ impl Screen {
         let screen = Self { canvas, shown };
         let mut out = io::stdout();
         queue!(out, terminal::EnterAlternateScreen, cursor::Hide)?;
-        wiped().map(|()| screen)
+        out.flush().map(|()| screen)
     }
 
     /// Shows a view, and keeps it to draw again when the window changes.
@@ -114,7 +107,7 @@ impl Screen {
             return (key.kind == KeyEventKind::Press).then(|| named(key));
         }
         let resized = matches!(event, Event::Resize(..));
-        drop(resized.then(|| wiped().and_then(|()| self.painted())));
+        drop(resized.then(|| self.painted()));
         None
     }
 }

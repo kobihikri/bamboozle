@@ -15,6 +15,7 @@ mod marks;
 mod own_words;
 mod reviewing;
 mod row;
+mod shared;
 mod small;
 mod view;
 

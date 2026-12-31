@@ -1,32 +1,48 @@
 //! The screen on a terminal, reached through the terminal's writer: a view
 //! is drawn whole, and only what changed since the last one is sent. At a
-//! new size the terminal is cleared and everything is sent again.
+//! new size the terminal is wiped and everything is sent again. The size is
+//! always the one given: ratatui's own resize asks the terminal for its size,
+//! which fails where there is none to ask, so a new size is laid out anew.
 
 use std::io::{self, Write};
 
-use ratatui::backend::CrosstermBackend;
+use ratatui::backend::{Backend, ClearType, CrosstermBackend};
 use ratatui::layout::Rect;
 use ratatui::{Terminal, TerminalOptions, Viewport};
 
 use crate::draw::draw;
+use crate::shared::Shared;
 use crate::view::View;
 
 /// The screen on the terminal behind a writer.
 /// Contract: docs/contracts/screen.md
 pub struct Canvas<W: Write> {
-    terminal: Terminal<CrosstermBackend<W>>,
+    out: Shared<W>,
+    terminal: Terminal<CrosstermBackend<Shared<W>>>,
     /// The size the last view was laid out for.
     laid: Rect,
+}
+
+/// The terminal behind this writer, laid out for this area.
+fn laid_out<W: Write>(
+    out: &Shared<W>,
+    area: Rect,
+) -> io::Result<Terminal<CrosstermBackend<Shared<W>>>> {
+    let viewport = Viewport::Fixed(area);
+    let backend = CrosstermBackend::new(out.again());
+    Terminal::with_options(backend, TerminalOptions { viewport })
 }
 
 impl<W: Write> Canvas<W> {
     /// The screen on the terminal this writer reaches.
     pub fn on(out: W) -> io::Result<Self> {
-        let laid = Rect::default();
-        let viewport = Viewport::Fixed(laid);
-        let options = TerminalOptions { viewport };
-        let terminal = Terminal::with_options(CrosstermBackend::new(out), options)?;
-        Ok(Self { terminal, laid })
+        let (out, laid) = (Shared::of(out), Rect::default());
+        let terminal = laid_out(&out, laid)?;
+        Ok(Self {
+            out,
+            terminal,
+            laid,
+        })
     }
 
     /// Shows a view on a terminal of this many columns and rows.
@@ -34,7 +50,8 @@ impl<W: Write> Canvas<W> {
         let (columns, rows) = size;
         let area = Rect::new(u16::MIN, u16::MIN, columns, rows);
         if area != self.laid {
-            self.terminal.resize(area)?;
+            self.terminal = laid_out(&self.out, area)?;
+            self.terminal.backend_mut().clear_region(ClearType::All)?;
             self.laid = area;
         }
         self.terminal.draw(|frame| draw(view, frame)).map(drop)

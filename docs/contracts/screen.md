@@ -24,7 +24,7 @@ text and styles. The design is `docs/design/ui-committee.md`.
 - **SCR-18** (screen-needs-no-colour) Without colour every cell has the default colours and every state keeps its mark and its word.
 - **SCR-19** (screen-needs-no-colour) With the ASCII marks, no cell holds a character outside ASCII.
 - **SCR-20** (screen-needs-no-colour) Under a dry run every state says so.
-- **SCR-21** (screen-is-shown-on-a-terminal) `Canvas::on(writer)` shows a view on the terminal behind the writer at the size given: whole the first time, nothing of it again while nothing changed, and whole again at a new size.
+- **SCR-21** (screen-is-shown-on-a-terminal) `Canvas::on(writer)` shows a view on the terminal behind the writer at the size given: whole the first time, nothing of it again while nothing changed, and whole again at a new size. At each new size it first wipes the terminal in one sweep, and it asks the terminal nothing: where there is no terminal to ask, it draws all the same.
 - **SCR-22** (screen-shows-what-is-typed) While the person finds a filament, the sentence is "Find:" and what they typed so far, in place of the question.
 - **SCR-23** (choice-offers-only-heard-keys) While choosing, the footer offers the keys that are heard there and no other: space to tick, Enter to review, `/` to find and `q` to quit.
 - **SCR-24** (dry-run-result-says-nothing-was-written) The result of a dry run that ended well says "Done. This was a dry run: nothing was written." and counts its changes as "would be done"; any other result says neither.
