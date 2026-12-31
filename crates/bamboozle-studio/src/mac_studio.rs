@@ -15,7 +15,7 @@ pub(crate) const EXACT_NAME: &str = "-x";
 const SCRIPTING: &str = "/usr/bin/osascript";
 const ONE_LINE: &str = "-e";
 /// The launcher, asked for the application by its bundle identifier.
-const LAUNCHER: &str = "/usr/bin/open";
+pub(crate) const LAUNCHER: &str = "/usr/bin/open";
 const BY_BUNDLE: &str = "-b";
 const BUNDLE: &str = "com.bambulab.bambu-studio";
 /// How long a quit is given: this many looks at the process list.

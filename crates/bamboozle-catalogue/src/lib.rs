@@ -2,6 +2,7 @@
 //! through the catalogue port `bamboozle-preset` declares. Nothing else in the
 //! workspace reaches the network.
 
+mod awaited;
 mod bring;
 mod esun;
 mod esun_package;
@@ -13,6 +14,7 @@ mod site;
 mod site_fetch;
 mod whose;
 
+pub use awaited::Awaited;
 pub use bring::Bring;
 pub use esun::Esun;
 pub use fetch::Fetch;

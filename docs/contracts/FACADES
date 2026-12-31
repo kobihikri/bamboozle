@@ -22,6 +22,7 @@ bamboozle-catalogue facade Polymaker
 bamboozle-catalogue facade Fetch
 bamboozle-catalogue facade Bring
 bamboozle-catalogue facade Keep
+bamboozle-catalogue facade Awaited
 bamboozle-catalogue facade Esun
 bamboozle-preset facade unpacked
 bamboozle-run facade Record
@@ -61,6 +62,7 @@ bamboozle-studio facade InstalledStudio
 bamboozle-studio facade FolderWriter
 bamboozle-studio facade DryRun
 bamboozle-studio facade AuditFile
+bamboozle-studio facade Browser
 bamboozle-tui facade Canvas
 bamboozle-studio facade StudioProcess
 bamboozle-studio facade SystemTool

@@ -13,6 +13,7 @@ use crate::whose::said;
 
 /// What parts a file's name from its kind.
 const KIND_BEGINS: char = '.';
+const EMPTY: u64 = 0;
 const NOT_THERE: &str = "holds no file named";
 const DOWNLOAD_AT: &str = "download it from";
 
@@ -37,13 +38,14 @@ fn published(name: &str, wanted: &str) -> bool {
     name.starts_with(opens) && name.ends_with(kind)
 }
 
-/// The file of a folder changed last among those with the published name.
+/// The file of a folder changed last among those with the published name. An
+/// empty one is passed over: a browser lays it while the file still arrives.
 fn newest(folder: &Path, wanted: &str) -> Option<PathBuf> {
     let entries = fs::read_dir(folder).into_iter().flatten().flatten();
     let named = entries.filter(|entry| published(&entry.file_name().to_string_lossy(), wanted));
     let dated = named.filter_map(|entry| {
-        let changed = entry.metadata().and_then(|about| about.modified());
-        Some((changed.ok()?, entry.path()))
+        let about = entry.metadata().ok().filter(|about| about.len() > EMPTY)?;
+        Some((about.modified().ok()?, entry.path()))
     });
     let last = dated.max_by_key(|(changed, _)| *changed);
     last.map(|(_, path)| path)

@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "a_missing_download_is_awaited_and_taken_when_it_is_whole",
+    "file": "crates/bamboozle-catalogue/src/bring.rs",
+    "from": "about.len() > EMPTY",
+    "to": "about.len() > EMPTY || about.is_file()"
+  },
+  {
+    "fixture": "a_missing_download_is_awaited_until_the_person_stops",
+    "file": "crates/bamboozle-catalogue/src/awaited.rs",
+    "from": "(self.open)(vendor.page());",
+    "to": ""
+  },
+  {
+    "fixture": "a_missing_download_is_awaited_only_where_the_person_brings_it",
+    "file": "crates/bamboozle-catalogue/src/awaited.rs",
+    "from": "let brought = self.had.folder(vendor).is_some();",
+    "to": "let brought = true;"
+  },
+  {
+    "fixture": "a_missing_download_is_awaited_under_the_ways_of_its_strategy",
+    "file": "crates/bamboozle-catalogue/src/awaited.rs",
+    "from": "self.had.retrieved(vendor)",
+    "to": "self.had.retrieved(vendor).and(None)"
+  }
+]

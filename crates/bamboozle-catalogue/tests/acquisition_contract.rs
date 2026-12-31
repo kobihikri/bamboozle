@@ -5,6 +5,7 @@ use bamboozle_catalogue::Fetch;
 use bamboozle_run::{Acquisition, Answer, Catalogue, Licence, Offer, Package, Preset, Printer};
 use std::time::{Duration, Instant};
 
+mod awaited;
 mod brought;
 mod kept;
 mod owned;
