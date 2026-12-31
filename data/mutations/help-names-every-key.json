@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "help_names_every_key",
+    "file": "crates/bamboozle-cli/src/helping.rs",
+    "from": "face.turned(&page);",
+    "to": "drop(page);"
+  },
+  {
+    "fixture": "help_names_every_key",
+    "file": "crates/bamboozle-cli/src/helping.rs",
+    "from": "items: page.keys.iter().map(|key| row(key)).collect(),",
+    "to": "items: page.keys.iter().map(|key| row(key)).skip(usize::from(true)).collect(),"
+  },
+  {
+    "fixture": "a_question_mark_typed_in_a_find_is_a_letter",
+    "file": "crates/bamboozle-cli/src/hearing.rs",
+    "from": "if typing {",
+    "to": "if typing && HELP.is_empty() {"
+  }
+]

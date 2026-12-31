@@ -18,8 +18,8 @@ const LISTED: &str =
 const REMOVE_THE_LAST: &str = "down down space r";
 /// The keys that move where nothing is and go back.
 const LOOK_AND_LEAVE: &str = "down esc";
-/// How many keys do something where nothing is listed.
-const WAYS_OUT: usize = 2;
+/// How many keys do something where nothing is listed: back, help, out.
+const WAYS_OUT: usize = 3;
 
 /// What was chosen, and the first page listing it, once the person went to
 /// Installed and pressed these keys.
@@ -56,5 +56,5 @@ fn nothing_installed_says_so() {
     assert_eq!(chosen, Chosen::Back);
     assert_eq!(page.items.len(), FIRST);
     assert!(!page.empty.is_empty());
-    assert_eq!(page.keys.len(), WAYS_OUT, "back and out alone");
+    assert_eq!(page.keys.len(), WAYS_OUT, "nothing else");
 }

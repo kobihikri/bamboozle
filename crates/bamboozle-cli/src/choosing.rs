@@ -42,7 +42,6 @@ fn selecting(face: &Guided, offers: &[Offer], installed: &[String]) -> (usize, C
             break key;
         }
     };
-    face.view.borrow_mut().page = None;
     (key, choice)
 }
 
@@ -70,7 +69,7 @@ fn answered(face: &Guided, choice: &mut Choice, offers: &[Offer]) -> Option<usiz
 /// one of those heard; every other is passed over.
 fn heard(face: &Guided, typing: bool) -> (Option<usize>, String) {
     loop {
-        let key = face.heard();
+        let key = face.heard(typing);
         if typing || key.0.is_some_and(|place| HEARD.contains(&place)) {
             return key;
         }

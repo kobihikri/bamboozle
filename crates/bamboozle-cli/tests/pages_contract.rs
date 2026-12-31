@@ -9,6 +9,8 @@ use bamboozle_tui::{Page, View};
 
 #[path = "pages_contract/filaments.rs"]
 mod filaments;
+#[path = "pages_contract/help.rs"]
+mod help;
 #[path = "pages_contract/installed.rs"]
 mod installed;
 #[path = "pages_contract/known.rs"]

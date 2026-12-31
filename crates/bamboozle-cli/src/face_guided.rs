@@ -4,7 +4,7 @@ use std::iter;
 use std::path::Path;
 
 use bamboozle_run::{Chosen, Face, Maker, Offer, Outcome, Plan, Record, State, Verdict};
-use bamboozle_tui::{Call, Manner, View};
+use bamboozle_tui::{Call, Manner, Page, View};
 
 use crate::asking;
 use crate::choosing;
@@ -32,9 +32,9 @@ pub struct Guided<'a> {
     /// Every call shown, those the work leaves out of the view included.
     pub(crate) calls: RefCell<Vec<Call>>,
     /// Keys pressed while the work went on, for what is asked next.
-    later: RefCell<VecDeque<String>>,
+    pub(crate) later: RefCell<VecDeque<String>>,
     show: &'a dyn Fn(&View),
-    key: &'a dyn Fn() -> String,
+    pub(crate) key: &'a dyn Fn() -> String,
     now: &'a dyn Fn() -> Option<String>,
     pub(crate) known: &'a dyn Fn() -> Known,
 }
@@ -96,34 +96,10 @@ impl<'a> Guided<'a> {
         (self.show)(&view);
     }
 
-    /// Keeps this key for what is asked next.
-    pub(crate) fn keeps(&self, key: usize) {
-        let name = KEYS.split_whitespace().nth(key).map(String::from);
-        self.later.borrow_mut().extend(name);
-    }
-
-    /// The next key: one kept from the time of the work, or one waited for.
-    fn next(&self) -> String {
-        let kept = self.later.borrow_mut().pop_front();
-        kept.unwrap_or_else(self.key)
-    }
-
-    /// Reads one key: its place among the named keys, when it has one,
-    /// and the key itself.
-    pub(crate) fn heard(&self) -> (Option<usize>, String) {
-        let key = self.next();
-        (KEYS.split_whitespace().position(|name| name == key), key)
-    }
-
-    /// Reads keys until one of `known` is pressed, and answers which.
-    pub(crate) fn pressed(&self, known: &[usize]) -> usize {
-        loop {
-            let key = self.next();
-            let named = KEYS.split_whitespace().position(|name| name == key);
-            if let Some(place) = named.filter(|place| known.contains(place)) {
-                return place;
-            }
-        }
+    /// Shows this page in place of the one shown.
+    pub(crate) fn turned(&self, page: &Page) {
+        self.view.borrow_mut().page = Some(page.clone());
+        (self.show)(&self.view.borrow());
     }
 }
 

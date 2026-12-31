@@ -9,6 +9,8 @@ mod face_guided;
 mod face_plain;
 mod families;
 mod flags;
+mod hearing;
+mod helping;
 mod home;
 mod installed;
 mod keys;

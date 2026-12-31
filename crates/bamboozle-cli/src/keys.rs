@@ -16,9 +16,17 @@ pub(crate) const RECORDS: usize = 7;
 pub(crate) const FIND: usize = 8;
 pub(crate) const ERASE: usize = 9;
 
-/// Those of these keys that do something, for the last row of a page.
+/// The key that lists the others, and what a page's last row calls it.
+pub(crate) const HELP: &str = "?";
+const HELPS: &str = "? help";
+
+/// Those of these keys that do something, for the last row of a page:
+/// the key that lists them all stands right before the last, the way out.
 pub(crate) fn named(keys: &str, does: &[bool]) -> Vec<String> {
     let named = keys.split(BETWEEN).zip(does);
     let named = named.filter(|(_, does)| **does);
-    named.map(|(key, _)| key.to_string()).collect()
+    let mut named: Vec<String> = named.map(|(key, _)| key.to_string()).collect();
+    let out = named.pop();
+    named.extend([HELPS.to_string()].into_iter().chain(out));
+    named
 }

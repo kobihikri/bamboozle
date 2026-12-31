@@ -18,4 +18,4 @@ screen that follows.
 - **PAG-10** (review-and-work-are-pages) The review, the wait for Studio, the work and its result are pages of the same frame, their path saying where they were begun.
 - **PAG-11** (a-finished-run-returns) From a result Esc goes back to where the run was begun, what is installed read afresh, whether the run changed something or failed before it could; `q` alone leaves the program, from anywhere but the work, and once is enough: leaving before anything was changed shows no result.
 - **PAG-13** (a-view-shows-its-page) A view that holds a page is shown as that page and as nothing of its state, and its list stands still while the cursor moves within what is in view.
-- **PAG-12** (help-names-every-key) `?` lists every key of the page it is pressed on, and any key returns to that page.
+- **PAG-12** (help-names-every-key) `?` lists every key of the page it is pressed on, and any key returns to that page. Every page that waits for a person names it on the last row; in a name being typed it is a letter.

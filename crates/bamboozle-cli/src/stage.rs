@@ -110,7 +110,7 @@ fn waiting(view: &View) -> Page {
     Page {
         details: vec![(String::new(), CLOSE.to_string())],
         status: String::new(),
-        keys: WAIT_KEYS.split('|').map(String::from).collect(),
+        keys: named(WAIT_KEYS, &[true, true]),
         ..reviewing(view)
     }
 }
