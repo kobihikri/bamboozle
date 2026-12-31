@@ -5,7 +5,8 @@ use std::env;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use bamboozle_catalogue::{Bring, Esun, Fetch, Keep, Polymaker, SiteCatalogue};
+use bamboozle_catalogue::{Bring, CarriedCatalogue, Carry, Esun};
+use bamboozle_catalogue::{Fetch, Keep, Polymaker, SiteCatalogue};
 use bamboozle_preset::{CatalogueSource, FolderCatalogue};
 use bamboozle_run::{Catalogue, PresetWriter, Recorder};
 use bamboozle_studio::{studio_data_dir, AuditFile, DryRun, FolderWriter};
@@ -18,10 +19,14 @@ use crate::arrivals::Arrivals;
 /// notes its own installs in, both inside Studio's folder.
 const SHIPPED: &str = "system";
 const NOTED: &str = "bamboozle/installed.txt";
-/// The folder beside the audits what a person downloaded is kept in.
+/// The folder beside the audits what arrived is kept in.
 const PACKAGES: &str = "bamboozle-packages";
 /// The site the first vendor's preset files are read from.
 const PRESET_SITE: &str = "https://presets.polymaker.com";
+/// The copy of that vendor's list and profiles the program carries, and when
+/// it was retrieved, in seconds since 1970.
+const CARRIED: &[u8] = include_bytes!("../../../data/polymaker/presets.zip");
+const RETRIEVED: &str = include_str!("../../../data/polymaker/retrieved.txt");
 /// How long a fetch may take, and how many bytes it may bring.
 const PATIENCE: Duration = Duration::from_secs(30);
 const LIMIT: u64 = 32 * 1024 * 1024;
@@ -73,11 +78,15 @@ fn recorder(named: Option<&Path>, noted: &Path) -> AuditFile {
     audit.noting(noted)
 }
 
-/// The first vendor, its files read from the folder named or from its site.
+/// The first vendor, its files read from the folder named or from its site,
+/// and from the copy carried when that does not give them.
 fn polymaker(folder: Option<&String>) -> Polymaker {
     let source: Box<dyn CatalogueSource> = match folder {
         Some(folder) => Box::new(FolderCatalogue::in_folder(Path::new(folder))),
-        None => Box::new(SiteCatalogue::at(PRESET_SITE)),
+        None => {
+            let site = Box::new(SiteCatalogue::at(PRESET_SITE));
+            Box::new(CarriedCatalogue::of(CARRIED).behind(site))
+        }
     };
     Polymaker::reading(source)
 }
@@ -88,6 +97,16 @@ fn saved_to() -> PathBuf {
     PathBuf::from(home.unwrap_or_default()).join(SAVED_TO)
 }
 
+/// The fetch of a package, which is kept here; the list carried stands behind
+/// both.
+fn fetch(packages: &Path) -> Carry {
+    let fetch = Box::new(Fetch::within(PATIENCE, LIMIT));
+    let keep = Keep::of(fetch, packages.to_path_buf());
+    let since = RETRIEVED.trim().parse().map(Duration::from_secs);
+    let when = UNIX_EPOCH + since.unwrap_or_default();
+    Carry::behind(Box::new(keep), (CarriedCatalogue::of(CARRIED), when))
+}
+
 /// The second vendor's package is brought from the downloads; the first
 /// vendor's is read from its folder when one is given, fetched otherwise.
 fn arrivals(asked: &Arguments, makers: (&str, &str), audit: &Path) -> Arrivals {
@@ -96,12 +115,13 @@ fn arrivals(asked: &Arguments, makers: (&str, &str), audit: &Path) -> Arrivals {
     let downloads = downloads.unwrap_or_else(saved_to);
     let folder = asked.all(CATALOGUE_DIR).pop().map(PathBuf::from);
     let users = audit.parent().and_then(Path::parent).unwrap_or(audit);
+    let packages = users.join(PACKAGES);
     let bring = Box::new(Bring::looking_in(downloads));
-    let keep = Keep::of(bring, users.join(PACKAGES));
+    let keep = Keep::of(bring, packages.clone());
     Arrivals {
         brought: vec![(second.to_string(), keep)],
         given: folder.map(|folder| (first.to_string(), Bring::looking_in(folder))),
-        fetch: Fetch::within(PATIENCE, LIMIT),
+        fetch: fetch(&packages),
     }
 }
 

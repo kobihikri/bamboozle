@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use bamboozle_catalogue::{Bring, Fetch, Keep};
+use bamboozle_catalogue::{Bring, Carry, Keep};
 use bamboozle_run::{Acquisition, Answer, Catalogue, Package};
 
 /// The acquisition the command is composed with.
@@ -14,8 +14,9 @@ pub struct Arrivals {
     /// A vendor whose files stand in a folder the command was given: there is
     /// nothing for the person to bring.
     pub given: Option<(String, Bring)>,
-    /// The fetch every other vendor's package arrives by.
-    pub fetch: Fetch,
+    /// What every other vendor's package arrives by: fetched, else the one
+    /// kept, else the one the program carries.
+    pub fetch: Carry,
 }
 
 impl Arrivals {

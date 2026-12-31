@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "polymaker_lists_without_its_site",
+    "file": "crates/bamboozle-cli/src/chosen.rs",
+    "from": "Box::new(CarriedCatalogue::of(CARRIED).behind(site))",
+    "to": "site"
+  }
+]

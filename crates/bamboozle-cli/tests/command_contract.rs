@@ -76,6 +76,8 @@ mod dry;
 mod exits;
 #[path = "command_contract/laid.rs"]
 mod laid;
+#[path = "command_contract/offline.rs"]
+mod offline;
 #[path = "command_contract/vendors.rs"]
 mod vendors;
 use laid::{studio, vendor};

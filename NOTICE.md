@@ -10,9 +10,14 @@ the tool works with.
 The released program contains this project's own code (MIT, see `LICENSE`)
 and the Rust crates it depends on, each under its own licence.
 
-It does **not** contain any vendor's filament profiles. Those come
-from the vendor's own site onto your own computer: the tool fetches them when
-you run it, or you download them and the tool reads the file.
+The program carries a copy of Polymaker's list and Bambu Studio profiles
+(`data/polymaker/presets.zip`), for when their site cannot be reached. They are
+Polymaker's, published at `Polymaker3D/Polymaker-Preset` under the MIT licence,
+which is inside the copy. When you are online the tool asks their site first.
+
+It does **not** contain eSUN's profiles, whose terms do not allow it. You
+download that file from eSUN's own site and the tool reads it and keeps it on
+your computer.
 
 The program also carries a few short lists of Bambu Studio setting names
 (`data/studio/*.txt`), written down from reading Bambu Studio's published
