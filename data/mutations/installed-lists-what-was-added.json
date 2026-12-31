@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "installed_lists_what_was_added",
+    "file": "crates/bamboozle-cli/src/choosing.rs",
+    "from": "choice.ticks(*place)",
+    "to": "!choice.ticks(*place)"
+  },
+  {
+    "fixture": "installed_lists_what_was_added",
+    "file": "crates/bamboozle-cli/src/installed.rs",
+    "from": "read(name).printer",
+    "to": "read(name).material"
+  },
+  {
+    "fixture": "nothing_installed_says_so",
+    "file": "crates/bamboozle-cli/src/home.rs",
+    "from": "makers: Vec::new(),",
+    "to": "makers: vec![usize::MIN],"
+  }
+]

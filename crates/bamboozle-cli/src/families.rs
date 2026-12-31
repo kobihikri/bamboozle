@@ -8,7 +8,7 @@ use crate::choice::Choice;
 /// The view of the offers listed: by family, with the ticks and the cursor.
 pub(crate) fn paint(view: &mut View, offers: &[Offer], choice: &Choice) {
     let families = families(offers, choice);
-    let above = (usize::MIN..choice.at).filter(|place| choice.lists(*place));
+    let above = usize::MIN..choice.at;
     view.find.clone_from(&choice.find);
     view.state = State::Choosing;
     view.printer = offers
@@ -23,7 +23,7 @@ pub(crate) fn paint(view: &mut View, offers: &[Offer], choice: &Choice) {
 fn families(offers: &[Offer], choice: &Choice) -> Vec<Family> {
     let mut families: Vec<Family> = Vec::new();
     let listed = offers.iter().enumerate();
-    for (place, offer) in listed.filter(|(place, _)| choice.lists(*place)) {
+    for (place, offer) in listed {
         if families.last().is_none_or(|last| last.name != offer.family) {
             families.push(family(offer));
         }
@@ -50,7 +50,7 @@ fn row(offer: &Offer, (choice, place): (&Choice, usize)) -> Row {
     Row {
         name: offer.material.clone(),
         ticked: Some(choice.ticks(place)),
-        installed: choice.holds(place),
+        installed: choice.removing || choice.holds(place),
         nozzles: offer.nozzles.clone(),
         picked: picked.map(|(size, _)| size.clone()).collect(),
     }

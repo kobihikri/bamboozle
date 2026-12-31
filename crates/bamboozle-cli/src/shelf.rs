@@ -57,7 +57,8 @@ fn filaments(page: Page, offers: &[Offer], (choice, listed): (&Choice, &[usize])
             rows.push((None, heading(&offer.family)));
         }
         let marks = (choice.ticks(*place), choice.holds(*place));
-        rows.push((Some(*place), row(offer.material.clone(), marks)));
+        let row = row(offer.material.clone(), marks);
+        rows.push((Some(*place), noted(row, (offer, choice))));
     }
     let cursor = rows.iter().position(|(place, _)| *place == Some(choice.at));
     let none = [NONE, NONE_INSTALLED][usize::from(choice.removing)];
@@ -103,13 +104,20 @@ fn row(name: String, (ticked, held): (bool, bool)) -> Item {
     }
 }
 
+/// While removing, a row says which nozzle size it is of.
+fn noted(row: Item, (offer, choice): (&Offer, &Choice)) -> Item {
+    let size = offer.nozzles.first().filter(|_| choice.removing);
+    let note = size.map_or(row.note, |size| sized(size));
+    Item { note, ..row }
+}
+
 fn sized(size: &str) -> String {
     format!("{size} {SIZE}")
 }
 
 /// What the details say of the filament under the cursor.
 fn told(offer: &Offer, choice: &Choice) -> Vec<(String, String)> {
-    let held = usize::from(choice.holds(choice.at));
+    let held = usize::from(choice.removing || choice.holds(choice.at));
     let lines = [
         ("", offer.material.clone()),
         (PRINTER, offer.printer.clone()),
@@ -130,6 +138,19 @@ fn status(choice: &Choice) -> String {
 fn keys(choice: &Choice, stands: bool) -> Vec<String> {
     let above = choice.size.is_none();
     let opens = stands && above && !choice.removing;
-    let does = [stands, true, opens, stands, above, true, true];
+    let does = [
+        stands,
+        stands,
+        opens,
+        stands,
+        finds(choice, stands),
+        true,
+        true,
+    ];
     named(KEYS, &does)
+}
+
+/// Whether there is anything to find, or a find to change.
+fn finds(choice: &Choice, stands: bool) -> bool {
+    choice.size.is_none() && (stands || choice.find.is_some())
 }

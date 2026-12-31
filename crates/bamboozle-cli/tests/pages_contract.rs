@@ -9,6 +9,8 @@ use bamboozle_tui::{Page, View};
 
 #[path = "pages_contract/filaments.rs"]
 mod filaments;
+#[path = "pages_contract/installed.rs"]
+mod installed;
 #[path = "pages_contract/known.rs"]
 mod known;
 
@@ -135,10 +137,10 @@ fn import_lists_the_manufacturers_and_what_a_person_brings() {
 
 // contract: PAG-6
 #[test]
-fn installed_is_asked_of_every_manufacturer() {
+fn installed_is_asked_of_no_manufacturer() {
     let (taken, _) = pressing(TO_INSTALLED, |face| face.ask(&makers()));
 
-    assert_eq!(taken, Some(vec![FIRST, SECOND]));
+    assert_eq!(taken, Some(Vec::new()));
 }
 
 // contract: PAG-5

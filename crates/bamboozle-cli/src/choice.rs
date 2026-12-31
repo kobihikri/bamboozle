@@ -5,7 +5,7 @@ use crate::keys::{BACK, DOWN, ERASE, FIND, GO_AHEAD, TICK, UP};
 const ONE: usize = 1;
 
 /// What is installed and what is ticked, by filament and nozzle size;
-/// whether ticking removes; the filament the cursor is on, and the size when
+/// whether what is ticked is removed; the filament the cursor is on, and the size when
 /// its sizes are open; what is looked for when anything is, and whether it
 /// is still being typed.
 pub(crate) struct Choice {
@@ -20,17 +20,15 @@ pub(crate) struct Choice {
 
 impl Choice {
     /// A choice over filaments installed at these sizes: they start ticked
-    /// while adding, and nothing does while removing.
+    /// while adding. While removing every one is, so that none is held.
     pub(crate) fn over(held: Vec<Vec<bool>>, removing: bool) -> Choice {
-        let first = held
-            .iter()
-            .position(|sizes| !removing || sizes.contains(&true));
-        let ticked = |sizes: &Vec<bool>| sizes.iter().map(|there| *there && !removing).collect();
+        let kept = |sizes: Vec<bool>| sizes.iter().map(|there| *there && !removing).collect();
+        let held: Vec<Vec<bool>> = held.into_iter().map(kept).collect();
         Choice {
-            ticked: held.iter().map(ticked).collect(),
+            ticked: held.clone(),
             held,
             removing,
-            at: first.unwrap_or_default(),
+            at: usize::MIN,
             size: None,
             find: None,
             typing: false,
@@ -47,31 +45,10 @@ impl Choice {
         self.ticked[place].contains(&true)
     }
 
-    /// Whether this filament is listed: while removing, only when installed.
-    pub(crate) fn lists(&self, place: usize) -> bool {
-        !self.removing || self.holds(place)
-    }
-
-    /// Of each filament, the sizes that are to be installed in the end.
-    pub(crate) fn wanted(&self) -> Vec<Vec<bool>> {
-        let left = |(held, ticked): (&bool, &bool)| *held && !ticked;
-        let both = self.held.iter().zip(&self.ticked);
-        let kept = both.map(|(held, ticked)| held.iter().zip(ticked).map(left).collect());
-        if self.removing {
-            kept.collect()
-        } else {
-            self.ticked.clone()
-        }
-    }
-
     /// How many filaments the person selected themselves.
     pub(crate) fn selected(&self) -> usize {
-        let started = |held: &bool| *held && !self.removing;
         let both = self.held.iter().zip(&self.ticked);
-        let turned = both.filter(|(held, ticked)| {
-            let mut sizes = held.iter().zip(ticked.iter());
-            sizes.any(|(held, ticked)| started(held) != *ticked)
-        });
+        let turned = both.filter(|(held, ticked)| held != ticked);
         turned.count()
     }
 
@@ -129,7 +106,7 @@ impl Choice {
     }
 
     /// Opens the sizes of the filament under the cursor. While removing, a
-    /// filament goes whole, so its sizes do not open.
+    /// row is one size already, so none opens.
     fn opened(&mut self, stands: bool) {
         let first = (stands && !self.removing).then_some(usize::MIN);
         self.size = self.size.or(first);
@@ -140,12 +117,12 @@ impl Choice {
     /// adding, the tick of what is installed stays.
     fn turned(&mut self) {
         let (held, some) = (&self.held[self.at], self.ticks(self.at));
-        let (at, removing) = (self.size, self.removing);
+        let at = self.size;
         let sizes = self.ticked[self.at].iter_mut().zip(held).enumerate();
         for (size, (ticked, held)) in sizes {
             let whole = [size == usize::MIN, *ticked][usize::from(some)];
             let meant = at.map_or(whole, |at| at == size);
-            *ticked ^= [meant && !held, *held][usize::from(removing)];
+            *ticked ^= meant && !held;
         }
     }
 

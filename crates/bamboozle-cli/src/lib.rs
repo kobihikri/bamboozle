@@ -10,6 +10,7 @@ mod face_plain;
 mod families;
 mod flags;
 mod home;
+mod installed;
 mod keys;
 mod known;
 mod place;

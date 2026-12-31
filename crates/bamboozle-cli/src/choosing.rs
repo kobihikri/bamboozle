@@ -6,16 +6,31 @@ use crate::asking::shown;
 use crate::choice::Choice;
 use crate::face_guided::Guided;
 use crate::families::paint;
+use crate::installed::{by_printer, read};
 use crate::keys::{AGAIN, BACK, DOWN, FIND, GO_AHEAD, LEAVE, TICK, UP};
 use crate::shelf::page;
 
 /// The keys that mean something while nothing is typed.
 const HEARD: [usize; 8] = [AGAIN, GO_AHEAD, LEAVE, TICK, DOWN, UP, FIND, BACK];
 
-/// Shows the offers, moves and selects by the person's keys, and answers the
-/// ticks, or that they went back or left. While adding, what is installed
-/// is ticked and stays so; while removing, it alone is listed.
+/// Lets the person select among the offers, or among what is installed when
+/// they came to remove, and answers what they selected, or that they went
+/// back or left.
 pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> Chosen {
+    if face.removing.get() {
+        let names = by_printer(installed);
+        let here: Vec<Offer> = names.iter().map(|name| read(name)).collect();
+        let (key, choice) = selecting(face, &here, &names);
+        ended(key, || Chosen::Gone(ticked(&names, &choice)))
+    } else {
+        let (key, choice) = selecting(face, offers, installed);
+        ended(key, || Chosen::Ticks(ticks(offers, &choice.ticked)))
+    }
+}
+
+/// Shows these, moves and selects by the person's keys, and answers the key
+/// that ended it with what was selected by then.
+fn selecting(face: &Guided, offers: &[Offer], installed: &[String]) -> (usize, Choice) {
     let there = offers.iter().map(|offer| sizes_held(offer, installed));
     let mut choice = Choice::over(there.collect(), face.removing.get());
     let known = (face.known)();
@@ -28,7 +43,14 @@ pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> C
         }
     };
     face.view.borrow_mut().page = None;
-    ended(key, || ticks(offers, &choice.wanted()))
+    (key, choice)
+}
+
+/// The names that are ticked.
+fn ticked(names: &[String], choice: &Choice) -> Vec<String> {
+    let places = names.iter().enumerate();
+    let ticked = places.filter(|(place, _)| choice.ticks(*place));
+    ticked.map(|(_, name)| name.clone()).collect()
 }
 
 /// Hears one key and acts on it: a letter of a find, or a step. Answers the
@@ -56,9 +78,9 @@ fn heard(face: &Guided, typing: bool) -> (Option<usize>, String) {
 }
 
 /// What the key that ended the choice makes of it.
-fn ended(key: usize, ticks: impl FnOnce() -> Vec<Tick>) -> Chosen {
+fn ended(key: usize, selected: impl FnOnce() -> Chosen) -> Chosen {
     match key {
-        AGAIN => Chosen::Ticks(ticks()),
+        AGAIN => selected(),
         BACK => Chosen::Back,
         _ => Chosen::Left,
     }
@@ -75,13 +97,13 @@ fn acted(choice: &mut Choice, key: usize, offers: &[Offer]) -> Option<usize> {
     ends.then_some(key)
 }
 
-/// The offers that show: all that are listed, or those whose material holds
+/// The offers that show: all of them, or those whose material holds
 /// what is looked for, whatever its case.
 fn listed(offers: &[Offer], choice: &Choice) -> Vec<usize> {
     let typed = choice.find.clone().unwrap_or_default().to_lowercase();
     let matches = |offer: &Offer| offer.material.to_lowercase().contains(&typed);
     let places = offers.iter().enumerate();
-    let matching = places.filter(|(place, offer)| choice.lists(*place) && matches(offer));
+    let matching = places.filter(|(_, offer)| matches(offer));
     matching.map(|(place, _)| place).collect()
 }
 

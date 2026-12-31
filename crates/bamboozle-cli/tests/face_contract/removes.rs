@@ -62,7 +62,7 @@ fn removing_lists_only_what_is_installed() {
 
     let opening = views.first().map(listed);
     assert_eq!(opening, Some(vec![(true, Some(false))]), "none ticked");
-    assert_eq!(kept, Chosen::Ticks(vec![ticked(FIRST)]));
-    assert_eq!(removed, Chosen::Ticks(Vec::new()));
+    assert_eq!(kept, Chosen::Gone(Vec::new()));
+    assert_eq!(removed, Chosen::Gone(vec![ADDED.to_string()]));
     assert!(views.iter().all(|view| view.removing));
 }

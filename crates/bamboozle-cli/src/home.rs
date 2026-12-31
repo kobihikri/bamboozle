@@ -40,12 +40,12 @@ const CALLED: [&str; 3] = ["File", "Page", "Folder"];
 /// known.
 pub(crate) fn home(makers: &[Maker], known: &Known) -> Place {
     let import = makers.iter().enumerate().map(manufacturer).collect();
-    let everyone = Errand {
-        makers: (usize::MIN..makers.len()).collect(),
+    let nobody = Errand {
+        makers: Vec::new(),
         removing: true,
     };
     let installed = Place {
-        errand: Some(everyone),
+        errand: Some(nobody),
         note: known.installed.len().to_string(),
         ..place(INSTALLED)
     };
