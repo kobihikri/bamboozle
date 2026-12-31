@@ -7,7 +7,7 @@ use bamboozle_tui::{Item, Page};
 use crate::errand::Errand;
 use crate::face_guided::Guided;
 use crate::home::home;
-use crate::keys::{BACK, DOWN, GO_AHEAD, LEAVE, UP};
+use crate::keys::{named, BACK, DOWN, GO_AHEAD, LEAVE, UP};
 use crate::known::Known;
 use crate::place::Place;
 use crate::rooms::context;
@@ -16,7 +16,6 @@ use crate::stood::Stood;
 const HEARD: [usize; 5] = [GO_AHEAD, BACK, LEAVE, DOWN, UP];
 /// The keys a page names, each where it does something.
 const NAMED: &str = "arrows move|enter open|esc back|q quit";
-const BETWEEN: char = '|';
 
 /// Walks the places until the person goes about something, and answers the
 /// manufacturers it is about; none when they leave. It opens where the last
@@ -26,7 +25,7 @@ pub(crate) fn ask(face: &Guided, makers: &[Maker]) -> Option<Vec<usize>> {
     let home = home(makers, &known);
     let mut stood = face.stood.take();
     let errand = loop {
-        shown(face, page(&home, &stood), &known);
+        shown(face, (State::Asking, page(&home, &stood)), &known);
         let key = face.pressed(&HEARD);
         let errand = stepped(&home, &mut stood, key);
         if let Some(ended) = ended(key, errand) {
@@ -40,9 +39,9 @@ pub(crate) fn ask(face: &Guided, makers: &[Maker]) -> Option<Vec<usize>> {
 }
 
 /// Shows a page in the face's own manner, what is known on its first row.
-fn shown(face: &Guided, page: Page, known: &Known) {
+pub(crate) fn shown(face: &Guided, (state, page): (State, Page), known: &Known) {
     face.drawn(|view| {
-        view.state = State::Asking;
+        view.state = state;
         view.page = Some(Page {
             context: context(known, view.manner.marks.mark(Mark::Dot)),
             manner: view.manner,
@@ -65,7 +64,10 @@ fn about(face: &Guided, errand: &Errand, makers: &[Maker]) {
     let named = named.map(|place| makers[*place].name.clone());
     let mut view = face.view.borrow_mut();
     view.vendor = named.collect();
-    view.page = None;
+    let left = view.page.take().unwrap_or_default();
+    let under = left.items.get(left.cursor).map(|item| item.name.clone());
+    let trail = left.path.into_iter().chain(under);
+    face.stood.borrow_mut().trail = trail.collect();
 }
 
 /// Takes the step a key asks for, and answers what it sets about, if it does.
@@ -93,7 +95,7 @@ fn path(home: &Place, stood: &Stood) -> Vec<String> {
     let deep = usize::MIN..=stood.opened.len();
     let above = deep.map(|deep| Stood {
         opened: stood.opened[..deep].to_vec(),
-        at: usize::MIN,
+        ..Stood::default()
     });
     above
         .map(|above| reached(home, &above).name.clone())
@@ -122,9 +124,7 @@ fn page(home: &Place, stood: &Stood) -> Page {
 fn keys(under: Option<&Place>, stood: &Stood) -> Vec<String> {
     let leads = under.is_some_and(|under| under.opens() || under.errand.is_some());
     let does = [under.is_some(), leads, !stood.opened.is_empty(), true];
-    let named = NAMED.split(BETWEEN).zip(does);
-    let named = named.filter(|(_, does)| *does);
-    named.map(|(key, _)| key.to_string()).collect()
+    named(NAMED, &does)
 }
 
 fn row(place: &Place) -> Item {

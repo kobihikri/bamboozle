@@ -7,6 +7,7 @@ mod choosing;
 mod errand;
 mod face_guided;
 mod face_plain;
+mod families;
 mod flags;
 mod home;
 mod keys;
@@ -16,6 +17,7 @@ mod progress;
 mod rooms;
 mod seen;
 mod sentences;
+mod shelf;
 mod stood;
 
 pub use face_guided::Guided;

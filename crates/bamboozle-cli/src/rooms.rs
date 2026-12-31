@@ -15,8 +15,9 @@ const NO_PRINTER: &str =
 const NO_RUN: &str = "Nothing was changed yet. What you add and remove will be listed here.";
 /// What stands before each thing a run did, and the words of its row.
 const DID: [&str; 3] = ["Added", "Removed", "Failed"];
-const SIZE: &str = "mm";
-const BETWEEN: &str = ", ";
+pub(crate) const SIZE: &str = "mm";
+pub(crate) const NOZZLES: &str = "Nozzle sizes";
+pub(crate) const BETWEEN: &str = ", ";
 
 /// What is known of Studio and the printer, in one line.
 pub(crate) fn context(known: &Known, between: &str) -> String {
@@ -37,7 +38,7 @@ fn printer(printer: &Printer) -> Place {
     let sizes = format!("{} {SIZE}", printer.nozzles.join(BETWEEN));
     Place {
         name: printer.name.clone(),
-        told: vec![("Nozzles".to_string(), sizes)],
+        told: vec![(NOZZLES.to_string(), sizes)],
         ..Place::default()
     }
 }

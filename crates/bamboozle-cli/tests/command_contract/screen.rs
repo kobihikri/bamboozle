@@ -27,7 +27,7 @@ pub(super) const WHOLE_RUN: &str = r#"stty cols 80 rows 24; "$@"; code=$?; stty 
 const RESIZED_RUN: &str = r#"stty cols 80 rows 24; (sleep 2; stty cols 64 rows 18 </dev/tty) </dev/null >/dev/null 2>&1 & "$@"; code=$?; stty -a; exit $code"#;
 /// Open the first area, its first action and the first manufacturer, tick the first filament, go
 /// on, approve, and leave the result.
-const INSTALL: &str = "\r\r\r \r\rq";
+const INSTALL: &str = "\r\r\r r\rq";
 /// Leave Home, then the result.
 pub(super) const LEAVE: &str = "qq";
 /// What the terminal is sent when the screen is wiped to be drawn whole,

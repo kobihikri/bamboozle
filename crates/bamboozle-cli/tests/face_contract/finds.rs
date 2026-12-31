@@ -15,7 +15,7 @@ use crate::{offers, ticked, FIRST, LEAVE, SECOND};
 /// while typing; and who then finds the second filament by two letters
 /// with one mistyped and erased, ends the typing, ticks what is left,
 /// brings every filament back and goes on.
-const FINDING: &str = "/ q enter space esc / z esc / g x backspace l enter space esc enter";
+const FINDING: &str = "/ q enter space esc / z esc / g x backspace l enter space esc r";
 /// What was typed at each of three moments.
 const A_KEY_ELSEWHERE: &str = "q";
 const GIVEN_UP: &str = "z";

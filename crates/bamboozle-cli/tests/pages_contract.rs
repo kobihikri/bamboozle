@@ -7,6 +7,8 @@ use bamboozle_cli::Guided;
 use bamboozle_run::{Brought, Chosen, Face, Maker};
 use bamboozle_tui::{Page, View};
 
+#[path = "pages_contract/filaments.rs"]
+mod filaments;
 #[path = "pages_contract/known.rs"]
 mod known;
 

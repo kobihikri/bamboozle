@@ -10,11 +10,11 @@ use crate::{offers, ticked, ADDED, FIRST, HOST, LEAVE, SECOND};
 
 /// The keys of a person who imports, tries to untick what is installed, and
 /// ticks the filament after it.
-const ADD: &str = "enter enter enter space down space enter";
+const ADD: &str = "enter enter enter space down space r";
 /// The keys of a person who removes and goes on with nothing ticked, and of
 /// one who ticks the first filament listed.
-const REMOVE_NONE: &str = "enter down enter enter";
-const REMOVE_ONE: &str = "enter down enter space enter";
+const REMOVE_NONE: &str = "enter down enter r";
+const REMOVE_ONE: &str = "enter down enter space r";
 
 /// What the person's keys chose once the first offer is installed, and
 /// every view of the list.

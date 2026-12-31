@@ -10,7 +10,7 @@ use super::{files, scratch, WRITTEN};
 /// filament's name, the middle one a key that means something else when
 /// nothing is typed, end the typing, tick what was found, go on, approve,
 /// and leave the result.
-const FIND_AND_INSTALL: &str = "\r\r\r/pro\r \r\rq";
+const FIND_AND_INSTALL: &str = "\r\r\r/pro\r r\rq";
 
 // contract: CMD-16
 #[test]

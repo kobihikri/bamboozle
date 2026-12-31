@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "a_manufacturer_opens_its_filaments",
+    "file": "crates/bamboozle-cli/src/choice.rs",
+    "from": "at.map_or(whole, |at| at == size)",
+    "to": "at.map_or(whole, |_| whole)"
+  },
+  {
+    "fixture": "a_manufacturer_opens_its_filaments",
+    "file": "crates/bamboozle-cli/src/shelf.rs",
+    "from": "(choice.ticks(*place), choice.holds(*place))",
+    "to": "(choice.holds(*place), choice.holds(*place))"
+  },
+  {
+    "fixture": "a_filament_is_found_by_its_letters_and_selected",
+    "file": "crates/bamboozle-cli/src/choosing.rs",
+    "from": "found.unwrap_or(choice.at)",
+    "to": "found.map_or(choice.at, |_| choice.at)"
+  }
+]

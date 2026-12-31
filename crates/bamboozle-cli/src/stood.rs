@@ -1,9 +1,10 @@
 /// Where a person stands: the rows opened from Home down, and the row they
-/// are on.
+/// are on; and the names on the way to what they last went about.
 #[derive(Debug, Default)]
 pub(crate) struct Stood {
     pub(crate) opened: Vec<usize>,
     pub(crate) at: usize,
+    pub(crate) trail: Vec<String>,
 }
 
 impl Stood {

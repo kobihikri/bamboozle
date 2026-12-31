@@ -8,19 +8,19 @@ use bamboozle_cli::{Flags, Guided, Plain};
 use bamboozle_run::{Chosen, Face, Offer, Tick};
 use bamboozle_tui::View;
 
-use crate::{asking, offers, ticked, ADDED, FIRST, GO_AHEAD, LEAVE, NOZZLE, SECOND};
+use crate::{asking, offers, ticked, ADDED, AGAIN, FIRST, LEAVE, NOZZLE, SECOND};
 
 /// Another family, or another printer, than the suite's offers name.
 const ELSEWHERE: &str = "Another face suite shelf";
 /// A key that means nothing here, then the keys of a person who goes down
 /// to the second family, ticks there and goes on; and how often that is
 /// drawn: at the start, and once for each key that changes it.
-const KEYS: &str = "tab down space enter";
+const KEYS: &str = "tab down space r";
 const DRAWN: usize = 3;
 /// A nozzle size that is not the first a filament comes in.
 const WIDE: &str = "0.65 mm";
 /// The keys of a person who ticks the second filament and goes back up.
-const MOVES: &str = "space down space up enter";
+const MOVES: &str = "space down space up r";
 
 // contract: FACE-10
 #[test]
@@ -85,7 +85,7 @@ fn installed_elsewhere() -> (Vec<Offer>, Vec<String>, Vec<Tick>) {
 fn what_is_installed_stays_ticked_at_its_size_in_both_faces() {
     let (shelves, installed, kept) = installed_elsewhere();
     let (say, show) = (|_: &str| {}, |_: &View| {});
-    let key = || GO_AHEAD.to_string();
+    let key = || AGAIN.to_string();
     let flags = Flags {
         printer: Some(LEAVE.to_string()),
         nozzle: Some(NOZZLE.to_string()),
