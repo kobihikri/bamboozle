@@ -25,11 +25,13 @@ if [ "${1:-}" = "once" ]; then
     rm -rf "$play"
     cp -R "$laid" "$play"
     # watchexec stops this shell alone. The screen is stopped with it: one left
-    # behind would go on reading the keyboard and take keys from the next.
+    # behind would go on reading the keyboard, take keys from the next and draw
+    # over it. The rule stands before the screen starts, so that no moment is
+    # left in which this shell can be stopped alone.
+    trap 'set +u; [ -z "$!" ] || kill "$!"; exit' TERM INT HUP
     target/debug/bamboozle --studio-dir "$play/studio-folder" \
         --catalogue-dir "$play/vendor-folder" --downloads "$play/vendor-folder" <&3 &
     screen=$!
-    trap 'kill "$screen"; exit' TERM INT HUP
     wait "$screen" || echo "bamboozle left with $?"
     trap - TERM INT HUP
     stty sane
