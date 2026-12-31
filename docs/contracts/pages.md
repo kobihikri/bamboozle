@@ -17,4 +17,5 @@ screen that follows.
 - **PAG-9** (installed-lists-what-was-added) Installed lists what bamboozle added, whoever made it; Space selects what is to be removed and `r` reviews it.
 - **PAG-10** (review-and-work-are-pages) The review, the wait for Studio, the work and its result are pages of the same frame, their path saying where they were begun.
 - **PAG-11** (a-finished-run-returns) From a result Esc goes back to where the run was begun, what is installed read afresh; `q` alone leaves the program, from anywhere but the work.
+- **PAG-13** (a-view-shows-its-page) A view that holds a page is shown as that page and as nothing of its state, and its list stands still while the cursor moves within what is in view.
 - **PAG-12** (help-names-every-key) `?` lists every key of the page it is pressed on, and any key returns to that page.

@@ -8,6 +8,8 @@ use ratatui::buffer::Cell;
 use ratatui::widgets::ListState;
 use ratatui::Terminal;
 
+#[path = "page_contract/shown.rs"]
+mod shown;
 #[path = "page_contract/window.rs"]
 mod window;
 

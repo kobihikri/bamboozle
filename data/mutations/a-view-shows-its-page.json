@@ -1,0 +1,1 @@
+[{"fixture":"a_view_with_a_page_shows_it_and_its_list_stands_still","file":"crates/bamboozle-tui/src/canvas.rs","from":"Some(page) => draw_page(page, list, frame),","to":"Some(page) => draw_page(page, &mut ListState::default(), frame),"}]

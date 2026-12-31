@@ -4,6 +4,7 @@ use crate::asked::Asked;
 use crate::call::Call;
 use crate::family::Family;
 use crate::manner::Manner;
+use crate::page::Page;
 use crate::work::Work;
 
 /// Everything one frame is drawn from: the run as it stands at this moment.
@@ -48,6 +49,8 @@ pub struct View {
     pub untouched: String,
     /// Whether the person asked for every record.
     pub details: bool,
+    /// The page shown in place of the state's own screen, when there is one.
+    pub page: Option<Page>,
     /// How the run is shown.
     pub manner: Manner,
 }
