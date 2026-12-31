@@ -2,6 +2,7 @@
 
 use bamboozle_run::{Chosen, Offer, State, Tick};
 
+use crate::ago::dated;
 use crate::asking::shown;
 use crate::choice::Choice;
 use crate::face_guided::Guided;
@@ -33,8 +34,10 @@ fn selecting(face: &Guided, offers: &[Offer], installed: &[String]) -> (usize, C
     let there = offers.iter().map(|offer| sizes_held(offer, installed));
     let mut choice = Choice::over(there.collect(), face.removing.get());
     let known = (face.known)();
+    let since = dated(&known, face.stood.borrow().trail.last());
     let key = loop {
-        let page = page(face, offers, (&choice, &listed(offers, &choice)));
+        let mut page = page(face, offers, (&choice, &listed(offers, &choice)));
+        page.details.extend(since.clone());
         shown(face, (State::Choosing, page), &known);
         if let Some(key) = answered(face, &mut choice, offers) {
             break key;

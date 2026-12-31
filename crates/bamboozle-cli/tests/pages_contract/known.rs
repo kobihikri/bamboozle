@@ -53,6 +53,7 @@ fn known() -> Known {
         printers: vec![printer],
         installed: vec![ADDED.to_string()],
         runs: runs(),
+        lists: Vec::new(),
         now: NOW,
     }
 }

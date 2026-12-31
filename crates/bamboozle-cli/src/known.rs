@@ -12,6 +12,9 @@ pub struct Known {
     pub installed: Vec<String>,
     /// What the runs before did, newest first.
     pub runs: Vec<PastRun>,
+    /// Each manufacturer whose list was retrieved, with when, in seconds
+    /// since 1970.
+    pub lists: Vec<(String, u64)>,
     /// This moment, in seconds since 1970.
     pub now: u64,
 }

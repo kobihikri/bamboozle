@@ -22,6 +22,7 @@ pub fn known(chosen: &Chosen) -> Known {
         printers: printers.unwrap_or_default().0,
         installed: installed.unwrap_or_default().0,
         runs: past.0,
+        lists: Vec::new(),
         now: now.map_or(u64::MIN, |since| since.as_secs()),
     }
 }
