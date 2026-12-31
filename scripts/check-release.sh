@@ -6,7 +6,8 @@
 #   - the release workflow passed for that tag, on the commit the tag names:
 #     coverage, then the tests on macOS, Windows and Linux
 #   - the release is published, and carries a package for each system
-# With --installed also: on a fresh machine of each kind the README's one line
+# With --installed also: the release is the latest, which is the one the README's
+# one line fetches, and on a fresh machine of each kind the README's one line
 # installed that release, and the command answered the tag's version.
 #   sh scripts/check-release.sh --trial
 #   - a trial of the release workflow, started by hand on main, passed on code
@@ -74,6 +75,9 @@ for package in aarch64-apple-darwin.tar.gz x86_64-apple-darwin.tar.gz \
 done
 echo "check-release: $TAG passed its gate at $commit and carries its 4 packages"
 [ "${2:-}" = --installed ] || exit 0
+
+latest=$(gh api "repos/{owner}/{repo}/releases/latest" --jq .tag_name)
+[ "$latest" = "$TAG" ] || fail "the one-line installers fetch $latest, not $TAG"
 
 run=$(gh run list --workflow release.yml --branch "$TAG" --commit "$commit" \
   --json databaseId,conclusion --jq '[.[] | select(.conclusion == "success")][0].databaseId')
