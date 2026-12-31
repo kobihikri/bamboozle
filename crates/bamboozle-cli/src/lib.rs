@@ -19,7 +19,10 @@ mod rooms;
 mod seen;
 mod sentences;
 mod shelf;
+mod stage;
+mod staging;
 mod stood;
+mod told;
 
 pub use face_guided::Guided;
 pub use face_plain::Plain;

@@ -8,11 +8,12 @@ use bamboozle_tui::{Call, Manner, View};
 
 use crate::asking;
 use crate::choosing;
-use crate::keys::{AGAIN, BACK, GO_AHEAD, KEYS, LEAVE, RECORDS};
+use crate::keys::{AGAIN, BACK, GO_AHEAD, KEYS, LEAVE};
 use crate::known::Known;
 use crate::progress;
-use crate::seen::{added, removed};
 use crate::sentences;
+use crate::stage;
+use crate::staging;
 use crate::stood::Stood;
 
 /// The port that gets a vendor's package.
@@ -29,7 +30,7 @@ pub struct Guided<'a> {
     /// Where among the places the person stands.
     pub(crate) stood: RefCell<Stood>,
     /// Every call shown, those the work leaves out of the view included.
-    calls: RefCell<Vec<Call>>,
+    pub(crate) calls: RefCell<Vec<Call>>,
     /// Keys pressed while the work went on, for what is asked next.
     later: RefCell<VecDeque<String>>,
     show: &'a dyn Fn(&View),
@@ -84,10 +85,14 @@ impl<'a> Guided<'a> {
         true
     }
 
-    /// Changes the view and shows it.
+    /// Changes the view and shows it, as the page of the state it is in
+    /// unless that state is one in which the person is asked.
     pub(crate) fn drawn(&self, change: impl FnOnce(&mut View)) {
         let mut view = self.view.borrow_mut();
         change(&mut view);
+        let stood = self.stood.borrow();
+        let page = stage::page(&view, (&stood.trail, &stood.context));
+        view.page = page.or(view.page.take());
         (self.show)(&view);
     }
 
@@ -131,21 +136,15 @@ impl Face for Guided<'_> {
         choosing::choose(self, offers, installed)
     }
     fn review(&self, plan: &Plan, folder: &Path) -> Verdict {
-        self.drawn(|view| {
-            view.state = State::Reviewing;
-            view.work = progress::waiting(plan);
-            view.adds = plan.changes.iter().filter_map(added).collect();
-            view.removes = plan.changes.iter().filter_map(removed).collect();
-            view.folder = folder.display().to_string();
-        });
-        let verdicts = [Verdict::Approved, Verdict::Back, Verdict::Quit];
-        let said = self.pressed(&[GO_AHEAD, BACK, LEAVE]);
+        let said = staging::review(self, plan, folder);
         if said == GO_AHEAD {
             self.working();
         }
+        let verdicts = [Verdict::Approved, Verdict::Back, Verdict::Quit];
         verdicts.into_iter().nth(said).unwrap_or(Verdict::Quit)
     }
     fn close_studio(&self) -> bool {
+        staging::refreshed(self);
         self.drawn(|view| view.state = State::WaitingForStudio);
         self.pressed(&[GO_AHEAD, LEAVE]) == GO_AHEAD && self.working()
     }
@@ -184,16 +183,6 @@ impl Face for Guided<'_> {
         });
     }
     fn result(&self, outcome: &Outcome) {
-        self.drawn(|view| {
-            view.state = outcome.ended;
-            view.calls = self.calls.take();
-            view.work = progress::settled(&view.work, outcome);
-            view.failed = progress::beside(outcome);
-            view.audit = sentences::audit(outcome);
-            view.untouched = sentences::UNTOUCHED.to_string();
-        });
-        while self.pressed(&[LEAVE, RECORDS]) == RECORDS {
-            self.drawn(|view| view.details = !view.details);
-        }
+        staging::result(self, outcome);
     }
 }

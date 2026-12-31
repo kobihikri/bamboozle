@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "the_review_and_the_work_are_pages",
+    "file": "crates/bamboozle-cli/src/face_guided.rs",
+    "from": "view.page = page.or(view.page.take());",
+    "to": "view.page = view.page.take().filter(|_| page.is_none());"
+  },
+  {
+    "fixture": "a_result_tells_each_change_and_opens_its_records",
+    "file": "crates/bamboozle-cli/src/staging.rs",
+    "from": "stepped(view.cursor.1, rows, key)",
+    "to": "stepped(view.cursor.1, rows.min(usize::MIN), key)"
+  },
+  {
+    "fixture": "a_result_tells_each_change_and_opens_its_records",
+    "file": "crates/bamboozle-cli/src/stage.rs",
+    "from": "if view.details {",
+    "to": "if !view.details {"
+  }
+]

@@ -138,7 +138,7 @@ impl Choice {
 }
 
 /// The row a key leads to from this one, among this many.
-fn stepped(here: usize, many: usize, key: usize) -> usize {
+pub(crate) fn stepped(here: usize, many: usize, key: usize) -> usize {
     match key {
         DOWN => (here + ONE).min(many.saturating_sub(ONE)),
         UP => here.saturating_sub(ONE),

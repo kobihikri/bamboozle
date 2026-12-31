@@ -67,7 +67,9 @@ fn about(face: &Guided, errand: &Errand, makers: &[Maker]) {
     let left = view.page.take().unwrap_or_default();
     let under = left.items.get(left.cursor).map(|item| item.name.clone());
     let trail = left.path.into_iter().chain(under);
-    face.stood.borrow_mut().trail = trail.collect();
+    let mut stood = face.stood.borrow_mut();
+    stood.trail = trail.collect();
+    stood.context = left.context;
 }
 
 /// Takes the step a key asks for, and answers what it sets about, if it does.

@@ -13,6 +13,8 @@ mod filaments;
 mod installed;
 #[path = "pages_contract/known.rs"]
 mod known;
+#[path = "pages_contract/work.rs"]
+mod work;
 
 const FETCHED: &str = "Pages Suite Fetched";
 const BROUGHT: &str = "Pages Suite Brought";
