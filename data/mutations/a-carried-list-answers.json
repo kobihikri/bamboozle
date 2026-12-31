@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "a_carried_list_answers_when_no_other_can_be_had",
+    "file": "crates/bamboozle-catalogue/src/carry.rs",
+    "from": ".or(Some(self.when))",
+    "to": ".or(Some(self.when).filter(|_| false))"
+  },
+  {
+    "fixture": "a_carried_list_answers_behind_the_strategy_before_it",
+    "file": "crates/bamboozle-catalogue/src/carry.rs",
+    "from": "self.had.retrieved(vendor)",
+    "to": "None"
+  },
+  {
+    "fixture": "a_carried_list_answers_nothing_it_does_not_hold",
+    "file": "crates/bamboozle-catalogue/src/carry.rs",
+    "from": "self.copy.index().map_err(|_| refused)",
+    "to": "self.copy.index().or_else(|_| Ok(Vec::from(refused.reason)))"
+  }
+]

@@ -43,10 +43,9 @@ fn kept(place: &Path, bytes: &[u8], when: SystemTime) -> io::Result<()> {
     fs::rename(beside, place)
 }
 
-/// A kept package, as it is answered.
-fn answered(bytes: Vec<u8>, place: &Path) -> (Package, u64) {
+/// These bytes as a package had from there, with how many they are.
+pub(crate) fn answered(bytes: Vec<u8>, source: String) -> (Package, u64) {
     let moved = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
-    let source = place.display().to_string();
     (Package { bytes, source }, moved)
 }
 
@@ -62,7 +61,7 @@ impl Acquisition for Keep {
             }
             Err(refused) => {
                 let read = fs::read(&place).map_err(|_| refused);
-                read.map(|bytes| answered(bytes, &place))
+                read.map(|bytes| answered(bytes, place.display().to_string()))
             }
         }
     }

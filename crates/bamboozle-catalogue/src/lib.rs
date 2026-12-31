@@ -5,6 +5,7 @@
 mod awaited;
 mod bring;
 mod carried;
+mod carry;
 mod esun;
 mod esun_package;
 mod fetch;
@@ -18,6 +19,7 @@ mod whose;
 pub use awaited::Awaited;
 pub use bring::Bring;
 pub use carried::CarriedCatalogue;
+pub use carry::Carry;
 pub use esun::Esun;
 pub use fetch::Fetch;
 pub use keep::Keep;
