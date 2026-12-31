@@ -4,9 +4,11 @@
 #
 #   sh scripts/watch-guided.sh
 #
-# It runs against a throwaway copy of the Studio folder and the vendor
-# folder the command's own tests lay out: nothing is fetched, and the Studio
-# folder of this machine is never touched.
+# It lists what the vendors really publish: opening Polymaker fetches its list
+# from its own site, and installing fetches the profiles chosen. They are written
+# to a throwaway copy of the Studio folder the command's own tests lay out: the
+# Studio folder of this machine is never touched. eSUN's file is looked for in
+# the throwaway folder alone.
 set -eu
 # The keyboard of this window, kept for the screen: a program started beside a
 # shell is otherwise given none, and /dev/tty cannot be waited on for keys here.
@@ -30,7 +32,7 @@ if [ "${1:-}" = "once" ]; then
     # left in which this shell can be stopped alone.
     trap 'set +u; [ -z "$!" ] || kill "$!"; exit' TERM INT HUP
     target/debug/bamboozle --studio-dir "$play/studio-folder" \
-        --catalogue-dir "$play/vendor-folder" --downloads "$play/vendor-folder" <&3 &
+        --downloads "$play/vendor-folder" <&3 &
     screen=$!
     wait "$screen" || echo "bamboozle left with $?"
     trap - TERM INT HUP
