@@ -42,12 +42,9 @@ fn name() -> &'static str {
     package.split(BETWEEN_WORDS).next().unwrap_or_default()
 }
 
-/// The built program: it stands beside the folder this suite was built in.
+/// The built program, where cargo says it put it.
 fn program() -> Command {
-    let suite = env::current_exe().unwrap_or_default();
-    let beside = suite.parent().and_then(Path::parent);
-    let built = beside.unwrap_or(Path::new(KEPT)).join(name());
-    Command::new(built.with_extension(env::consts::EXE_EXTENSION))
+    Command::new(env!("CARGO_BIN_EXE_bamboozle"))
 }
 
 /// An empty folder for one case.

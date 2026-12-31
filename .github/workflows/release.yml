@@ -93,3 +93,30 @@ jobs:
       - uses: actions/checkout@v4
       - name: Let everyone see the release, now that it is whole
         run: gh release edit "$TAG" --draft=false --latest
+
+  # What people download works: on a fresh machine of each kind, the README's
+  # one line installs the release, and the command answers the tag's version.
+  installed:
+    needs: publish
+    if: github.ref_type == 'tag'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Install it with the line for macOS and Linux
+        if: runner.os != 'Windows'
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/kobihikri/bamboozle/main/install.sh | sh
+          answered="$("$HOME/.local/bin/bamboozle" --version)"
+          echo "$answered"
+          [ "$answered" = "bamboozle ${TAG#v}" ]
+      - name: Install it with the line for Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          irm https://raw.githubusercontent.com/kobihikri/bamboozle/main/install.ps1 | iex
+          $answered = & "$env:LOCALAPPDATA\bamboozle\bamboozle.exe" --version
+          Write-Output $answered
+          if ($answered -ne "bamboozle $($env:TAG.TrimStart('v'))") { exit 1 }
