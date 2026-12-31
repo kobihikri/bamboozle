@@ -25,10 +25,10 @@ const SHELL: [&str; 2] = ["/bin/sh", "-c"];
 pub(super) const WHOLE_RUN: &str = r#"stty cols 80 rows 24; "$@"; code=$?; stty -a; exit $code"#;
 /// The same, with the window made smaller a little after the program starts.
 const RESIZED_RUN: &str = r#"stty cols 80 rows 24; (sleep 2; stty cols 64 rows 18 </dev/tty) </dev/null >/dev/null 2>&1 & "$@"; code=$?; stty -a; exit $code"#;
-/// Answer both questions with the first answer, tick the first filament, go
+/// Open the first area, its first action and the first manufacturer, tick the first filament, go
 /// on, approve, and leave the result.
-const INSTALL: &str = "\r\r \r\rq";
-/// Leave the first question, then the result.
+const INSTALL: &str = "\r\r\r \r\rq";
+/// Leave Home, then the result.
 pub(super) const LEAVE: &str = "qq";
 /// What the terminal is sent when the screen is wiped to be drawn whole,
 /// and when the screen is left.
@@ -36,8 +36,8 @@ const WIPED: &str = "\u{1b}[2J";
 const LEFT_THE_SCREEN: &str = "\u{1b}[?1049l";
 const COOKED: &str = "icanon";
 const RAW: &str = "-icanon";
-/// The word the header carries while the person is asked what to do.
-const ASKING_FIRST: &str = "Start";
+/// A key the program's first page names.
+const ASKING_FIRST: &str = "arrows";
 /// What the folder of audits is named after the tool.
 const KEPT_IN: &str = "audits";
 pub(super) const ONCE: usize = 1;

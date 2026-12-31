@@ -3,19 +3,18 @@
 use std::cell::RefCell;
 
 use bamboozle_cli::Guided;
-use bamboozle_run::{Chosen, Face};
+use bamboozle_run::{Chosen, Face, Maker};
 use bamboozle_tui::View;
 
-use crate::questions::makers;
 use crate::{offers, ticked, ADDED, FIRST, HOST, LEAVE, SECOND};
 
-/// The keys of a person who adds, tries to untick what is installed, and
+/// The keys of a person who imports, tries to untick what is installed, and
 /// ticks the filament after it.
-const ADD: &str = "enter space down space enter";
+const ADD: &str = "enter enter enter space down space enter";
 /// The keys of a person who removes and goes on with nothing ticked, and of
 /// one who ticks the first filament listed.
-const REMOVE_NONE: &str = "down enter enter";
-const REMOVE_ONE: &str = "down enter space enter";
+const REMOVE_NONE: &str = "enter down enter enter";
+const REMOVE_ONE: &str = "enter down enter space enter";
 
 /// What the person's keys chose once the first offer is installed, and
 /// every view of the list.
@@ -25,7 +24,9 @@ fn chose(keys: &str) -> (Chosen, Vec<View>) {
     let keys = RefCell::new(keys.split_whitespace());
     let key = || keys.borrow_mut().next().unwrap_or(LEAVE).to_string();
     let face = Guided::new(&show, &key);
-    face.ask(&makers(&[HOST]));
+    let name = HOST.to_string();
+    let brought = None;
+    face.ask(&[Maker { name, brought }]);
     let chosen = face.choose(&offers(), &[ADDED.to_string()]);
     let mut views = views.take();
     views.retain(|view| !view.families.is_empty());

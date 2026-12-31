@@ -3,7 +3,6 @@
 use bamboozle_run::{Chosen, Offer, State, Tick};
 use bamboozle_tui::{Family, Row, View};
 
-use crate::asking::REMOVE;
 use crate::choice::Choice;
 use crate::face_guided::Guided;
 use crate::keys::{BACK, DOWN, FIND, GO_AHEAD, LEAVE, TICK, UP};
@@ -18,7 +17,7 @@ pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> C
     let sizes = offers.iter().map(|offer| held(offer, installed));
     let held: Vec<Option<String>> = sizes.collect();
     let there = held.iter().map(Option::is_some).collect();
-    let mut choice = Choice::over(there, face.action.get() == Some(REMOVE));
+    let mut choice = Choice::over(there, face.removing.get());
     loop {
         face.drawn(|view| paint(view, offers, (&held, &choice)));
         let (place, letter) = heard(face, choice.typing());

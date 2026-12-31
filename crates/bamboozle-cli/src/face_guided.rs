@@ -12,6 +12,7 @@ use crate::keys::{AGAIN, BACK, GO_AHEAD, KEYS, LEAVE, RECORDS};
 use crate::progress;
 use crate::seen::{added, removed};
 use crate::sentences;
+use crate::stood::Stood;
 
 /// The port that gets a vendor's package.
 const PACKAGES: &str = "acquisition";
@@ -21,9 +22,11 @@ const PACKAGES: &str = "acquisition";
 /// from `key`, by the name the screen's footer gives it.
 /// Contract: docs/contracts/face.md
 pub struct Guided<'a> {
-    view: RefCell<View>,
-    /// What the person said to do, by its place among what can be done.
-    pub(crate) action: Cell<Option<usize>>,
+    pub(crate) view: RefCell<View>,
+    /// Whether filaments are to be removed, not added.
+    pub(crate) removing: Cell<bool>,
+    /// Where among the places the person stands.
+    pub(crate) stood: RefCell<Stood>,
     /// Every call shown, those the work leaves out of the view included.
     calls: RefCell<Vec<Call>>,
     /// Keys pressed while the work went on, for what is asked next.
@@ -40,7 +43,8 @@ impl<'a> Guided<'a> {
         let calls = RefCell::new(Vec::new());
         Guided {
             view,
-            action: Cell::default(),
+            removing: Cell::default(),
+            stood: RefCell::default(),
             calls,
             later: RefCell::default(),
             show,
@@ -69,11 +73,6 @@ impl<'a> Guided<'a> {
             progress::begun(&mut view.work);
         });
         true
-    }
-
-    /// Names the vendor whose filaments are offered from here on.
-    pub(crate) fn of(&self, vendor: Option<&str>) {
-        self.view.borrow_mut().vendor = vendor.unwrap_or_default().to_string();
     }
 
     /// Changes the view and shows it.

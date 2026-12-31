@@ -18,10 +18,6 @@ mod choices;
 mod finds;
 #[path = "face_contract/lines.rs"]
 mod lines;
-#[path = "face_contract/points.rs"]
-mod points;
-#[path = "face_contract/questions.rs"]
-mod questions;
 #[path = "face_contract/removes.rs"]
 mod removes;
 #[path = "face_contract/works.rs"]

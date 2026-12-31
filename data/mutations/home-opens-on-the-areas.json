@@ -1,0 +1,32 @@
+[
+  {
+    "fixture": "home_opens_on_the_areas",
+    "file": "crates/bamboozle-cli/src/stood.rs",
+    "from": "self.at = self.opened.pop().unwrap_or(self.at);",
+    "to": "self.at = self.opened.pop().map_or(self.at, |_| usize::MIN);"
+  },
+  {
+    "fixture": "the_cursor_stops_at_both_ends_and_the_details_follow_it",
+    "file": "crates/bamboozle-cli/src/asking.rs",
+    "from": "DOWN => stood.at = last.min(stood.at + usize::from(true)),",
+    "to": "DOWN => stood.at = last.max(stood.at + usize::from(true)),"
+  },
+  {
+    "fixture": "import_lists_the_manufacturers_and_what_a_person_brings",
+    "file": "crates/bamboozle-cli/src/home.rs",
+    "from": "place.told.splice(usize::MIN..usize::MIN, file);",
+    "to": "drop(file);"
+  },
+  {
+    "fixture": "installed_is_asked_of_every_manufacturer",
+    "file": "crates/bamboozle-cli/src/home.rs",
+    "from": "makers: (usize::MIN..makers.len()).collect(),",
+    "to": "makers: (usize::MIN..usize::from(true)).collect(),"
+  },
+  {
+    "fixture": "going_back_from_the_filaments_opens_where_the_person_was",
+    "file": "crates/bamboozle-cli/src/asking.rs",
+    "from": "face.stood.replace(stood);",
+    "to": "drop(stood);"
+  }
+]
