@@ -1,0 +1,3 @@
+- [Polymaker preset source](reference_polymaker_preset_source.md) — official repo, index.json URL, path layout; .bbsflmt is browser-built, not hosted
+- [Second-vendor preset sources](reference_second_vendor_sources.md) — colorFabb MIT GitHub repo; which vendors Bambu Studio already ships; eSUN/Overture unreadable
+- [crossterm adoption facts](reference_crossterm_adoption.md) — 0.29.0 features/MSRV, Windows key-release trap, per-version source URLs
