@@ -9,6 +9,7 @@ use std::time::SystemTime;
 
 use bamboozle_run::{Acquisition, Answer, Catalogue, Package, Refusal};
 
+use crate::opened::repacked;
 use crate::whose::said;
 
 /// What parts a file's name from its kind.
@@ -27,6 +28,14 @@ impl Bring {
     /// A bring that looks in this folder.
     pub fn looking_in(folder: PathBuf) -> Self {
         Self { folder }
+    }
+
+    /// The package of this name with where it lies: the file, or the folder a
+    /// browser unpacked it into.
+    fn found(&self, wanted: &str) -> Option<(Vec<u8>, PathBuf)> {
+        let file = newest(&self.folder, wanted);
+        let read = file.and_then(|path| Some((fs::read(&path).ok()?, path)));
+        read.or_else(|| repacked(&self.folder, wanted))
     }
 }
 
@@ -60,9 +69,7 @@ impl Acquisition for Bring {
             let way_on = None;
             Refusal { reason, way_on }
         };
-        let found = newest(&self.folder, wanted);
-        let read = found.and_then(|path| Some((fs::read(&path).ok()?, path)));
-        let (bytes, path) = read.ok_or_else(missing)?;
+        let (bytes, path) = self.found(wanted).ok_or_else(missing)?;
         let moved = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
         let source = path.display().to_string();
         Ok((Package { bytes, source }, moved))
@@ -74,7 +81,7 @@ impl Acquisition for Bring {
         Some(self.folder.clone())
     }
     fn retrieved(&self, vendor: &dyn Catalogue) -> Option<SystemTime> {
-        let found = newest(&self.folder, vendor.package_name())?;
+        let (_, found) = self.found(vendor.package_name())?;
         fs::metadata(found).and_then(|about| about.modified()).ok()
     }
     fn whose(&self, vendor: &dyn Catalogue) -> String {

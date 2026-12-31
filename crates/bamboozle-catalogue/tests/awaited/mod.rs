@@ -13,7 +13,7 @@ use crate::brought::{folder, kept, vendor, PAGE};
 use crate::{PACKAGE, PACKAGE_NAME};
 
 /// How many looks a person goes on for before they stop the wait.
-const LOOKS: u8 = 3;
+const LOOKS: u8 = 5;
 const ONE: u8 = 1;
 
 /// What one wait came to: the answer, the pages opened, the looks left.
@@ -33,10 +33,10 @@ fn waited(had: &dyn Acquisition, lands: &dyn Fn(u8)) -> Waited {
     (made, opened.take(), left.get())
 }
 
-/// Lays an empty file at the first look, as a browser does that has only
-/// begun, and the whole one at the next.
+/// Lays an empty file at the first two looks, as a browser does that has only
+/// begun, and the whole one at each after them.
 fn landing(downloads: &Path, look: u8) {
-    if look == LOOKS {
+    if look >= LOOKS - ONE {
         let begun = fs::write(downloads.join(PACKAGE_NAME), []);
         assert!(begun.is_ok(), "the file is begun: {begun:?}");
     } else {

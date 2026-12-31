@@ -28,12 +28,17 @@ impl<'a> Awaited<'a> {
         Self { had, open, go_on }
     }
 
-    /// Opens the vendor's page and looks until the file is there, or the
-    /// person stops.
+    /// Opens the vendor's page and looks until the file is there and no
+    /// longer changes, or the person stops.
     fn waited(&self, vendor: &dyn Catalogue) -> Option<(Package, u64)> {
         (self.open)(vendor.page());
         let mut looks = iter::from_fn(|| (self.go_on)().then(|| self.had.package(vendor).ok()));
-        looks.find_map(|found| found)
+        let mut before = None;
+        looks.find_map(|found| {
+            let settled = found.is_some() && found == before;
+            before = found;
+            before.clone().filter(|_| settled)
+        })
     }
 }
 
