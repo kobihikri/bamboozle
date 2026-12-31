@@ -7,13 +7,44 @@
 #   - the release is published, and carries a package for each system
 # With --installed also: on a fresh machine of each kind the README's one line
 # installed that release, and the command answered the tag's version.
+#   sh scripts/check-release.sh --trial
+#   - a trial of the release workflow, started by hand on main, passed on code
+#     that is the same as this tree's: coverage, then for each package the
+#     tests, the build and the packaging on its own system
 set -eu
 cd "$(dirname "$0")/.."
-TAG=${1:?the tag to check, such as v0.5.0}
+TAG=${1:?the tag to check, such as v0.5.0, or --trial}
 SMALLEST=100000
 MACHINES="macos-latest macos-15-intel windows-latest ubuntu-latest"
 
 fail() { echo "check-release: $1" >&2; exit 1; }
+
+# What a trial is a verdict on: the code, what it is held to, and the workflow.
+JUDGED="crates Cargo.toml Cargo.lock docs/contracts scripts/check-coverage.sh .github/workflows/release.yml"
+
+# The newest trial that passed, as its run and its commit.
+trial() {
+  gh run list --workflow release.yml --branch main --event workflow_dispatch --json databaseId,headSha,conclusion \
+    --jq '[.[] | select(.conclusion == "success")][0] | select(.) | "\(.databaseId) \(.headSha)"'
+}
+
+if [ "$TAG" = --trial ]; then
+  found=$(trial)
+  [ -n "$found" ] || fail "no trial of the release workflow has passed"
+  run=${found% *}
+  commit=${found#* }
+  # shellcheck disable=SC2086 # the paths are words
+  [ -z "$(git status --porcelain -- $JUDGED)" ] && git diff --quiet "$commit" HEAD -- $JUDGED ||
+    fail "the trial $run passed at $commit, whose code is not this tree's"
+  jobs=$(gh run view "$run" --json jobs)
+  for target in aarch64-apple-darwin x86_64-apple-darwin x86_64-pc-windows-msvc x86_64-unknown-linux-gnu; do
+    echo "$jobs" | jq -e --arg target "$target" \
+      'any(.jobs[]; (.name | startswith("package (") and contains($target)) and .conclusion == "success")' > /dev/null ||
+      fail "the trial $run did not package $target"
+  done
+  echo "check-release: the trial $run passed at $commit and packaged for 4 targets"
+  exit 0
+fi
 
 version=$(cargo metadata --no-deps --format-version 1 |
   jq -r '.packages[] | select(.name == "bamboozle-cli") | .version')
