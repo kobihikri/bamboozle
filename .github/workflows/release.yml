@@ -2,12 +2,14 @@
 # attaches the packages to the release of the tag that was pushed. The packages
 # are not code-signed; the README says so. The release stays a draft, which the
 # installers do not see, until every platform has passed its tests and attached
-# its package.
+# its package. Started by hand on a branch it is a rehearsal: every system
+# tests, builds and packages, and no release is opened or changed.
 name: release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -36,6 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Open the release the packages attach to
+        if: github.ref_type == 'tag'
         run: >
           gh release view "$TAG" ||
           gh release create "$TAG" --draft --title "bamboozle $TAG" --verify-tag
@@ -79,10 +82,12 @@ jobs:
             echo "PACKAGE=$package.tar.gz" >> "$GITHUB_ENV"
           fi
       - name: Attach it to the release
+        if: github.ref_type == 'tag'
         run: gh release upload "$TAG" "$PACKAGE" --clobber
 
   publish:
     needs: package
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

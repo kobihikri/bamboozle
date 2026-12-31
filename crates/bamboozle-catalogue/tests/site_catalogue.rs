@@ -160,7 +160,7 @@ fn keeping_open(bodies: &[&str]) -> String {
 #[test]
 fn site_catalogue_asks_for_files_over_one_connection() {
     let base = keeping_open(&[INDEX, PRESET, PRESET]);
-    let source = SiteCatalogue::at(&base).within(SHORT_WAIT);
+    let source = SiteCatalogue::at(&base).within(SOON);
 
     let read = [
         source.index(),

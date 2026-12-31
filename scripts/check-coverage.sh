@@ -21,11 +21,14 @@ while [ "$#" -gt 0 ]; do
 done
 
 table=target/coverage.txt
+log=target/coverage.log
+# A run that fails says why: what the tests and the build said is shown.
+refuse() { cat "$table" "$log" >&2; echo "check-coverage: the measured run failed" >&2; exit 1; }
 mkdir -p target
 if [ -n "$EXCLUDED" ]; then
-  cargo llvm-cov --workspace --summary-only --ignore-filename-regex "$EXCLUDED" > "$table" 2> target/coverage.log
+  cargo llvm-cov --workspace --summary-only --ignore-filename-regex "$EXCLUDED" > "$table" 2> "$log" || refuse
 else
-  cargo llvm-cov --workspace --summary-only > "$table" 2> target/coverage.log
+  cargo llvm-cov --workspace --summary-only > "$table" 2> "$log" || refuse
 fi
 
 total="$(awk '$1 == "TOTAL" { print $8, $9, $10 }' "$table")"
