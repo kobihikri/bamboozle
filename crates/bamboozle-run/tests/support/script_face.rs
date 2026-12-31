@@ -28,6 +28,9 @@ impl Face for Script {
         if self.backs.borrow_mut().pop_front().unwrap_or(false) {
             return Chosen::Back;
         }
+        if let Some(names) = self.gone.borrow_mut().pop_front() {
+            return Chosen::Gone(names);
+        }
         let ticks = self.choices.borrow_mut().pop_front();
         ticks.map_or(Chosen::Left, Chosen::Ticks)
     }

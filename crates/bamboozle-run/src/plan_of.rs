@@ -7,12 +7,15 @@ use crate::walk::Walk;
 
 /// The plan the ticks ask for: every ticked filament not installed yet is
 /// added, by its name alone until its file is had, and every installed one
-/// that was offered and is not ticked is removed. For each installed
+/// that was offered and is not ticked, or was named, is removed. For each installed
 /// preset, one pass over the offers.
 pub(crate) fn plan_of(walk: &mut Walk) -> Plan {
     walk.adds = wanted(walk);
     let adds = walk.adds.iter().map(|tick| Change::Add(unread(walk, tick)));
-    let gone = walk.installed.iter().filter(|name| unticked(walk, name));
+    let gone = walk
+        .installed
+        .iter()
+        .filter(|name| walk.gone.contains(name) || unticked(walk, name));
     let changes = adds.chain(gone.cloned().map(Change::Remove));
     Plan {
         changes: changes.collect(),

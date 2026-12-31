@@ -7,6 +7,8 @@ mod support;
 mod asks;
 #[path = "run_contract/edges.rs"]
 mod edges;
+#[path = "run_contract/gone.rs"]
+mod gone;
 #[path = "run_contract/records.rs"]
 mod records;
 #[path = "run_contract/result.rs"]

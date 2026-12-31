@@ -6,6 +6,8 @@ use crate::tick::Tick;
 pub enum Chosen {
     /// They went on with these ticks.
     Ticks(Vec<Tick>),
+    /// They went on, for these installed presets to be removed.
+    Gone(Vec<String>),
     /// They went back to what they were asked before.
     Back,
     /// They left.

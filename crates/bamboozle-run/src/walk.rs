@@ -33,6 +33,8 @@ pub(crate) struct Walk<'a> {
     pub ticks: Vec<Tick>,
     /// What the ticks ask for, as the person last reviewed it.
     pub plan: Plan,
+    /// The installed presets the person named to be removed.
+    pub gone: Vec<String>,
     /// The tick behind each addition of the plan, which opens with them.
     pub adds: Vec<Tick>,
     /// What became of each change of the plan so far.
@@ -58,6 +60,7 @@ impl<'a> Walk<'a> {
             installed: Vec::new(),
             ticks: Vec::new(),
             plan: Plan::default(),
+            gone: Vec::new(),
             adds: Vec::new(),
             fates: Vec::new(),
             held: Vec::new(),

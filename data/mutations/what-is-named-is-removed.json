@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "what_is_named_is_removed_without_a_vendor",
+    "file": "crates/bamboozle-run/src/choose.rs",
+    "from": "walk.gone = names;",
+    "to": "walk.gone = names[..usize::MIN].to_vec();"
+  },
+  {
+    "fixture": "what_is_named_is_removed_without_a_vendor",
+    "file": "crates/bamboozle-run/src/plan_of.rs",
+    "from": "walk.gone.contains(name) ||",
+    "to": "!walk.gone.contains(name) ||"
+  }
+]

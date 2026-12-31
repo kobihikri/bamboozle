@@ -48,6 +48,8 @@ pub struct Script {
     pub backs: RefCell<VecDeque<bool>>,
     /// What the person ticks each time they are asked; none left means leave.
     pub choices: RefCell<VecDeque<Vec<Tick>>>,
+    /// What the person names to be removed, each time, before any tick.
+    pub gone: RefCell<VecDeque<Vec<String>>>,
     /// What the person says to each plan; none left means quit.
     pub verdicts: RefCell<VecDeque<Verdict>>,
     /// What the person says to each failure shown; none left means no. A
