@@ -14,6 +14,7 @@ mod listed_studio;
 mod locate;
 mod locator;
 mod mac_studio;
+mod past;
 mod printers;
 mod process;
 mod record;

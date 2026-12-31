@@ -7,6 +7,7 @@ use std::time::Instant;
 
 use bamboozle_cli::{Guided, Plain};
 use bamboozle_run::{run, Catalogue, Clock, Face, Outcome, Ports, Task};
+use bamboozle_studio::DryRun;
 use bamboozle_tui::{Manner, Marks, View};
 
 use crate::arguments::{help, Arguments, DRY_RUN, HELP};
@@ -19,7 +20,7 @@ use crate::terminal::{interactive, Screen};
 const RECORDED: &str = "locator catalogue acquisition writer recorder";
 const COMPOSED: &str = "installed-studio vendor fetch-or-bring folder-writer audit-file";
 const REAL_WRITER: &str = "folder-writer";
-const DRY_WRITER: &str = "dry-run";
+const DRY_WRITER: &str = DryRun::NAME;
 /// What every line of a dry run begins with, and what any other begins with.
 const DRY: &str = "dry run: ";
 const PLAINLY: &str = "";

@@ -7,6 +7,8 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+#[path = "recorder_contract/past.rs"]
+mod past;
 mod scratch;
 use scratch::scratch;
 

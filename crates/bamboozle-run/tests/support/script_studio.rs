@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
-use bamboozle_run::{Answer, Change, Files, Plan, PresetWriter, Record, Recorder, Refusal, Studio};
+use bamboozle_run::{Answer, Change, Files, PastRun, Plan, PresetWriter, Record, Recorder};
+use bamboozle_run::{Refusal, Studio};
 
 use super::script::{refusal, Script, FOLDER, NO_AUDIT, NO_BYTES};
 use super::script_face::RETRY;
@@ -69,5 +70,8 @@ impl Recorder for Script {
     fn installed(&self, _studio: &Studio) -> Answer<Vec<String>> {
         self.note(INSTALLED);
         Ok((self.installed.clone(), NO_BYTES))
+    }
+    fn past(&self) -> Answer<Vec<PastRun>> {
+        Ok((Vec::new(), NO_BYTES))
     }
 }

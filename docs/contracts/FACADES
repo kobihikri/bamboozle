@@ -10,6 +10,7 @@ bamboozle-run facade Catalogue
 bamboozle-run facade Acquisition
 bamboozle-run facade PresetWriter
 bamboozle-run facade Recorder
+bamboozle-run facade PastRun
 bamboozle-run facade Face
 bamboozle-run facade Clock
 bamboozle-run facade Glyphs

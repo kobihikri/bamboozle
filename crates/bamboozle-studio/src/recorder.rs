@@ -12,9 +12,10 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use bamboozle_preset::json_row;
-use bamboozle_run::{Answer, Record, Recorder, Refusal, Studio};
+use bamboozle_run::{Answer, PastRun, Record, Recorder, Refusal, Studio};
 
 use crate::data_dir::studio_data_dir;
+use crate::past::past;
 use crate::record::InstallRecord;
 
 /// The tool's folder of audits beside Studio's own folder, and what an
@@ -25,7 +26,7 @@ const LINES: &str = "jsonl";
 const FIELDS: &str = "sequence time port operation strategy micros bytes outcome reason \
     source destination read written created changed removed";
 /// How a call that failed and one that answered are each said.
-const OUTCOMES: [&str; 2] = ["failed", "answered"];
+pub(crate) const OUTCOMES: [&str; 2] = ["failed", "answered"];
 /// What a record that could not be kept is refused as.
 const NOT_KEPT: &str = "the audit could not be kept at";
 const ONE_MORE: u64 = 1;
@@ -129,5 +130,8 @@ impl Recorder for AuditFile {
         let file = studio.data.join(&self.installs);
         let read = fs::metadata(&file).map(|record| record.len());
         Ok((InstallRecord::at(&file).names(), read.unwrap_or_default()))
+    }
+    fn past(&self) -> Answer<Vec<PastRun>> {
+        Ok(past(&self.file))
     }
 }

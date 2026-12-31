@@ -32,6 +32,9 @@ fn held(library: &SystemProfileLibrary, dir: &Path, name: &str) -> Result<(), Ca
 }
 
 impl DryRun {
+    /// The name this strategy's calls are recorded under.
+    pub const NAME: &str = "dry-run";
+
     /// The dry run of what this writer would do.
     pub fn of(writer: FolderWriter) -> Self {
         Self { writer }
