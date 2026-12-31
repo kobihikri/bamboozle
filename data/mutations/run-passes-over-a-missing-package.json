@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_vendor_whose_package_is_missing_is_passed_over_with_its_reason",
+    "file": "crates/bamboozle-run/src/look.rs",
+    "from": "why.filter(|_| had.is_empty())",
+    "to": "why.filter(|_| true)"
+  },
+  {
+    "fixture": "a_run_with_every_vendor_passed_over_ends_failed_with_the_reason",
+    "file": "crates/bamboozle-run/src/look.rs",
+    "from": "why.filter(|_| had.is_empty())",
+    "to": "why.filter(|_| false)"
+  }
+]

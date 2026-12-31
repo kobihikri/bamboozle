@@ -7,6 +7,7 @@ pub const HOST: &str = "files.stand-in.example";
 pub const WHOSE: &str = "the stand-in manufacturer's own files";
 pub const PACKAGE: &str = "acquisition.package";
 pub const OFFERS: &str = "catalogue.offers";
+pub const NO_PACKAGE: &str = "the stand-in package was not brought";
 pub const NO_PRESET: &str = "the stand-in vendor has no such preset";
 pub const PRESET: &str = "catalogue.preset";
 /// The bytes the stand-in says its package moved.
@@ -61,6 +62,9 @@ impl Catalogue for Script {
 impl Acquisition for Script {
     fn package(&self, _vendor: &dyn Catalogue) -> Answer<Package> {
         self.note(PACKAGE);
+        if self.missing.borrow_mut().pop_front().unwrap_or(false) {
+            return Err(refusal(NO_PACKAGE));
+        }
         let package = Package {
             bytes: Vec::new(),
             source: HOST.to_string(),

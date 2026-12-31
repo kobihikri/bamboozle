@@ -30,7 +30,12 @@ pub struct Script {
     pub no_studio: bool,
     /// The printers the user has set up.
     pub printers: Vec<Printer>,
-    /// What the one stand-in vendor offers.
+    /// How many more vendors there are, each just like the first.
+    pub beside: usize,
+    /// Whether each package asked for is missing, in order; none left means
+    /// it is there.
+    pub missing: RefCell<VecDeque<bool>>,
+    /// What each stand-in vendor offers.
     pub offers: Vec<Offer>,
     /// The presets this tool installed before the run.
     pub installed: Vec<String>,
@@ -70,13 +75,14 @@ pub struct Script {
 impl Script {
     /// Runs the task with this script playing every port.
     pub fn run(&self, task: &Task) -> Outcome {
-        let vendors: &[&dyn Catalogue] = &[self];
+        let mut vendors: Vec<&dyn Catalogue> = vec![self];
+        vendors.extend((usize::MIN..self.beside).map(|_| self as &dyn Catalogue));
         let named = PORTS.split_whitespace().map(|port| (port, STRATEGY));
         let strategies: Vec<_> = named.collect();
         let ports = Ports {
             strategies: &strategies,
             locator: self,
-            catalogues: vendors,
+            catalogues: &vendors,
             acquisition: self,
             writer: self,
             recorder: self,

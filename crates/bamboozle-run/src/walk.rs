@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
 use crate::fate::Fate;
+use crate::look::Shelf;
 use crate::offer::Offer;
-use crate::package::Package;
 use crate::plan::Plan;
 use crate::ports::Ports;
 use crate::refusal::Refusal;
@@ -19,11 +19,11 @@ pub(crate) struct Walk<'a> {
     pub failed: Vec<(String, Refusal)>,
     /// The Studio found, with the folder of the user's own filament presets.
     pub studio: Studio,
-    /// Each vendor's package, in the order of the catalogues.
-    pub packages: Vec<Package>,
+    /// Each vendor whose package was had, with it, in the catalogues' order.
+    pub shelves: Vec<Shelf<'a>>,
     /// What the vendors offer for the printers found.
     pub offers: Vec<Offer>,
-    /// The place of each offer's vendor among the catalogues.
+    /// The place of each offer's vendor among the shelves.
     pub owners: Vec<usize>,
     /// The presets this tool installed before the run.
     pub installed: Vec<String>,
@@ -47,7 +47,7 @@ impl<'a> Walk<'a> {
             visited: vec![State::Starting],
             failed: Vec::new(),
             studio: nowhere,
-            packages: Vec::new(),
+            shelves: Vec::new(),
             offers: Vec::new(),
             owners: Vec::new(),
             installed: Vec::new(),

@@ -14,7 +14,7 @@ Each clause names, in brackets, the ledger step whose tests hold it.
 - **RUN-2** (run-visits-the-states) When the face goes back from the review, the run returns to Choosing with the ticks it had, and may review again.
 - **RUN-3** (run-visits-the-states) When the face quits before applying, the outcome's state is Left and the writer was never called.
 - **RUN-4** (run-visits-the-states) When the locator says Studio is running at approval, the run waits, asks the face to have it closed, asks the locator again, and applies only once it answers closed.
-- **RUN-5** (run-visits-the-states) When the locator finds no Studio or a catalogue fails, the outcome's state is Failed with that port's reason, and a retry from the face looks again.
+- **RUN-5** (run-visits-the-states) When the locator finds no Studio or a catalogue cannot read its package, the outcome's state is Failed with that port's reason, and a retry from the face looks again.
 - **RUN-6** (run-writes-only-after-review) The writer's apply is never called before the face has approved a plan naming that very change.
 - **RUN-7** (run-writes-only-after-review) An empty plan is never applied: the outcome is Done with nothing planned.
 - **RUN-8** (run-writes-only-after-review) Before any acquisition is asked for a vendor's files, the face was told that vendor's hosts and that the files are the manufacturer's own.
@@ -30,3 +30,4 @@ Each clause names, in brackets, the ledger step whose tests hold it.
 - **RUN-18** (result-names-the-audit-file) The outcome names the audit file the recorder kept, by the full path the recorder answers.
 - **RUN-19** (installed-filaments-are-left-alone) A ticked filament that is installed already at the ticked nozzle size, under the name it is given now or the one without the vendor that earlier releases gave it, is not asked of its vendor and is not changed.
 - **RUN-20** (installed-filaments-are-left-alone) An installed preset is removed only when it was offered and is not ticked; one that no vendor offers stays.
+- **RUN-21** (run-passes-over-a-missing-package) A vendor whose package cannot be had is passed over: its record says why, and the run goes on with what the others offer; when no package can be had, the outcome is Failed with the first reason.

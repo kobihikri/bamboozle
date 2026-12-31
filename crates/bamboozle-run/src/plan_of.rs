@@ -44,8 +44,7 @@ fn held(walk: &Walk, tick: &Tick) -> bool {
 
 /// Asks the offer's own vendor for the preset at the ticked nozzle size.
 fn preset(walk: &Walk, tick: &Tick) -> Option<Result<Preset, Refusal>> {
-    let owner = *walk.owners.get(tick.offer)?;
-    let (vendor, package) = (walk.ports.catalogues[owner], &walk.packages[owner]);
+    let (vendor, package) = &walk.shelves[*walk.owners.get(tick.offer)?];
     let asked = || vendor.preset(package, (&walk.offers[tick.offer], &tick.nozzle));
     Some(call(walk.ports, Asked::Preset, asked))
 }
