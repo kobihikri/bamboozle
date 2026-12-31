@@ -1,20 +1,24 @@
 use std::path::Path;
 
+use crate::chosen::Chosen;
+use crate::maker::Maker;
 use crate::offer::Offer;
 use crate::outcome::Outcome;
 use crate::plan::Plan;
 use crate::record::Record;
-use crate::tick::Tick;
 use crate::verdict::Verdict;
 
 /// How the run speaks to a person and hears them.
 /// Contract: docs/contracts/face.md
 pub trait Face {
+    /// Asks what to do and whose filaments: the places of the vendors to do
+    /// it with; none when the person leaves.
+    fn ask(&self, makers: &[Maker]) -> Option<Vec<usize>>;
     /// Says which hosts will be contacted and whose files they are.
     fn announce(&self, hosts: &[String], whose: &str);
-    /// The person's ticks, opening with what is installed already ticked;
-    /// none when the person leaves.
-    fn choose(&self, offers: &[Offer], installed: &[String]) -> Option<Vec<Tick>>;
+    /// The person's ticks, opening with what is installed already ticked, or
+    /// that they went back or left.
+    fn choose(&self, offers: &[Offer], installed: &[String]) -> Chosen;
     /// Shows each change of the plan and the folder, and answers the verdict.
     fn review(&self, plan: &Plan, folder: &Path) -> Verdict;
     /// Asks to have Bambu Studio closed: whether to look again, or to leave.

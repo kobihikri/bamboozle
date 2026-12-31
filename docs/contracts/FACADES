@@ -35,6 +35,8 @@ bamboozle-run facade Change
 bamboozle-run facade Plan
 bamboozle-run facade Files
 bamboozle-run facade Tick
+bamboozle-run facade Maker
+bamboozle-run facade Chosen
 bamboozle-run facade Verdict
 bamboozle-run facade Outcome
 bamboozle-run facade Ports

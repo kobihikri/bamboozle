@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 use std::iter;
 use std::path::Path;
 
-use bamboozle_run::{Face, Offer, Outcome, Plan, Record, State, Tick, Verdict};
+use bamboozle_run::{Chosen, Face, Maker, Offer, Outcome, Plan, Record, State, Verdict};
 use bamboozle_tui::{Call, Manner, View};
 
 use crate::choosing;
@@ -109,6 +109,9 @@ impl<'a> Guided<'a> {
 }
 
 impl Face for Guided<'_> {
+    fn ask(&self, makers: &[Maker]) -> Option<Vec<usize>> {
+        Some((usize::MIN..makers.len()).collect())
+    }
     fn announce(&self, hosts: &[String], whose: &str) {
         self.drawn(|view| {
             view.state = State::Looking;
@@ -116,12 +119,14 @@ impl Face for Guided<'_> {
             view.whose = whose.to_string();
         });
     }
-    fn choose(&self, offers: &[Offer], installed: &[String]) -> Option<Vec<Tick>> {
-        let ticks = choosing::choose(self, offers, installed)?;
+    fn choose(&self, offers: &[Offer], installed: &[String]) -> Chosen {
+        let Some(ticks) = choosing::choose(self, offers, installed) else {
+            return Chosen::Left;
+        };
         if let Some(count) = fresh(offers, &ticks, installed) {
             self.drawn(|view| view.getting = Some(count));
         }
-        Some(ticks)
+        Chosen::Ticks(ticks)
     }
     fn review(&self, plan: &Plan, folder: &Path) -> Verdict {
         self.drawn(|view| {

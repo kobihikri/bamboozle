@@ -12,8 +12,9 @@ const ONE_MORE: usize = 1;
 const ASKED_ONCE: usize = 1;
 
 /// The first states of a run whose first look fails and whose second finds.
-const LOOKED_AGAIN: [State; 5] = [
+const LOOKED_AGAIN: [State; 6] = [
     State::Starting,
+    State::Asking,
     State::Looking,
     State::Failed,
     State::Looking,

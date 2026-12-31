@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use bamboozle_run::{Face, Offer, Outcome, Plan, Record, Tick, Verdict};
+use bamboozle_run::{Chosen, Face, Maker, Offer, Outcome, Plan, Record, Tick, Verdict};
 
 use crate::choosing::{held, tick};
 use crate::flags::Flags;
@@ -38,16 +38,19 @@ impl<'a> Plain<'a> {
 }
 
 impl Face for Plain<'_> {
+    fn ask(&self, makers: &[Maker]) -> Option<Vec<usize>> {
+        Some((usize::MIN..makers.len()).collect())
+    }
     fn announce(&self, hosts: &[String], whose: &str) {
         if !hosts.is_empty() {
             (self.say)(&sentences::contacting(hosts));
         }
         (self.say)(whose);
     }
-    fn choose(&self, offers: &[Offer], installed: &[String]) -> Option<Vec<Tick>> {
+    fn choose(&self, offers: &[Offer], installed: &[String]) -> Chosen {
         let shown = offers.iter().enumerate();
         let ticks = shown.filter_map(|(place, offer)| self.tick(place, offer, installed));
-        Some(ticks.collect())
+        Chosen::Ticks(ticks.collect())
     }
     fn review(&self, plan: &Plan, folder: &Path) -> Verdict {
         for change in &plan.changes {

@@ -4,10 +4,10 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 
 use bamboozle_cli::{Guided, Plain};
-use bamboozle_run::{Face, State};
+use bamboozle_run::{Face, Maker, State};
 use bamboozle_tui::{Manner, View};
 
-use crate::{asking, outcome, sentences, AGAIN, GO_AHEAD, LEAVE, WHY};
+use crate::{asking, outcome, sentences, AGAIN, FIRST, GO_AHEAD, HOST, LEAVE, SECOND, WHY};
 
 /// How many states the face is asked to show.
 const SHOWN: usize = 2;
@@ -73,4 +73,19 @@ fn the_guided_result_shows_every_record_when_asked_and_the_summary_again() {
     let asked: Vec<bool> = views.iter().map(|view| view.details).collect();
     assert_eq!(asked, [false, true, false]);
     assert!(views.iter().all(|view| !view.untouched.is_empty()));
+}
+
+// contract: FACE-20
+#[test]
+fn plain_lines_ask_nothing_and_answer_with_every_vendor() {
+    let said = RefCell::new(Vec::new());
+    let say = |line: &str| said.borrow_mut().push(line.to_string());
+    let makers = [WHY, HOST].map(|name| Maker {
+        name: name.to_string(),
+    });
+
+    let answered = Plain::new(asking(&[], true), &say).ask(&makers);
+
+    assert_eq!(answered, Some(vec![FIRST, SECOND]));
+    assert!(said.borrow().is_empty(), "nothing is asked");
 }

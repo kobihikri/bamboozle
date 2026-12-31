@@ -2,11 +2,13 @@ use crate::event::Event;
 use crate::state::State;
 
 /// Every move a run may make: from a state, by an event, to a state.
-const MOVES: [(State, Event, State); 16] = [
-    (State::Starting, Event::Began, State::Looking),
+const MOVES: [(State, Event, State); 18] = [
+    (State::Starting, Event::Began, State::Asking),
+    (State::Asking, Event::Answered, State::Looking),
     (State::Looking, Event::Found, State::Choosing),
     (State::Looking, Event::Refused, State::Failed),
     (State::Failed, Event::Retried, State::Looking),
+    (State::Choosing, Event::WentBack, State::Asking),
     (State::Choosing, Event::Continued, State::Reviewing),
     (State::Reviewing, Event::WentBack, State::Choosing),
     (State::Reviewing, Event::Refused, State::Failed),

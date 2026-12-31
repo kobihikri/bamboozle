@@ -3,7 +3,7 @@
 use bamboozle_run::{Offer, State, Task, Tick, Verdict};
 
 use crate::support::script::{self, Script};
-use crate::support::script_face::{ANNOUNCE, CHOOSE, RETRY, REVIEW};
+use crate::support::script_face::{ANNOUNCE, ASK, CHOOSE, RETRY, REVIEW};
 use crate::support::script_studio::{APPLY, VERIFY};
 use crate::support::script_vendor::{preset_name, PACKAGE};
 
@@ -12,8 +12,9 @@ pub(crate) const FIRST: usize = 0;
 pub(crate) const SECOND: usize = 1;
 
 /// The states of a run that reviews, goes back, reviews again and leaves.
-const THERE_AND_BACK: [State; 7] = [
+const THERE_AND_BACK: [State; 8] = [
     State::Starting,
+    State::Asking,
     State::Looking,
     State::Choosing,
     State::Reviewing,
@@ -42,14 +43,22 @@ pub(crate) fn tick(offer: usize) -> Vec<Tick> {
 }
 
 /// The states of a run in which every port answers and the person approves.
-const SEVEN: [State; 7] = [
+const EVERY: [State; 8] = [
     State::Starting,
+    State::Asking,
     State::Looking,
     State::Choosing,
     State::Reviewing,
     State::Applying,
     State::Verifying,
     State::Done,
+];
+/// The states of a run that finds no Studio and is not tried again.
+const NOT_FOUND: [State; 4] = [
+    State::Starting,
+    State::Asking,
+    State::Looking,
+    State::Failed,
 ];
 const ONCE: usize = 1;
 
@@ -60,14 +69,14 @@ pub(crate) fn name_of(world: &Script, offer: usize) -> String {
 
 // contract: RUN-1
 #[test]
-fn a_run_with_every_port_answering_visits_the_seven_states_in_order() {
+fn a_run_with_every_port_answering_visits_the_states_in_order() {
     let world = two_offers();
     world.choices.replace([tick(FIRST)].into());
     world.verdicts.replace([Verdict::Approved].into());
 
     let outcome = world.run(&Task::default());
 
-    assert_eq!(outcome.visited, SEVEN);
+    assert_eq!(outcome.visited, EVERY);
     assert_eq!(outcome.held, [name_of(&world, FIRST)]);
 }
 
@@ -132,9 +141,12 @@ fn a_run_tells_whose_files_before_asking_for_them_and_reaches_choosing() {
     let place = |call: &str| said.iter().position(|made| made == call);
     assert!(place(ANNOUNCE).is_some());
     assert!(place(ANNOUNCE) < place(PACKAGE));
-    assert!(outcome
-        .visited
-        .starts_with(&[State::Starting, State::Looking, State::Choosing]));
+    assert!(outcome.visited.starts_with(&[
+        State::Starting,
+        State::Asking,
+        State::Looking,
+        State::Choosing
+    ]));
 }
 
 // contract: RUN-3
@@ -167,10 +179,7 @@ fn a_run_whose_locator_finds_no_studio_ends_failed_with_its_reason() {
         .map(|(_, refusal)| refusal.reason.as_str())
         .collect();
     assert_eq!(outcome.ended, State::Failed);
-    assert_eq!(
-        outcome.visited,
-        [State::Starting, State::Looking, State::Failed]
-    );
+    assert_eq!(outcome.visited, NOT_FOUND);
     assert_eq!(reasons, [script::NO_STUDIO]);
-    assert_eq!(world.said(), [script::FIND, RETRY]);
+    assert_eq!(world.said(), [ASK, script::FIND, RETRY]);
 }

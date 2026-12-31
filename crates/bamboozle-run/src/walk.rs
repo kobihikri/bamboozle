@@ -17,6 +17,8 @@ pub(crate) struct Walk<'a> {
     pub visited: Vec<State>,
     /// What failed, by name, with its reason.
     pub failed: Vec<(String, Refusal)>,
+    /// The places of the vendors the person chose, among the catalogues.
+    pub asked: Vec<usize>,
     /// The Studio found, with the folder of the user's own filament presets.
     pub studio: Studio,
     /// Each vendor whose package was had, with it, in the catalogues' order.
@@ -46,6 +48,7 @@ impl<'a> Walk<'a> {
             ports,
             visited: vec![State::Starting],
             failed: Vec::new(),
+            asked: Vec::new(),
             studio: nowhere,
             shelves: Vec::new(),
             offers: Vec::new(),

@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::path::Path;
 
 use bamboozle_cli::Guided;
-use bamboozle_run::{Face, Record, State};
+use bamboozle_run::{Chosen, Face, Record, State};
 use bamboozle_tui::View;
 
 use crate::{finished, offers, outcome, plan, AGAIN, FIRST, FOLDER, GO_AHEAD, LEAVE, SECOND, WHY};
@@ -36,7 +36,7 @@ fn a_missing_package_is_shown_with_its_reason_while_choosing() {
 
     let views = views.borrow();
     let shown = views.last().map(|view| view.failed.clone());
-    assert_eq!(left, None);
+    assert_eq!(left, Chosen::Left);
     assert_eq!(shown, Some(vec![(String::new(), WHY.to_string())]));
 }
 
@@ -53,7 +53,7 @@ fn a_missing_package_of_an_earlier_look_is_not_shown_again() {
     let left = face.choose(&offers(), &[]);
 
     let views = views.borrow();
-    assert_eq!((again, left), (true, None));
+    assert_eq!((again, left), (true, Chosen::Left));
     assert!(views.last().is_some_and(|view| view.failed.is_empty()));
 }
 

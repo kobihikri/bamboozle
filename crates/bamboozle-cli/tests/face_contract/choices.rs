@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 
 use bamboozle_cli::{Flags, Guided, Plain};
-use bamboozle_run::{Face, Offer, Tick};
+use bamboozle_run::{Chosen, Face, Offer, Tick};
 use bamboozle_tui::View;
 
 use crate::{asking, offers, ticked, FIRST, GO_AHEAD, LEAVE, NOZZLE, SECOND};
@@ -33,7 +33,7 @@ fn the_cursor_crosses_families_and_a_key_that_means_nothing_is_passed_over() {
     let chosen = Guided::new(&show, &key).choose(&shelves, &[]);
 
     let views = views.borrow();
-    assert_eq!(chosen, Some(vec![ticked(SECOND)]));
+    assert_eq!(chosen, Chosen::Ticks(vec![ticked(SECOND)]));
     assert_eq!(views.last().map(|view| view.cursor), Some((SECOND, FIRST)));
     assert_eq!(
         views.len(),
@@ -58,8 +58,8 @@ fn plain_lines_tick_only_on_the_printer_the_flags_name() {
     let there = Plain::new(on(ELSEWHERE), &say).choose(&shelves, &[]);
     let nowhere = Plain::new(on(LEAVE), &say).choose(&shelves, &[]);
 
-    assert_eq!(there, Some(vec![ticked(SECOND)]));
-    assert_eq!(nowhere, Some(Vec::new()));
+    assert_eq!(there, Chosen::Ticks(vec![ticked(SECOND)]));
+    assert_eq!(nowhere, Chosen::Ticks(Vec::new()));
 }
 
 /// Two offers, the second for another printer and installed there at a size
@@ -93,8 +93,12 @@ fn what_is_installed_stays_ticked_at_its_size_in_both_faces() {
     let plainly = Plain::new(flags, &say).choose(&shelves, &installed);
     let guided = Guided::new(&show, &key).choose(&shelves, &installed);
 
-    assert_eq!(plainly, Some(kept.clone()), "whatever the flags name");
-    assert_eq!(guided, Some(kept));
+    assert_eq!(
+        plainly,
+        Chosen::Ticks(kept.clone()),
+        "whatever the flags name"
+    );
+    assert_eq!(guided, Chosen::Ticks(kept));
 }
 
 // contract: FACE-15
@@ -111,6 +115,10 @@ fn what_is_installed_stays_ticked_unless_removed_on_its_own_printer() {
     let there = Plain::new(removing(ELSEWHERE), &say).choose(&shelves, &installed);
     let nowhere = Plain::new(removing(LEAVE), &say).choose(&shelves, &installed);
 
-    assert_eq!(there, Some(Vec::new()), "asked away");
-    assert_eq!(nowhere, Some(kept), "asked away on another printer");
+    assert_eq!(there, Chosen::Ticks(Vec::new()), "asked away");
+    assert_eq!(
+        nowhere,
+        Chosen::Ticks(kept),
+        "asked away on another printer"
+    );
 }

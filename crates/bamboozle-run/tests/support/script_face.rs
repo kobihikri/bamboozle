@@ -1,10 +1,11 @@
 use std::path::Path;
 
-use bamboozle_run::{Face, Offer, Outcome, Plan, Record, Tick, Verdict};
+use bamboozle_run::{Chosen, Face, Maker, Offer, Outcome, Plan, Record, Verdict};
 
 use super::script::Script;
 use super::script_studio::change_name;
 
+pub const ASK: &str = "face.ask";
 pub const ANNOUNCE: &str = "face.announce";
 pub const CHOOSE: &str = "face.choose";
 pub const REVIEW: &str = "face.review";
@@ -13,12 +14,23 @@ pub const RETRY: &str = "face.retry";
 pub const RESULT: &str = "face.result";
 
 impl Face for Script {
+    fn ask(&self, makers: &[Maker]) -> Option<Vec<usize>> {
+        self.note(ASK);
+        let names = makers.iter().map(|maker| maker.name.clone());
+        self.makers.replace(names.collect());
+        let every = Some((usize::MIN..makers.len()).collect());
+        self.asks.borrow_mut().pop_front().unwrap_or(every)
+    }
     fn announce(&self, _hosts: &[String], _whose: &str) {
         self.note(ANNOUNCE);
     }
-    fn choose(&self, _offers: &[Offer], _installed: &[String]) -> Option<Vec<Tick>> {
+    fn choose(&self, _offers: &[Offer], _installed: &[String]) -> Chosen {
         self.note(CHOOSE);
-        self.choices.borrow_mut().pop_front()
+        if self.backs.borrow_mut().pop_front().unwrap_or(false) {
+            return Chosen::Back;
+        }
+        let ticks = self.choices.borrow_mut().pop_front();
+        ticks.map_or(Chosen::Left, Chosen::Ticks)
     }
     fn review(&self, plan: &Plan, _folder: &Path) -> Verdict {
         self.note(REVIEW);

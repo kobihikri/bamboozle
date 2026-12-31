@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "the_run_asks_first_and_looks_for_the_vendors_answered_alone",
+    "file": "crates/bamboozle-run/src/look.rs",
+    "from": "walk.asked.iter().filter_map(|at| ports.catalogues.get(*at))",
+    "to": "ports.catalogues.iter()"
+  },
+  {
+    "fixture": "going_back_from_choosing_asks_again_and_looks_for_what_is_then_answered",
+    "file": "crates/bamboozle-run/src/choose.rs",
+    "from": "Chosen::Back => Some(Event::WentBack)",
+    "to": "Chosen::Back => Some(Event::Quit)"
+  }
+]

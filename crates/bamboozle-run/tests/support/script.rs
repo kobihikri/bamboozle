@@ -39,6 +39,13 @@ pub struct Script {
     pub offers: Vec<Offer>,
     /// The presets this tool installed before the run.
     pub installed: Vec<String>,
+    /// Which vendors the person answers each time they are asked what to do,
+    /// or that they leave; none left means every vendor.
+    pub asks: RefCell<VecDeque<Option<Vec<usize>>>>,
+    /// The names of the vendors the person was last asked about.
+    pub makers: RefCell<Vec<String>>,
+    /// Whether the person goes back instead of ticking; none left means no.
+    pub backs: RefCell<VecDeque<bool>>,
     /// What the person ticks each time they are asked; none left means leave.
     pub choices: RefCell<VecDeque<Vec<Tick>>>,
     /// What the person says to each plan; none left means quit.

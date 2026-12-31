@@ -6,7 +6,7 @@ use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 
 use bamboozle_cli::{Flags, Guided, Plain};
-use bamboozle_run::{Change, Face, Fate, Offer, Outcome, Plan, Preset, Record, Refusal};
+use bamboozle_run::{Change, Chosen, Face, Fate, Offer, Outcome, Plan, Preset, Record, Refusal};
 use bamboozle_run::{State, Tick, Verdict};
 use bamboozle_tui::View;
 
@@ -168,9 +168,9 @@ fn plain_lines_never_wait_for_a_key() {
     let refused = without.review(&plan(), Path::new(FOLDER));
     let opened = Guided::new(&show, &key).choose(&offers(), &installed);
 
-    assert_eq!(answered, Some(ticks.clone()));
+    assert_eq!(answered, Chosen::Ticks(ticks.clone()));
     assert_eq!(refused, Verdict::Quit);
-    assert_eq!(opened, Some(ticks));
+    assert_eq!(opened, Chosen::Ticks(ticks));
 }
 
 // contract: FACE-2
@@ -191,8 +191,8 @@ fn the_guided_face_moves_ticks_and_leaves_by_its_keys() {
         .iter()
         .map(|row| row.installed)
         .collect();
-    assert_eq!(both, Some(vec![ticked(SECOND)]));
-    assert_eq!(left, None);
+    assert_eq!(both, Chosen::Ticks(vec![ticked(SECOND)]));
+    assert_eq!(left, Chosen::Left);
     assert_eq!(opening, [true, false]);
     assert!(views.iter().any(|view| view.cursor == (FIRST, SECOND)));
     assert_eq!(views.last().map(|view| view.cursor), Some((FIRST, FIRST)));

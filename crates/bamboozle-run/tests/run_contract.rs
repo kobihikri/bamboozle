@@ -3,6 +3,8 @@
 
 mod support;
 
+#[path = "run_contract/asks.rs"]
+mod asks;
 #[path = "run_contract/edges.rs"]
 mod edges;
 #[path = "run_contract/records.rs"]

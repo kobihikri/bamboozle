@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "plain_lines_ask_nothing_and_answer_with_every_vendor",
+    "file": "crates/bamboozle-cli/src/face_plain.rs",
+    "from": "Some((usize::MIN..makers.len()).collect())",
+    "to": "Some((usize::from(true)..makers.len()).collect())"
+  }
+]

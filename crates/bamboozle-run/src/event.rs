@@ -3,6 +3,8 @@
 pub enum Event {
     /// The run began.
     Began,
+    /// The person said what to do and whose filaments.
+    Answered,
     /// Studio, its printers and every vendor's offers were read.
     Found,
     /// A strategy failed or refused while looking.

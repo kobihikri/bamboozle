@@ -1,4 +1,5 @@
 use crate::apply::apply;
+use crate::ask::ask;
 use crate::choose::choose;
 use crate::event::Event;
 use crate::look::look;
@@ -17,6 +18,7 @@ use crate::walk::Walk;
 /// with no entry here ends the run.
 const HANDLERS: &[(State, Handler)] = &[
     (State::Starting, begin),
+    (State::Asking, ask),
     (State::Looking, look),
     (State::Choosing, choose),
     (State::Reviewing, review),

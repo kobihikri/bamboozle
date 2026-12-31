@@ -30,7 +30,9 @@ pub(crate) fn look(walk: &mut Walk) -> Option<Event> {
 fn read(walk: &mut Walk) -> Result<(), Refusal> {
     let ports = walk.ports;
     let (studio, printers) = studio(ports)?;
-    let (shelves, offered) = vendors(ports, &printers)?;
+    let chosen = walk.asked.iter().filter_map(|at| ports.catalogues.get(*at));
+    let chosen: Vec<&dyn Catalogue> = chosen.copied().collect();
+    let (shelves, offered) = vendors(ports, (&chosen, &printers))?;
     let asked = || ports.recorder.installed(&studio);
     walk.installed = call(ports, Asked::Installed, asked)?;
     walk.shelves = shelves;
@@ -57,24 +59,23 @@ fn studio(ports: &Ports) -> Result<(Studio, Vec<Printer>), Refusal> {
     Ok((studio, printers))
 }
 
-/// Each vendor's shelf, and what each of them offers for these printers.
+/// The shelf of each vendor chosen, and what each of them offers for these
+/// printers, given as `(chosen, printers)`.
 fn vendors<'a>(
     ports: &Ports<'a>,
-    printers: &[Printer],
+    wanted: (&[&'a dyn Catalogue], &[Printer]),
 ) -> Result<(Vec<Shelf<'a>>, Vec<Vec<Offer>>), Refusal> {
-    let shelves = shelves(ports)?;
+    let (chosen, printers) = wanted;
+    let shelves = shelves(ports, chosen)?;
     let offered = shelves.iter().map(|shelf| offered(ports, shelf, printers));
     let offered: Result<Vec<Vec<Offer>>, Refusal> = offered.collect();
     offered.map(|offered| (shelves, offered))
 }
 
-/// Every vendor whose package can be had, with it. The others are passed
+/// Every chosen vendor whose package can be had, with it. The others are passed
 /// over, unless none can be had: then the first one's reason.
-fn shelves<'a>(ports: &Ports<'a>) -> Result<Vec<Shelf<'a>>, Refusal> {
-    let asked = ports
-        .catalogues
-        .iter()
-        .map(|vendor| package(ports, *vendor));
+fn shelves<'a>(ports: &Ports, chosen: &[&'a dyn Catalogue]) -> Result<Vec<Shelf<'a>>, Refusal> {
+    let asked = chosen.iter().map(|vendor| package(ports, *vendor));
     let (had, missing): (Vec<_>, Vec<_>) = asked.partition(Result::is_ok);
     let why = missing.into_iter().find_map(Result::err);
     let why = why.filter(|_| had.is_empty());

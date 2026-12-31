@@ -4,15 +4,18 @@
 
 mod answer;
 mod apply;
+mod ask;
 mod call;
 mod change;
 mod choose;
+mod chosen;
 mod event;
 mod fate;
 mod files;
 mod licence;
 mod look;
 mod machine;
+mod maker;
 mod mark;
 mod offer;
 mod outcome;
@@ -47,9 +50,11 @@ mod walk;
 
 pub use answer::Answer;
 pub use change::Change;
+pub use chosen::Chosen;
 pub use fate::Fate;
 pub use files::Files;
 pub use licence::Licence;
+pub use maker::Maker;
 pub use mark::Mark;
 pub use offer::Offer;
 pub use outcome::Outcome;

@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::path::Path;
 
 use bamboozle_cli::Guided;
-use bamboozle_run::{Face, Record};
+use bamboozle_run::{Chosen, Face, Record};
 use bamboozle_tui::View;
 
 use crate::{finished, offers, plan, FIRST, FOLDER, GO_AHEAD, LEAVE, SECOND};
@@ -52,6 +52,6 @@ fn nothing_is_counted_when_nothing_has_to_be_got() {
 
     let ticks = Guided::new(&show, &key).choose(&offers(), &[]);
 
-    assert_eq!(ticks.map(|ticks| ticks.len()), Some(FIRST));
+    assert_eq!(ticks, Chosen::Ticks(Vec::new()));
     assert!(counts.borrow().iter().all(Option::is_none));
 }

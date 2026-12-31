@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 
 use bamboozle_cli::Guided;
-use bamboozle_run::Face;
+use bamboozle_run::{Chosen, Face};
 use bamboozle_tui::View;
 
 use crate::{offers, ticked, FIRST, LEAVE, SECOND};
@@ -36,7 +36,7 @@ fn typing_after_the_find_key_keeps_matching_filaments_until_esc() {
     let last = |text: &str| finds.iter().rposition(|find| *find == Some(text));
     let found = last(TWO_LETTERS).map(|place| views[place].cursor);
     let given_up = last(GIVEN_UP).and_then(|place| finds.get(place + SECOND));
-    assert_eq!(chosen, Some(vec![ticked(SECOND)]), "the one found");
+    assert_eq!(chosen, Chosen::Ticks(vec![ticked(SECOND)]), "the one found");
     assert!(last(A_KEY_ELSEWHERE).is_some(), "a letter, typed");
     assert_eq!(given_up, Some(&None), "esc while typing");
     assert_eq!(found, Some((FIRST, SECOND)), "the cursor is on the match");

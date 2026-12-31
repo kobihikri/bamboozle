@@ -4,6 +4,7 @@
 pub enum State {
     #[default]
     Starting,
+    Asking,
     Looking,
     Choosing,
     Reviewing,
@@ -18,8 +19,9 @@ pub enum State {
 
 impl State {
     /// Every state, for a test or a table to walk.
-    pub const ALL: [State; 11] = [
+    pub const ALL: [State; 12] = [
         State::Starting,
+        State::Asking,
         State::Looking,
         State::Choosing,
         State::Reviewing,
