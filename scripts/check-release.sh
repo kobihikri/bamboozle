@@ -2,6 +2,7 @@
 # A release is out, whole, and built from what it says:
 #   sh scripts/check-release.sh <tag> [--installed]
 #   - the tag names the version this tree's command carries
+#   - a trial passed before it, on code that is the same as the tag's
 #   - the release workflow passed for that tag, on the commit the tag names:
 #     coverage, then the tests on macOS, Windows and Linux
 #   - the release is published, and carries a package for each system
@@ -52,6 +53,13 @@ version=$(cargo metadata --no-deps --format-version 1 |
 
 commit=$(gh api "repos/{owner}/{repo}/commits/$TAG" --jq .sha) ||
   fail "the tag $TAG is not on GitHub"
+tried=no
+for sha in $(gh run list --workflow release.yml --branch main --event workflow_dispatch \
+  --json headSha,conclusion --jq '.[] | select(.conclusion == "success") | .headSha'); do
+  # shellcheck disable=SC2086 # the paths are words
+  ! git diff --quiet "$sha" "$commit" -- $JUDGED || tried=yes
+done
+[ "$tried" = yes ] || fail "no trial passed on the code $TAG names, at $commit"
 passed=$(gh run list --workflow release.yml --branch "$TAG" --commit "$commit" \
   --json conclusion --jq '[.[] | select(.conclusion == "success")] | length')
 [ "$passed" -gt 0 ] || fail "no release run passed for $TAG at $commit"
