@@ -48,10 +48,8 @@ pub fn draw(view: &View, frame: &mut Frame) {
     }
     let tight = tightness(frame.area().width);
     let body = chrome(view, says(view, tight), frame);
-    let own = BODIES.iter().find(|(state, _)| *state == view.state);
-    if let Some((_, own)) = own {
-        own(view, body, frame);
-    }
+    let own = BODIES.iter().filter(|(state, _)| *state == view.state);
+    own.for_each(|(_, own)| own(view, body, frame));
 }
 
 /// The words a state puts in the frame from what the view holds: its
