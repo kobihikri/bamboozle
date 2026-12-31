@@ -31,3 +31,4 @@ text and styles. The design is `docs/design/ui-committee.md`.
 - **SCR-25** (applying-offers-only-to-stop) While changes are written the footer offers Esc to stop and no other key, since no other is heard.
 - **SCR-26** (choice-shows-who-is-left-out) While choosing, each vendor the run passed over is named below the list as "Left out:" with the whole reason; a window too short for both keeps the list.
 - **SCR-27** (screen-counts-what-arrives) While the ticked filaments are being got, the sentence says how many of them came, and the footer offers no key.
+- **SCR-28** (looking-names-only-what-it-contacts) Looking speaks of contacting only when a host is named, and whose files they are is shown in full, on as many lines as it needs.

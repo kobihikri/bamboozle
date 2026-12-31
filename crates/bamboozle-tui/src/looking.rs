@@ -4,7 +4,7 @@
 use bamboozle_run::{Glyphs, Mark};
 use ratatui::layout::Rect;
 use ratatui::text::Line;
-use ratatui::widgets::Paragraph;
+use ratatui::widgets::{Paragraph, Wrap};
 use ratatui::Frame;
 
 use crate::call::Call;
@@ -19,8 +19,7 @@ const KILO: u64 = 1000;
 
 /// Draws what Looking adds below the sentence.
 pub(crate) fn looking(view: &View, body: Rect, frame: &mut Frame) {
-    let mut lines = vec![CONTACT.to_string()];
-    lines.extend(view.hosts.iter().map(|host| format!("  {host}")));
+    let mut lines = contacted(&view.hosts);
     lines.push(view.whose.clone());
     lines.push(String::new());
     lines.extend(
@@ -29,7 +28,15 @@ pub(crate) fn looking(view: &View, body: Rect, frame: &mut Frame) {
             .filter_map(|call| told(call, view.manner.marks)),
     );
     let lines: Vec<Line> = lines.into_iter().map(Line::from).collect();
-    frame.render_widget(Paragraph::new(lines), body);
+    let whole = Paragraph::new(lines).wrap(Wrap { trim: false });
+    frame.render_widget(whole, body);
+}
+
+/// The hosts to be contacted under their heading, or nothing without a host.
+fn contacted(hosts: &[String]) -> Vec<String> {
+    let heading = hosts.first().map(|_| CONTACT.to_string());
+    let named = hosts.iter().map(|host| format!("  {host}"));
+    heading.into_iter().chain(named).collect()
 }
 
 /// One call as a line, or nothing while a short call is still running.
