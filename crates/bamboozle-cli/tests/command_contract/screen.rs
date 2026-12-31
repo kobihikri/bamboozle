@@ -28,8 +28,8 @@ const RESIZED_RUN: &str = r#"stty cols 80 rows 24; (sleep 2; stty cols 64 rows 1
 /// Open the first area, its first action and the first manufacturer, tick the first filament, go
 /// on, approve, and leave the result.
 const INSTALL: &str = "\r\r\r r\rq";
-/// Leave Home, then the result.
-pub(super) const LEAVE: &str = "qq";
+/// Leave Home, which ends the program.
+pub(super) const LEAVE: &str = "q";
 /// What the terminal is sent when the screen is wiped to be drawn whole,
 /// and when the screen is left.
 const WIPED: &str = "\u{1b}[2J";

@@ -1,0 +1,38 @@
+[
+  {
+    "fixture": "a_finished_run_returns",
+    "file": "crates/bamboozle-cli/src/asking.rs",
+    "from": "let known = (face.known)();",
+    "to": "let known = Known::default();"
+  },
+  {
+    "fixture": "one_key_goes_back_from_a_run_that_failed_or_leaves_it",
+    "file": "crates/bamboozle-cli/src/staging.rs",
+    "from": "face.keeps(key);",
+    "to": "let _dropped = key;"
+  },
+  {
+    "fixture": "leaving_before_anything_was_changed_shows_no_result",
+    "file": "crates/bamboozle-cli/src/staging.rs",
+    "from": "if outcome.ended == State::Left {",
+    "to": "if outcome.ended == State::Starting {"
+  },
+  {
+    "fixture": "what_the_run_finds_before_it_looks_keeps_the_page",
+    "file": "crates/bamboozle-cli/src/asking.rs",
+    "from": "view.page.clone().unwrap_or_default()",
+    "to": "view.page.take().unwrap_or_default()"
+  },
+  {
+    "fixture": "trying_again_what_failed_shows_the_work_again",
+    "file": "crates/bamboozle-cli/src/staging.rs",
+    "from": "face.working();",
+    "to": "face.view.borrow_mut().calls.clear();"
+  },
+  {
+    "fixture": "a_run_that_failed_goes_back_to_the_manufacturers",
+    "file": "crates/bamboozle-cli/src/compose.rs",
+    "from": "if !face.went_back() {",
+    "to": "if !face.went_back() || !dry {"
+  }
+]

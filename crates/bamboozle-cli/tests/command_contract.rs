@@ -163,5 +163,7 @@ fn the_version_and_every_flag_are_named() -> io::Result<()> {
 mod colour;
 #[path = "command_contract/finding.rs"]
 mod finding;
+#[path = "command_contract/returning.rs"]
+mod returning;
 #[path = "command_contract/screen.rs"]
 mod screen;

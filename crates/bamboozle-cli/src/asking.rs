@@ -64,7 +64,7 @@ fn about(face: &Guided, errand: &Errand, makers: &[Maker]) {
     let named = named.map(|place| makers[*place].name.clone());
     let mut view = face.view.borrow_mut();
     view.vendor = named.collect();
-    let left = view.page.take().unwrap_or_default();
+    let left = view.page.clone().unwrap_or_default();
     let under = left.items.get(left.cursor).map(|item| item.name.clone());
     let trail = left.path.into_iter().chain(under);
     let mut stood = face.stood.borrow_mut();

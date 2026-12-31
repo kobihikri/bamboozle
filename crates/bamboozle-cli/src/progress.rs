@@ -57,6 +57,15 @@ pub(crate) fn begun(work: &mut [Work]) {
     }
 }
 
+/// Has every change that failed wait for its turn again.
+pub(crate) fn again(work: &mut [Work]) {
+    let failed = work.iter_mut().filter(|work| work.stands == Stands::Failed);
+    failed.for_each(|work| {
+        work.stands = Stands::Waiting;
+        work.reason.clear();
+    });
+}
+
 /// Moves the change in hand on by a finished call, when it is one that
 /// moves a line, and takes the next in hand once this one ended.
 pub(crate) fn moved(work: &mut [Work], record: &Record) {

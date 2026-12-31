@@ -8,7 +8,7 @@ use bamboozle_tui::{Call, Manner, View};
 
 use crate::asking;
 use crate::choosing;
-use crate::keys::{AGAIN, BACK, GO_AHEAD, KEYS, LEAVE};
+use crate::keys::{BACK, GO_AHEAD, KEYS, LEAVE};
 use crate::known::Known;
 use crate::progress;
 use crate::sentences;
@@ -76,7 +76,7 @@ impl<'a> Guided<'a> {
     }
 
     /// Shows that the work goes on from here, and answers so.
-    fn working(&self) -> bool {
+    pub(crate) fn working(&self) -> bool {
         self.drawn(|view| {
             view.state = State::Applying;
             view.calls.clear();
@@ -94,6 +94,12 @@ impl<'a> Guided<'a> {
         let page = stage::page(&view, (&stood.trail, &stood.context));
         view.page = page.or(view.page.take());
         (self.show)(&view);
+    }
+
+    /// Keeps this key for what is asked next.
+    pub(crate) fn keeps(&self, key: usize) {
+        let name = KEYS.split_whitespace().nth(key).map(String::from);
+        self.later.borrow_mut().extend(name);
     }
 
     /// The next key: one kept from the time of the work, or one waited for.
@@ -128,6 +134,7 @@ impl Face for Guided<'_> {
     fn announce(&self, hosts: &[String], whose: &str) {
         self.drawn(|view| {
             view.state = State::Looking;
+            view.work.clear();
             view.hosts = hosts.to_vec();
             view.whose = whose.to_string();
         });
@@ -157,12 +164,7 @@ impl Face for Guided<'_> {
         })
     }
     fn retry(&self, reason: &str) -> bool {
-        self.drawn(|view| {
-            view.state = State::Failed;
-            view.failed = vec![(String::new(), reason.to_string())];
-        });
-        self.view.borrow_mut().failed.clear();
-        self.pressed(&[AGAIN, LEAVE]) == AGAIN
+        staging::retry(self, reason)
     }
     fn show(&self, record: &Record) {
         let call = Call {

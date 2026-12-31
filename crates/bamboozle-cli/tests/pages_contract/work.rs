@@ -7,7 +7,7 @@ use bamboozle_cli::Guided;
 use bamboozle_run::{Change, Face, Fate, Outcome, Plan, Record, Refusal, State};
 use bamboozle_tui::{Page, View};
 
-use crate::{makers, names, FETCHED, FIRST, LEAVE, SECOND};
+use crate::{makers, names, pressing, FETCHED, FIRST, LEAVE, SECOND};
 
 const GOING: &str = "Work Suite Going @Work Suite Printer 0.15 nozzle";
 const STAYING: &str = "Work Suite Staying @Work Suite Printer 0.15 nozzle";
@@ -20,10 +20,14 @@ const WROTE: (&str, &str) = ("writer of the work suite", "write");
 /// The keys that open the first manufacturer, approve, go on once Studio is
 /// closed, move down the result, open its records and leave.
 const KEYS: &str = "enter enter enter enter enter down d q";
+/// The keys that approve the plan and try again.
+const TRY_AGAIN: &str = "enter r";
+/// The operation that writes a change, and its port.
+const WRITING: &str = "apply writer";
 /// The places from Home to the page the work was begun from.
 const DEEP: usize = 4;
 
-fn outcome() -> Outcome {
+pub(super) fn outcome() -> Outcome {
     let refusal = Refusal {
         reason: WHY.to_string(),
         way_on: None,
@@ -100,4 +104,27 @@ fn a_result_tells_each_change_and_opens_its_records() {
     assert!(told(&moved, WHY) && told(&moved, AUDIT), "{moved:?}");
     let records = pages.last().map(|page| page.items.len());
     assert_eq!(records, Some(SECOND), "the one call the run made");
+}
+
+// contract: FACE-17
+#[test]
+fn trying_again_what_failed_shows_the_work_again() {
+    let (operation, port) = WRITING.split_once(' ').unwrap_or_default();
+    let refused = Record {
+        port,
+        operation,
+        ..Record::default()
+    };
+    let (again, pages) = pressing(TRY_AGAIN, |face| {
+        face.review(&plan(), Path::new(FOLDER));
+        face.show(&refused);
+        face.show(&refused);
+        face.retry(WHY)
+    });
+
+    let paths: Vec<&[String]> = pages.iter().map(|page| page.path.as_slice()).collect();
+    let working = paths.get(SECOND).copied();
+    assert!(again);
+    assert_eq!(paths.last().copied(), working, "the page of the work");
+    assert_ne!(paths.iter().rev().nth(SECOND).copied(), working);
 }

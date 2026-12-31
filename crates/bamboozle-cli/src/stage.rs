@@ -18,7 +18,7 @@ const STAGES: &[(&[State], &str, Stage)] = &[
     (&[State::WaitingForStudio], "Close Bambu Studio", waiting),
     (&[State::Applying, State::Verifying], "Work", working),
     (
-        &[State::Done, State::PartlyDone, State::Failed, State::Left],
+        &[State::Done, State::PartlyDone, State::Failed],
         "How it went",
         ending,
     ),
@@ -26,7 +26,7 @@ const STAGES: &[(&[State], &str, Stage)] = &[
 const REVIEW_KEYS: &str = "enter go ahead|arrows move|esc back|q quit";
 const WAIT_KEYS: &str = "enter it is closed|q quit";
 const WORK_KEYS: &str = "esc stop the work";
-const RESULT_KEYS: &str = "r try again|d records|arrows move|q quit";
+const RESULT_KEYS: &str = "r try again|d records|arrows move|esc back|q quit";
 const NOTHING_CHANGES: &str = "There is nothing to change.";
 const CHANGES: &str = "What will change";
 const STAYS: &str = "Everything else in Bambu Studio stays as it is.";
@@ -129,7 +129,7 @@ fn working(view: &View) -> Page {
 fn ending(view: &View) -> Page {
     let items = rows(view);
     let over = !view.audit.is_empty();
-    let does = [!over, over, items.len() > usize::from(true), true];
+    let does = [!over, true, items.len() > usize::from(true), true, true];
     let why = view.failed.iter().map(|(_, why)| why.clone());
     Page {
         items,

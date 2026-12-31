@@ -1,6 +1,7 @@
 //! The one place the command's strategies are composed and the run is
 //! called.
 
+use std::cell::RefCell;
 use std::io::{self, Write};
 use std::process::ExitCode;
 use std::time::Instant;
@@ -55,30 +56,42 @@ pub fn guided(asked: &Arguments) -> ExitCode {
 /// Runs on the guided screen in a terminal that can be taken, in plain
 /// lines otherwise or when asked to.
 fn told(asked: &Arguments) -> Outcome {
-    let chosen = chosen(asked);
     let wanted = !asked.plainly() && interactive();
     match wanted.then(Screen::open) {
-        Some(Ok(screen)) => on_screen(asked.has(DRY_RUN), &chosen, &screen),
-        _ => plainly(asked, &chosen),
+        Some(Ok(screen)) => on_screen(asked, &screen),
+        _ => plainly(asked, &chosen(asked)),
     }
 }
 
-/// Composes the guided face over the screen, runs and shows the result.
-fn on_screen(dry: bool, chosen: &Chosen, screen: &Screen) -> Outcome {
-    let (show, key) = (|view: &View| screen.show(view), || screen.key());
+/// How the screen is drawn here: in the marks this terminal has, and saying
+/// that nothing is written when it is a dry run.
+fn manner(dry: bool) -> Manner {
     let (ascii, terminal) = asked(&set);
-    let manner = Manner {
+    Manner {
         marks: Marks::chosen(ascii.as_deref(), terminal.as_deref()),
         dry_run: dry,
         ..Manner::default()
-    };
+    }
+}
+
+/// Composes the guided face over the screen and runs until the person leaves
+/// instead of going back; each run has strategies, and an audit, of its own.
+fn on_screen(asked: &Arguments, screen: &Screen) -> Outcome {
+    let (show, key) = (|view: &View| screen.show(view), || screen.key());
+    let dry = asked.has(DRY_RUN);
+    let strategies = RefCell::new(chosen(asked));
     let now = || screen.waiting();
-    let known = || known(chosen);
+    let known = || known(&strategies.borrow());
     let face = Guided::new(&show, &key).hearing(&now).knowing(&known);
-    let face = face.shown_as(manner);
-    let outcome = ran(&face, dry, chosen);
-    face.result(&outcome);
-    outcome
+    let face = face.shown_as(manner(dry));
+    loop {
+        let outcome = ran(&face, dry, &strategies.borrow());
+        face.result(&outcome);
+        if !face.went_back() {
+            return outcome;
+        }
+        strategies.replace(chosen(asked));
+    }
 }
 
 /// Composes the plain face, runs, shows the result, and answers how it

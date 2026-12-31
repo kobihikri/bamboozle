@@ -22,7 +22,6 @@ const ENDED: &[(State, &str)] = &[
     (State::Done, "All done."),
     (State::PartlyDone, "Some of it was not done."),
     (State::Failed, "This did not work."),
-    (State::Left, "You left before anything was changed."),
 ];
 const DRY: &str = "This was a dry run, so nothing was written.";
 const BAR: usize = 20;

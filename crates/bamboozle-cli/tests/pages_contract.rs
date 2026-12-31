@@ -13,6 +13,8 @@ mod filaments;
 mod installed;
 #[path = "pages_contract/known.rs"]
 mod known;
+#[path = "pages_contract/returns.rs"]
+mod returns;
 #[path = "pages_contract/work.rs"]
 mod work;
 
