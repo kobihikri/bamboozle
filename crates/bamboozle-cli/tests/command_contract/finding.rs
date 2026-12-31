@@ -6,10 +6,11 @@ use std::io;
 use super::screen::{asking, in_terminal, typed, ONCE, WHOLE_RUN};
 use super::{files, scratch, WRITTEN};
 
-/// Start a find, type three letters of the one filament's name, the middle
-/// one a key that means something else when nothing is typed, end the
-/// typing, tick what was found, go on, approve, and leave the result.
-const FIND_AND_INSTALL: &str = "/pro\r \r\rq";
+/// Answer both questions, start a find, type three letters of the one
+/// filament's name, the middle one a key that means something else when
+/// nothing is typed, end the typing, tick what was found, go on, approve,
+/// and leave the result.
+const FIND_AND_INSTALL: &str = "\r\r/pro\r \r\rq";
 
 // contract: CMD-16
 #[test]

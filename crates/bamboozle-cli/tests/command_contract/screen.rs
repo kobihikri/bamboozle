@@ -25,9 +25,10 @@ const SHELL: [&str; 2] = ["/bin/sh", "-c"];
 pub(super) const WHOLE_RUN: &str = r#"stty cols 80 rows 24; "$@"; code=$?; stty -a; exit $code"#;
 /// The same, with the window made smaller a little after the program starts.
 const RESIZED_RUN: &str = r#"stty cols 80 rows 24; (sleep 2; stty cols 64 rows 18 </dev/tty) </dev/null >/dev/null 2>&1 & "$@"; code=$?; stty -a; exit $code"#;
-/// Tick the first filament, go on, approve, and leave the result.
-const INSTALL: &str = " \r\rq";
-/// Leave the choice, then the result.
+/// Answer both questions with the first answer, tick the first filament, go
+/// on, approve, and leave the result.
+const INSTALL: &str = "\r\r \r\rq";
+/// Leave the first question, then the result.
 pub(super) const LEAVE: &str = "qq";
 /// What the terminal is sent when the screen is wiped to be drawn whole,
 /// and when the screen is left.
@@ -35,8 +36,8 @@ const WIPED: &str = "\u{1b}[2J";
 const LEFT_THE_SCREEN: &str = "\u{1b}[?1049l";
 const COOKED: &str = "icanon";
 const RAW: &str = "-icanon";
-/// The word the header carries while the person chooses.
-const CHOOSING: &str = "Choose";
+/// The word the header carries while the person is asked what to do.
+const ASKING_FIRST: &str = "Start";
 /// What the folder of audits is named after the tool.
 const KEPT_IN: &str = "audits";
 pub(super) const ONCE: usize = 1;
@@ -166,7 +167,7 @@ fn a_resize_redraws_the_same_state() -> io::Result<()> {
 
     let again = drew.splitn(TWICE + ONCE, WIPED).last().unwrap_or_default();
     assert!(drew.matches(WIPED).count() >= TWICE, "drawn again: {drew}");
-    assert!(again.contains(CHOOSING), "in the same state: {again}");
+    assert!(again.contains(ASKING_FIRST), "in the same state: {again}");
     assert!(ended, "left well: {drew}");
     assert!(given_back(&drew), "the terminal is given back: {drew}");
     assert_eq!(files(&studio), before);

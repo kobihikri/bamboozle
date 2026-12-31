@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "what_to_do_and_whose_are_one_question_a_screen",
+    "file": "crates/bamboozle-cli/src/asking.rs",
+    "from": "if place != Err(BACK) {",
+    "to": "if place != Err(LEAVE) {"
+  },
+  {
+    "fixture": "a_question_with_one_possible_answer_is_not_a_question_a_screen_is_spent_on",
+    "file": "crates/bamboozle-cli/src/asking.rs",
+    "from": "if last == usize::MIN {",
+    "to": "if last == usize::MAX {"
+  },
+  {
+    "fixture": "going_back_from_the_filaments_opens_on_the_question_before_them",
+    "file": "crates/bamboozle-cli/src/choosing.rs",
+    "from": "BACK => Chosen::Back,",
+    "to": "BACK => Chosen::Left,"
+  }
+]

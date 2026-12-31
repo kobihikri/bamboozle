@@ -1,6 +1,6 @@
 //! How the guided face lets a person tick the filaments they want.
 
-use bamboozle_run::{Offer, State, Tick};
+use bamboozle_run::{Chosen, Offer, State, Tick};
 use bamboozle_tui::{Family, Row, View};
 
 use crate::choice::Choice;
@@ -10,8 +10,9 @@ use crate::face_guided::{Guided, BACK, DOWN, FIND, GO_AHEAD, LEAVE, TICK, UP};
 const HEARD: [usize; 7] = [GO_AHEAD, LEAVE, TICK, DOWN, UP, FIND, BACK];
 
 /// Shows the offers with what is installed already ticked, moves and ticks
-/// by the person's keys, and answers the ticks; none when the person leaves.
-pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> Option<Vec<Tick>> {
+/// by the person's keys, and answers the ticks, or that they went back or
+/// left.
+pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> Chosen {
     let sizes = offers.iter().map(|offer| held(offer, installed));
     let held: Vec<Option<String>> = sizes.collect();
     let mut choice = Choice::over(held.iter().map(Option::is_some).collect());
@@ -22,8 +23,8 @@ pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> O
             choice.typed(place, &letter);
             let found = shown(offers, &choice).first().copied();
             choice.at = found.unwrap_or(choice.at);
-        } else if let Some(goes_ahead) = acted(&mut choice, place, offers) {
-            return goes_ahead.then(|| ticks(offers, &choice.ticked, &held));
+        } else if let Some(key) = acted(&mut choice, place, offers) {
+            return ended(key, || ticks(offers, &choice.ticked, &held));
         }
     }
 }
@@ -39,15 +40,24 @@ fn heard(face: &Guided, typing: bool) -> (Option<usize>, String) {
     }
 }
 
-/// Acts on a key pressed while nothing is typed, and answers whether the
-/// person goes ahead or leaves, when the key is either.
-fn acted(choice: &mut Choice, place: Option<usize>, offers: &[Offer]) -> Option<bool> {
+/// What the key that ended the choice makes of it.
+fn ended(key: usize, ticks: impl FnOnce() -> Vec<Tick>) -> Chosen {
+    match key {
+        GO_AHEAD => Chosen::Ticks(ticks()),
+        BACK => Chosen::Back,
+        _ => Chosen::Left,
+    }
+}
+
+/// Acts on a key pressed while nothing is typed, and answers the key when it
+/// ends the choice: going ahead, leaving, or going back with no find to drop.
+fn acted(choice: &mut Choice, place: Option<usize>, offers: &[Offer]) -> Option<usize> {
     let place = place?;
+    let finding = choice.find.is_some();
     let shown = shown(offers, choice);
     choice.acted(place, &shown);
-    [GO_AHEAD, LEAVE]
-        .contains(&place)
-        .then_some(place == GO_AHEAD)
+    let ends = [GO_AHEAD, LEAVE].contains(&place) || (place == BACK && !finding);
+    ends.then_some(place)
 }
 
 /// The offers that show: all of them, or those whose material holds what

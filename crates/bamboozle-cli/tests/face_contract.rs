@@ -18,6 +18,8 @@ mod choices;
 mod finds;
 #[path = "face_contract/gets.rs"]
 mod gets;
+#[path = "face_contract/questions.rs"]
+mod questions;
 #[path = "face_contract/works.rs"]
 mod works;
 
@@ -153,10 +155,7 @@ fn both_faces_say_the_same_sentences_for_the_same_run() {
 #[test]
 fn plain_lines_never_wait_for_a_key() {
     let say = |_: &str| {};
-    let ticks = vec![Tick {
-        offer: FIRST,
-        nozzle: NOZZLE.to_string(),
-    }];
+    let ticks = vec![ticked(FIRST)];
     let views = RefCell::new(Vec::new());
     let show = |view: &View| views.borrow_mut().push(view.clone());
     let key = || GO_AHEAD.to_string();

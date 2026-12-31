@@ -1,6 +1,6 @@
 //! What the guided face makes of what the run hands it.
 
-use bamboozle_run::{Change, Offer, Record, Refusal, Tick};
+use bamboozle_run::{Change, Chosen, Offer, Record, Refusal, Tick};
 
 use crate::choosing::held;
 
@@ -44,9 +44,12 @@ pub(crate) fn removed(change: &Change) -> Option<String> {
 /// have to be got; nothing when every one is installed already.
 pub(crate) fn fresh(
     offers: &[Offer],
-    ticks: &[Tick],
+    chosen: &Chosen,
     installed: &[String],
 ) -> Option<(usize, usize)> {
+    let Chosen::Ticks(ticks) = chosen else {
+        return None;
+    };
     let new = |tick: &&Tick| held(&offers[tick.offer], installed).is_none();
     let all = ticks.iter().filter(new).count();
     (all > usize::MIN).then_some((usize::MIN, all))

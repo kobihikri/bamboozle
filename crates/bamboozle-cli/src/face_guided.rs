@@ -1,4 +1,4 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::iter;
 use std::path::Path;
@@ -6,6 +6,7 @@ use std::path::Path;
 use bamboozle_run::{Chosen, Face, Maker, Offer, Outcome, Plan, Record, State, Verdict};
 use bamboozle_tui::{Call, Manner, View};
 
+use crate::asking;
 use crate::choosing;
 use crate::seen::{added, arrived, fresh, reason, removed, writes};
 use crate::sentences;
@@ -31,6 +32,8 @@ pub(crate) const UP: usize = 6;
 /// Contract: docs/contracts/face.md
 pub struct Guided<'a> {
     view: RefCell<View>,
+    /// What the person said to do, by its place among what can be done.
+    pub(crate) action: Cell<Option<usize>>,
     /// Every call shown, those the work leaves out of the view included.
     calls: RefCell<Vec<Call>>,
     /// Keys pressed while the work went on, for what is asked next.
@@ -47,6 +50,7 @@ impl<'a> Guided<'a> {
         let calls = RefCell::new(Vec::new());
         Guided {
             view,
+            action: Cell::default(),
             calls,
             later: RefCell::default(),
             show,
@@ -110,7 +114,7 @@ impl<'a> Guided<'a> {
 
 impl Face for Guided<'_> {
     fn ask(&self, makers: &[Maker]) -> Option<Vec<usize>> {
-        Some((usize::MIN..makers.len()).collect())
+        asking::ask(self, makers)
     }
     fn announce(&self, hosts: &[String], whose: &str) {
         self.drawn(|view| {
@@ -120,13 +124,11 @@ impl Face for Guided<'_> {
         });
     }
     fn choose(&self, offers: &[Offer], installed: &[String]) -> Chosen {
-        let Some(ticks) = choosing::choose(self, offers, installed) else {
-            return Chosen::Left;
-        };
-        if let Some(count) = fresh(offers, &ticks, installed) {
+        let chosen = choosing::choose(self, offers, installed);
+        if let Some(count) = fresh(offers, &chosen, installed) {
             self.drawn(|view| view.getting = Some(count));
         }
-        Chosen::Ticks(ticks)
+        chosen
     }
     fn review(&self, plan: &Plan, folder: &Path) -> Verdict {
         self.drawn(|view| {

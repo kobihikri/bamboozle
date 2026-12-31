@@ -1,5 +1,6 @@
 //! What the command is composed from: the strategies of the face port.
 
+mod asking;
 mod choice;
 mod choosing;
 mod face_guided;

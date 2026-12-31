@@ -8,8 +8,8 @@ use crate::{drawn, rows};
 
 const WIDE: u16 = 80;
 const NARROW: u16 = 60;
-const STEP: &str = "Maker 2 of 5";
-const STEP_SHOWN: &str = "Maker · 2 of 5";
+const STEP: &str = "Colour 2 of 9";
+const STEP_SHOWN: &str = "Colour · 2 of 9";
 const QUESTION: &str = "Whose spools shall it be?";
 /// Each answer, and what it means.
 const ANSWERS: [(&str, &str); 2] = [
