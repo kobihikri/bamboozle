@@ -2,8 +2,8 @@
   {
     "fixture": "what_is_installed_stays_ticked_at_its_size_in_both_faces",
     "file": "crates/bamboozle-cli/src/choosing.rs",
-    "from": "tick(place, offer, held[place].clone())",
-    "to": "tick(place, offer, None)"
+    "from": "held.next().map(|(size, _)| size.clone())",
+    "to": "held.next().and(None)"
   },
   {
     "fixture": "what_is_installed_stays_ticked_unless_removed_on_its_own_printer",

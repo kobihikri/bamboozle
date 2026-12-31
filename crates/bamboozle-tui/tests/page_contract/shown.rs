@@ -37,7 +37,7 @@ fn at(cursor: usize) -> View {
         ..shelf()
     };
     View {
-        page: Some(page),
+        page,
         ..View::default()
     }
 }

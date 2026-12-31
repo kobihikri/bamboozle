@@ -18,22 +18,22 @@
     "to": "if false {"
   },
   {
-    "fixture": "the_guided_face_moves_ticks_and_leaves_by_its_keys",
+    "fixture": "a_tick_is_taken_back_by_the_key_that_set_it",
     "file": "crates/bamboozle-cli/src/choice.rs",
-    "from": "self.ticked[self.at] = !self.ticked[self.at];",
-    "to": "self.ticked[self.at] = true;"
+    "from": "*ticked ^= meant && !held;",
+    "to": "*ticked |= meant && !held;"
   },
   {
     "fixture": "the_guided_face_moves_ticks_and_leaves_by_its_keys",
     "file": "crates/bamboozle-cli/src/choosing.rs",
-    "from": ".then_some(place == GO_AHEAD)",
-    "to": ".then_some(true)"
+    "from": "AGAIN => selected(),",
+    "to": "AGAIN | LEAVE => selected(),"
   },
   {
     "fixture": "each_face_asks_to_close_studio_and_to_try_again",
-    "file": "crates/bamboozle-cli/src/face_guided.rs",
-    "from": "self.pressed(&[AGAIN, LEAVE]) == AGAIN",
-    "to": "self.pressed(&[AGAIN, LEAVE]) == LEAVE"
+    "file": "crates/bamboozle-cli/src/staging.rs",
+    "from": "    key == AGAIN\n}",
+    "to": "    key == LEAVE\n}"
   },
   {
     "fixture": "each_face_asks_to_close_studio_and_to_try_again",

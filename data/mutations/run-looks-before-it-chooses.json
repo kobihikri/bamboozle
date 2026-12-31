@@ -2,7 +2,7 @@
   {
     "fixture": "a_run_tells_whose_files_before_asking_for_them_and_reaches_choosing",
     "file": "crates/bamboozle-run/src/look.rs",
-    "from": "ports.face.announce(&vendor.hosts(), &whose);",
+    "from": "ports.face.announce(&contacted, &whose);",
     "to": ""
   }
 ]

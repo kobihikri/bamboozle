@@ -8,7 +8,7 @@
   {
     "fixture": "one_failed_change_does_not_stop_the_others",
     "file": "crates/bamboozle-run/src/apply.rs",
-    "from": "let open: Vec<usize> = (usize::MIN..changes.len()).filter(open).collect();",
-    "to": "let open: Vec<usize> = (usize::MIN..changes.len()).filter(open).take(usize::from(true)).collect();"
+    "from": "(usize::MIN..walk.fates.len()).filter(open).collect();",
+    "to": "(usize::MIN..walk.fates.len()).filter(open).take(usize::from(true)).collect();"
   }
 ]

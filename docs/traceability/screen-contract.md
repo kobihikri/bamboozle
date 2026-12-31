@@ -12,3 +12,8 @@ screen through `bamboozle_tui::draw` alone, onto a frame kept in memory.
 | `screen-applies-and-ends` | SCR-11, SCR-13, SCR-14 | `waiting_for_studio_says_what_to_do`, `the_result_shows_counts_failures_and_the_audit_path`, `the_audit_lines_open_behind_one_key` | `12 passed; 1 failed` while Applying drew no record | the checking-again line emptied; the figures no longer at the right edge; failed changes counted as done; the records shown unasked: each test fails |
 | `screen-follows-the-window` | SCR-15, SCR-16, SCR-17 | `every_state_fits_three_window_sizes_without_cutting_a_word`, `narrowing_collapses_the_helper_the_changes_the_margin_then_the_sizes`, `a_window_too_small_asks_for_a_larger_one` | `16 passed; 3 failed` while the screen ignored the window | the column no longer capped; the collapses one step late; a short window not refused: each test fails |
 | `screen-needs-no-colour` | SCR-18, SCR-19, SCR-20, GLY-1, GLY-2 | `a_frame_stripped_of_colour_says_the_same`, `each_mark_has_a_unicode_form_of_width_one_and_an_ascii_twin`, `the_ascii_set_is_chosen_by_the_environment`, `with_the_ascii_marks_no_cell_is_outside_ascii`, `under_a_dry_run_every_state_says_so` | `19 passed; 1 failed` while no cell had a colour | colour kept when the run goes without; a twin outside ASCII; a dumb terminal given Unicode; the rule written by the screen itself; the dry run left unsaid: each test fails |
+
+Since 2026-12-31 the program shows pages alone. The step `only-pages-are-drawn`
+retired the clauses SCR-1 to SCR-17 and SCR-22 to SCR-32 with the drawing they
+held, and the rows above are their record. SCR-18 to SCR-21 stand, held on
+pages; the rest of what a page shows is `docs/contracts/pages.md`.

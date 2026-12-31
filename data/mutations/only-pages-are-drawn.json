@@ -1,0 +1,32 @@
+[
+  {
+    "fixture": "the_last_row_tells_how_far_the_work_is",
+    "file": "crates/bamboozle-cli/src/told.rs",
+    "from": "format!(\"{full}{rest} {tried} of {planned}\")",
+    "to": "format!(\"{full}{rest} {planned} of {tried}\")"
+  },
+  {
+    "fixture": "the_last_row_tells_how_far_the_work_is",
+    "file": "crates/bamboozle-cli/src/stage.rs",
+    "from": "cursor: busy(view).unwrap_or(row).min(last),",
+    "to": "cursor: row.min(last),"
+  },
+  {
+    "fixture": "the_result_of_a_dry_run_says_nothing_was_written",
+    "file": "crates/bamboozle-cli/src/told.rs",
+    "from": "how.filter(|_| view.manner.dry_run)",
+    "to": "how.filter(|_| !view.manner.dry_run)"
+  },
+  {
+    "fixture": "both_faces_say_the_same_sentences_for_the_same_run",
+    "file": "crates/bamboozle-cli/src/stage.rs",
+    "from": "(!view.hosts.is_empty()).then(",
+    "to": "(view.hosts.is_empty()).then("
+  },
+  {
+    "fixture": "the_guided_result_shows_every_record_when_asked_and_the_summary_again",
+    "file": "crates/bamboozle-cli/src/told.rs",
+    "from": "view.details.then_some(UNTOUCHED)",
+    "to": "(!view.details).then_some(UNTOUCHED)"
+  }
+]

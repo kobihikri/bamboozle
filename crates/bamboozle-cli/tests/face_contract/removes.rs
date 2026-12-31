@@ -3,8 +3,8 @@
 use std::cell::RefCell;
 
 use bamboozle_cli::Guided;
-use bamboozle_run::{Chosen, Face, Maker};
-use bamboozle_tui::View;
+use bamboozle_run::{Chosen, Face, Maker, Mark};
+use bamboozle_tui::{Item, View};
 
 use crate::{offers, ticked, ADDED, FIRST, HOST, LEAVE, SECOND};
 
@@ -29,14 +29,21 @@ fn chose(keys: &str) -> (Chosen, Vec<View>) {
     face.ask(&[Maker { name, brought }]);
     let chosen = face.choose(&offers(), &[ADDED.to_string()]);
     let mut views = views.take();
-    views.retain(|view| !view.families.is_empty());
+    views.retain(|view| view.page.items.iter().any(|item| item.mark.is_some()));
     (chosen, views)
 }
 
-/// Of each row listed, whether it is installed and whether it is ticked.
-fn listed(view: &View) -> Vec<(bool, Option<bool>)> {
-    let rows = view.families.iter().flat_map(|family| family.rows.iter());
-    rows.map(|row| (row.installed, row.ticked)).collect()
+/// Of each filament listed, whether its row says something of it, and
+/// whether it is ticked.
+fn listed(view: &View) -> Vec<(bool, bool)> {
+    let rows = view.page.items.iter().filter(|item| !item.heading);
+    let of = |item: &Item| (!item.note.is_empty(), item.mark == Some(Mark::Ticked));
+    rows.map(of).collect()
+}
+
+/// Whether the page of a view is of the manufacturer's filaments.
+fn of_the_maker(view: &View) -> bool {
+    view.page.path.last().is_some_and(|place| place == HOST)
 }
 
 // contract: FACE-23
@@ -44,14 +51,10 @@ fn listed(view: &View) -> Vec<(bool, Option<bool>)> {
 fn adding_never_removes_what_is_installed() {
     let (chosen, views) = chose(ADD);
 
-    let there = views
-        .iter()
-        .all(|view| listed(view)[FIRST] == (true, Some(true)));
+    let there = views.iter().all(|view| listed(view)[FIRST] == (true, true));
     assert_eq!(chosen, Chosen::Ticks(vec![ticked(FIRST), ticked(SECOND)]));
     assert!(there, "shown as there, whatever is pressed");
-    assert!(views
-        .iter()
-        .all(|view| view.vendor == HOST && !view.removing));
+    assert!(views.iter().all(of_the_maker));
 }
 
 // contract: FACE-23
@@ -61,8 +64,8 @@ fn removing_lists_only_what_is_installed() {
     let (removed, views) = chose(REMOVE_ONE);
 
     let opening = views.first().map(listed);
-    assert_eq!(opening, Some(vec![(true, Some(false))]), "none ticked");
+    assert_eq!(opening, Some(vec![(true, false)]), "none ticked");
     assert_eq!(kept, Chosen::Gone(Vec::new()));
     assert_eq!(removed, Chosen::Gone(vec![ADDED.to_string()]));
-    assert!(views.iter().all(|view| view.removing));
+    assert!(!views.iter().any(of_the_maker));
 }

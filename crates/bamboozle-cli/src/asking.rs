@@ -34,7 +34,7 @@ pub(crate) fn ask(face: &Guided, makers: &[Maker]) -> Option<Vec<usize>> {
     };
     face.stood.replace(stood);
     let errand = errand?;
-    about(face, &errand, makers);
+    about(face, &errand);
     Some(errand.makers)
 }
 
@@ -42,11 +42,11 @@ pub(crate) fn ask(face: &Guided, makers: &[Maker]) -> Option<Vec<usize>> {
 pub(crate) fn shown(face: &Guided, (state, page): (State, Page), known: &Known) {
     face.drawn(|view| {
         view.state = state;
-        view.page = Some(Page {
+        view.page = Page {
             context: context(known, view.manner.marks.mark(Mark::Dot)),
             manner: view.manner,
             ..page
-        });
+        };
     });
 }
 
@@ -56,15 +56,10 @@ fn ended(key: usize, errand: Option<Errand>) -> Option<Option<Errand>> {
     ends.then_some(errand)
 }
 
-/// Leaves the pages to go about this, naming the vendor it is with when
-/// filaments are to be added.
-fn about(face: &Guided, errand: &Errand, makers: &[Maker]) {
+/// Leaves the pages to go about this, remembering the way to it.
+fn about(face: &Guided, errand: &Errand) {
     face.removing.set(errand.removing);
-    let named = errand.makers.iter().filter(|_| !errand.removing);
-    let named = named.map(|place| makers[*place].name.clone());
-    let mut view = face.view.borrow_mut();
-    view.vendor = named.collect();
-    let left = view.page.clone().unwrap_or_default();
+    let left = face.view.borrow().page.clone();
     let under = left.items.get(left.cursor).map(|item| item.name.clone());
     let trail = left.path.into_iter().chain(under);
     let mut stood = face.stood.borrow_mut();

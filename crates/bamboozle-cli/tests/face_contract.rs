@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use bamboozle_cli::{Flags, Guided, Plain};
 use bamboozle_run::{Change, Chosen, Face, Fate, Offer, Outcome, Plan, Preset, Record, Refusal};
 use bamboozle_run::{State, Tick, Verdict};
-use bamboozle_tui::View;
+use bamboozle_tui::{Item, View};
 
 #[path = "face_contract/asks.rs"]
 mod asks;
@@ -113,17 +113,31 @@ fn offers() -> Vec<Offer> {
     vec![offer(WANTED), offer("Gloss")]
 }
 
-/// Every sentence a view carries that is the run's own, not the screen's.
+/// Everything the page of a view tells: its rows, its details, and what it
+/// says when it has no row.
 fn sentences(view: &View) -> Vec<String> {
-    let calls = view.calls.iter().map(|call| call.says.clone());
-    let failed = view.failed.iter().map(|(_, why)| why.clone());
-    let failed = failed.chain(view.work.iter().map(|work| work.reason.clone()));
-    let own = [&view.whose, &view.folder, &view.audit].map(String::clone);
-    let listed = [&view.hosts, &view.adds, &view.removes].map(Vec::clone);
-    let mut all: Vec<String> = listed.concat();
-    all.extend(calls.chain(failed).chain(own));
-    all.retain(|sentence| !sentence.is_empty());
+    let page = &view.page;
+    let rows = page.items.iter().map(|item| item.name.clone());
+    let told = page.details.iter().map(|(_, what)| what.clone());
+    let mut all: Vec<String> = rows.chain(told).collect();
+    all.push(page.empty.clone());
     all
+}
+
+/// The row under the cursor of the page of a view.
+fn under(view: &View) -> &Item {
+    &view.page.items[view.page.cursor]
+}
+
+/// A filament's own name, without the printer it is for.
+fn own(name: &str) -> &str {
+    name.split('@').next().unwrap_or(name).trim()
+}
+
+/// Those of these sentences that nothing said holds.
+fn unsaid<'a>(expected: &[&'a str], said: &[String]) -> Vec<&'a str> {
+    let has = |one: &&&str| said.iter().any(|said| said.contains(**one));
+    expected.iter().filter(|one| !has(one)).copied().collect()
 }
 
 // contract: FACE-1, FACE-3, FACE-4, FACE-5, FACE-6
@@ -140,12 +154,13 @@ fn both_faces_say_the_same_sentences_for_the_same_run() {
 
     let (lines, views) = (lines.borrow(), views.borrow());
     let shown: Vec<String> = views.iter().flat_map(sentences).collect();
-    let expected = [HOST, WHOSE, ADDED, REMOVED, FOLDER, WHY, AUDIT];
-    let unsaid = |sentence: &&String| !lines.iter().any(|line| line.contains(sentence.as_str()));
-    assert_eq!(shown.iter().filter(unsaid).count(), usize::MIN);
-    assert!(expected
-        .iter()
-        .all(|one| shown.iter().any(|said| said == one)));
+    let calls = views.iter().flat_map(|view| view.calls.iter());
+    let calls: Vec<&str> = calls.map(|call| call.says.as_str()).collect();
+    let expected = [HOST, WHOSE, own(ADDED), own(REMOVED), FOLDER, WHY, AUDIT];
+    assert_eq!(unsaid(&expected, &lines), Vec::<&str>::new());
+    assert_eq!(unsaid(&expected, &shown), Vec::<&str>::new());
+    assert!(!calls.is_empty() && unsaid(&calls, &lines).is_empty());
+    assert!(unsaid(&calls, &shown).is_empty());
     assert_eq!((plainly, guided), (Verdict::Approved, Verdict::Approved));
     assert!(lines.iter().any(|line| line.contains(&BYTES.to_string())));
 }

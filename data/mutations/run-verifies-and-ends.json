@@ -1,6 +1,6 @@
 [
   {
-    "fixture": "a_run_with_every_port_answering_visits_the_seven_states_in_order",
+    "fixture": "a_run_with_every_port_answering_visits_the_states_in_order",
     "file": "crates/bamboozle-run/src/verify.rs",
     "from": "written.filter(|place| !found(place)).collect()",
     "to": "written.filter(|place| found(place)).collect()"

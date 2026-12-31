@@ -9,9 +9,8 @@ use std::io::{self, Write};
 use ratatui::backend::{Backend, ClearType, CrosstermBackend};
 use ratatui::layout::Rect;
 use ratatui::widgets::ListState;
-use ratatui::{Frame, Terminal, TerminalOptions, Viewport};
+use ratatui::{Terminal, TerminalOptions, Viewport};
 
-use crate::draw::draw;
 use crate::draw_page::draw_page;
 use crate::shared::Shared;
 use crate::view::View;
@@ -37,14 +36,6 @@ fn laid_out<W: Write>(
     Terminal::with_options(backend, TerminalOptions { viewport })
 }
 
-/// Draws the page a view holds, or the state it stands in when it holds none.
-fn pictured(view: &View, list: &mut ListState, frame: &mut Frame) {
-    match &view.page {
-        Some(page) => draw_page(page, list, frame),
-        None => draw(view, frame),
-    }
-}
-
 impl<W: Write> Canvas<W> {
     /// The screen on the terminal this writer reaches.
     pub fn on(out: W) -> io::Result<Self> {
@@ -68,7 +59,9 @@ impl<W: Write> Canvas<W> {
             self.laid = area;
         }
         let list = &mut self.list;
-        let drawn = self.terminal.draw(|frame| pictured(view, list, frame));
+        let drawn = self
+            .terminal
+            .draw(|frame| draw_page(&view.page, list, frame));
         drawn.map(drop)
     }
 }

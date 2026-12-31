@@ -5,7 +5,6 @@ use bamboozle_run::{Chosen, Offer, State, Tick};
 use crate::asking::shown;
 use crate::choice::Choice;
 use crate::face_guided::Guided;
-use crate::families::paint;
 use crate::installed::{by_printer, read};
 use crate::keys::{AGAIN, BACK, DOWN, FIND, GO_AHEAD, LEAVE, TICK, UP};
 use crate::shelf::page;
@@ -35,7 +34,6 @@ fn selecting(face: &Guided, offers: &[Offer], installed: &[String]) -> (usize, C
     let mut choice = Choice::over(there.collect(), face.removing.get());
     let known = (face.known)();
     let key = loop {
-        paint(&mut face.view.borrow_mut(), offers, &choice);
         let page = page(face, offers, (&choice, &listed(offers, &choice)));
         shown(face, (State::Choosing, page), &known);
         if let Some(key) = answered(face, &mut choice, offers) {

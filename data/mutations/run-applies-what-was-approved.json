@@ -8,8 +8,8 @@
   {
     "fixture": "the_writer_is_called_only_for_changes_the_face_approved",
     "file": "crates/bamboozle-run/src/apply.rs",
-    "from": "let open: Vec<usize> = (usize::MIN..changes.len()).filter(open).collect();",
-    "to": "let open: Vec<usize> = (usize::MIN..changes.len()).rev().filter(open).collect();"
+    "from": "(usize::MIN..walk.fates.len()).filter(open).collect();",
+    "to": "(usize::MIN..walk.fates.len()).rev().filter(open).collect();"
   },
   {
     "fixture": "an_empty_plan_is_never_applied",

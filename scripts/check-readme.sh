@@ -73,7 +73,18 @@ for gone in 'catalogue list' 'catalogue choose' 'bamboozle import' 'bamboozle ve
 done
 echo "check-readme: green, 4 films under their use cases and every flag told"
 
-# With --asked: the films show the flow that asks what to do first.
-[ "${1:-}" = --asked ] || exit 0
-grep -q "What shall we do today?" README.md ||
-  { echo "check-readme: no film is said to open on what to do" >&2; exit 1; }
+# With --pages: the README tells the places a person goes through and no longer
+# the questions they replaced, and every film was taken since they stand.
+[ "${1:-}" = --pages ] || exit 0
+PAGES_STAND=1798725000
+for gone in "What shall we do today?" "Add filaments" "Remove filaments" "Use a file I downloaded"; do
+  ! grep -qF -- "$gone" "$README" || fail "the README still tells of \"$gone\", which no page asks"
+done
+for place in Home Filaments Import Installed Printers History; do
+  grep -qF -- "**$place**" "$README" || fail "the README does not name the place $place"
+done
+for film in demo-filament-import demo-esun-import demo-bring-a-file demo-dry-run; do
+  jq -e -s --argjson since "$PAGES_STAND" "all(.[]; (.time | tonumber) > \$since)" "docs/demo/$film.audit.jsonl" > /dev/null ||
+    fail "the film $film was taken before the pages stood"
+done
+echo "check-readme: green, the README and its films show the pages"

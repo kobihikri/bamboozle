@@ -15,6 +15,9 @@ const SHOWN: usize = 2;
 /// means nothing, puts the records away, and leaves.
 const RECORDS_AND_BACK: &str = "d tab d q";
 
+/// What the records say was not touched.
+const SPARED: &str = "every other preset";
+
 // contract: FACE-8, FACE-9
 #[test]
 fn each_face_asks_to_close_studio_and_to_try_again() {
@@ -70,9 +73,9 @@ fn the_guided_result_shows_every_record_when_asked_and_the_summary_again() {
     Guided::new(&show, &key).result(&outcome());
 
     let views = views.borrow();
-    let asked: Vec<bool> = views.iter().map(|view| view.details).collect();
+    let spared = |view: &View| sentences(view).iter().any(|said| said.contains(SPARED));
+    let asked: Vec<bool> = views.iter().map(spared).collect();
     assert_eq!(asked, [false, true, false]);
-    assert!(views.iter().all(|view| !view.untouched.is_empty()));
 }
 
 // contract: FACE-20

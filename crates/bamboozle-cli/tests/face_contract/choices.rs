@@ -8,7 +8,7 @@ use bamboozle_cli::{Flags, Guided, Plain};
 use bamboozle_run::{Chosen, Face, Offer, Tick};
 use bamboozle_tui::View;
 
-use crate::{asking, offers, ticked, ADDED, AGAIN, FIRST, LEAVE, NOZZLE, SECOND};
+use crate::{asking, offers, ticked, under, ADDED, AGAIN, FIRST, LEAVE, NOZZLE, SECOND};
 
 /// Another family, or another printer, than the suite's offers name.
 const ELSEWHERE: &str = "Another face suite shelf";
@@ -21,6 +21,9 @@ const DRAWN: usize = 3;
 const WIDE: &str = "0.65 mm";
 /// The keys of a person who ticks the second filament and goes back up.
 const MOVES: &str = "space down space up r";
+/// The keys of a person who ticks the first filament, takes the tick back
+/// and goes on.
+const TAKEN_BACK: &str = "space space r";
 
 // contract: FACE-10
 #[test]
@@ -36,7 +39,10 @@ fn the_cursor_crosses_families_and_a_key_that_means_nothing_is_passed_over() {
 
     let views = views.borrow();
     assert_eq!(chosen, Chosen::Ticks(vec![ticked(SECOND)]));
-    assert_eq!(views.last().map(|view| view.cursor), Some((SECOND, FIRST)));
+    assert!(views
+        .last()
+        .is_some_and(|last| under(last).name == under(&views[SECOND]).name));
+    assert_ne!(under(&views[FIRST]).name, under(&views[SECOND]).name);
     assert_eq!(
         views.len(),
         DRAWN,
@@ -138,14 +144,26 @@ fn the_guided_face_moves_ticks_and_leaves_by_its_keys() {
     let left = Guided::new(&show, &key).choose(&offers(), &installed);
 
     let views = views.borrow();
-    let rows = |view: &View| view.families[FIRST].rows.clone();
-    let opening: Vec<bool> = rows(&views[FIRST])
-        .iter()
-        .map(|row| row.installed)
-        .collect();
+    let rows = views[FIRST].page.items.iter().filter(|item| !item.heading);
+    let opening: Vec<bool> = rows.map(|item| !item.note.is_empty()).collect();
+    let names: Vec<&str> = views.iter().map(|view| under(view).name.as_str()).collect();
+    let materials: Vec<String> = offers().into_iter().map(|offer| offer.material).collect();
+    let [first, second] = [&materials[FIRST], &materials[SECOND]];
     assert_eq!(both, Chosen::Ticks(vec![ticked(FIRST), ticked(SECOND)]));
     assert_eq!(left, Chosen::Left);
     assert_eq!(opening, [true, false]);
-    assert!(views.iter().any(|view| view.cursor == (FIRST, SECOND)));
-    assert_eq!(views.last().map(|view| view.cursor), Some((FIRST, FIRST)));
+    assert!(names.contains(&second.as_str()));
+    assert_eq!(names.last(), Some(&first.as_str()));
+}
+
+// contract: FACE-2
+#[test]
+fn a_tick_is_taken_back_by_the_key_that_set_it() {
+    let show = |_: &View| {};
+    let keys = RefCell::new(TAKEN_BACK.split_whitespace().collect::<VecDeque<_>>());
+    let key = || keys.borrow_mut().pop_front().unwrap_or(LEAVE).to_string();
+
+    let chosen = Guided::new(&show, &key).choose(&offers(), &[]);
+
+    assert_eq!(chosen, Chosen::Ticks(Vec::new()));
 }

@@ -23,7 +23,7 @@ const KEYS: &str = "enter enter enter enter enter down d q";
 /// The keys that approve the plan and try again.
 const TRY_AGAIN: &str = "enter r";
 /// The operation that writes a change, and its port.
-const WRITING: &str = "apply writer";
+pub(super) const WRITING: &str = "apply writer";
 /// The places from Home to the page the work was begun from.
 const DEEP: usize = 4;
 
@@ -43,7 +43,7 @@ pub(super) fn outcome() -> Outcome {
     }
 }
 
-fn plan() -> Plan {
+pub(super) fn plan() -> Plan {
     let changes = [GOING, STAYING].map(|name| Change::Remove(name.to_string()));
     Plan {
         changes: changes.to_vec(),
@@ -82,8 +82,7 @@ fn told(page: &Page, wanted: &str) -> bool {
 fn the_review_and_the_work_are_pages() {
     let views = worked();
 
-    let pages: Vec<Page> = views.iter().filter_map(|view| view.page.clone()).collect();
-    assert_eq!(pages.len(), views.len(), "every view is a page");
+    let pages: Vec<Page> = views.iter().map(|view| view.page.clone()).collect();
     let begun = |page: &Page| page.path.get(DEEP - SECOND).map(String::as_str) == Some(FETCHED);
     assert!(pages
         .iter()
@@ -96,7 +95,7 @@ fn the_review_and_the_work_are_pages() {
 // contract: PAG-10
 #[test]
 fn a_result_tells_each_change_and_opens_its_records() {
-    let pages: Vec<Page> = worked().into_iter().filter_map(|view| view.page).collect();
+    let pages: Vec<Page> = worked().into_iter().map(|view| view.page).collect();
 
     let moved = pages.iter().rfind(|page| names(page) == BOTH);
     let moved = moved.cloned().unwrap_or_default();

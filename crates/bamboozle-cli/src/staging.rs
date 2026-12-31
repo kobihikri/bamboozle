@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use bamboozle_run::{Glyphs, Mark, Outcome, Plan, State};
-use bamboozle_tui::{Call, Stands, View};
+use bamboozle_tui::{Call, Stands, View, Work};
 
 use crate::choice::stepped;
 use crate::face_guided::Guided;
@@ -23,11 +23,8 @@ pub(crate) fn pressed(face: &Guided, known: &[usize]) -> usize {
             return key;
         }
         face.drawn(|view| {
-            let rows = view
-                .page
-                .as_ref()
-                .map_or(usize::MIN, |page| page.items.len());
-            view.cursor.1 = stepped(view.cursor.1, rows, key);
+            let rows = view.page.items.len();
+            view.cursor = stepped(view.cursor, rows, key);
         });
     }
 }
@@ -107,15 +104,15 @@ fn closed(face: &Guided) -> usize {
     }
 }
 
-/// Puts what the run left in the view.
+/// Puts what the run left in the view, the cursor on the first that failed.
 fn ended(view: &mut View, (calls, outcome): (Vec<Call>, &Outcome)) {
     view.state = outcome.ended;
-    view.cursor = Default::default();
     view.calls = calls;
     view.work = progress::settled(&view.work, outcome);
+    let failed = |work: &Work| work.stands == Stands::Failed;
+    view.cursor = view.work.iter().position(failed).unwrap_or_default();
     view.failed = progress::beside(outcome);
     view.audit = sentences::audit(outcome);
-    view.untouched = sentences::UNTOUCHED.to_string();
 }
 
 /// Turns from the changes to the records, or back.

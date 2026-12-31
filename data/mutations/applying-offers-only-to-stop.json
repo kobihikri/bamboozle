@@ -1,8 +1,0 @@
-[
-  {
-    "fixture": "applying_offers_to_stop_and_nothing_else",
-    "file": "crates/bamboozle-tui/src/chrome.rs",
-    "from": "UPDATING, &[\"esc stop\"]",
-    "to": "UPDATING, &[DETAILS, \"esc stop\"]"
-  }
-]

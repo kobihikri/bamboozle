@@ -4,6 +4,8 @@
 use bamboozle_run::{Glyphs, Mark, State};
 use bamboozle_tui::{Manner, Stands, View, Work};
 
+use crate::sentences::UNTOUCHED;
+
 /// The word and the mark of each way a change stands, in that order, and
 /// last the word of a change made by removing.
 const WORDS: &str = "waiting|getting its file|writing|added|failed|not tried|removed";
@@ -77,7 +79,7 @@ pub(crate) fn sized(bytes: u64) -> String {
 }
 
 /// What the details say: the change in this row, then how the run ended and
-/// where its audit is, once it has.
+/// where its audit is, once it has; and with the records, what it spared.
 pub(crate) fn details(view: &View, row: Option<usize>) -> Vec<(String, String)> {
     let work = row.and_then(|row| view.work.get(row));
     let change = work.map(|work| change(work, view.manner));
@@ -90,6 +92,8 @@ pub(crate) fn details(view: &View, row: Option<usize>) -> Vec<(String, String)> 
     told.extend(beside.map(|(name, why)| line((name, why))));
     let audit = Some(view.audit.as_str()).filter(|audit| !audit.is_empty());
     told.extend(audit.map(|audit| line(("Kept in", audit))));
+    let spared = view.details.then_some(UNTOUCHED);
+    told.extend(spared.map(|spared| line(("Not touched", spared))));
     told
 }
 

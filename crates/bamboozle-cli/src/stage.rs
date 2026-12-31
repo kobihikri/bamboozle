@@ -6,6 +6,7 @@ use bamboozle_run::{Glyphs, Mark, State};
 use bamboozle_tui::{Call, Item, Page, Stands, View, Work};
 
 use crate::keys::named;
+use crate::sentences::contacting;
 use crate::told::{bar, counts, details, sized, word};
 
 /// What one state shows, but for its frame.
@@ -42,7 +43,7 @@ pub(crate) fn page(view: &View, (trail, context): (&[String], &str)) -> Option<P
         .iter()
         .find(|(states, ..)| states.contains(&view.state))?;
     let shown = stage(view);
-    let (_, row) = view.cursor;
+    let row = view.cursor;
     let last = shown.items.len().saturating_sub(usize::from(true));
     let here = [name.to_string()];
     Some(Page {
@@ -65,7 +66,8 @@ fn busy(view: &View) -> Option<usize> {
 /// Whose files are being had, and from where.
 fn looking(view: &View) -> Page {
     let calls = view.calls.last().map(|call| call.says.clone());
-    let said = [Some(view.whose.clone()), calls];
+    let hosts = (!view.hosts.is_empty()).then(|| contacting(&view.hosts));
+    let said = [hosts, Some(view.whose.clone()), calls];
     let said: Vec<String> = said.into_iter().flatten().collect();
     Page {
         empty: said.join(" "),
@@ -134,7 +136,7 @@ fn ending(view: &View) -> Page {
     Page {
         items,
         empty: why.collect::<Vec<String>>().join(" "),
-        details: details(view, (!view.details).then_some(view.cursor.1)),
+        details: details(view, (!view.details).then_some(view.cursor)),
         status: counts(view),
         keys: named(RESULT_KEYS, &does),
         ..Page::default()

@@ -18,12 +18,6 @@
     "to": "drop(file);"
   },
   {
-    "fixture": "installed_is_asked_of_every_manufacturer",
-    "file": "crates/bamboozle-cli/src/home.rs",
-    "from": "makers: (usize::MIN..makers.len()).collect(),",
-    "to": "makers: (usize::MIN..usize::from(true)).collect(),"
-  },
-  {
     "fixture": "going_back_from_the_filaments_opens_where_the_person_was",
     "file": "crates/bamboozle-cli/src/asking.rs",
     "from": "face.stood.replace(stood);",

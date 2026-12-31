@@ -13,3 +13,8 @@ The owner's words, verbatim:
 Recorded by the assistant at the owner's request. The words approve going on
 with the plan; they do not say the owner read every drawing. A screen that
 changes afterwards changes the page's digest, and the check then asks again.
+
+Since 2026-12-31 the program no longer draws these screens. The owner approved
+the pages (Home, area, action, manufacturer, filament, nozzle size) in their
+place, and the code that printed this page is gone; the page is kept as what
+was approved then.

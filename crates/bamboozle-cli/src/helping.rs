@@ -13,7 +13,7 @@ const GAP: char = ' ';
 /// Shows the keys of the page now shown, until any key is pressed, and then
 /// that page again.
 pub(crate) fn help(face: &Guided) {
-    let page = face.view.borrow().page.clone().unwrap_or_default();
+    let page = face.view.borrow().page.clone();
     face.turned(&listing(&page));
     face.waited();
     face.turned(&page);

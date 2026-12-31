@@ -19,8 +19,8 @@
   },
   {
     "fixture": "a_page_names_only_the_keys_that_do_something_on_it",
-    "file": "crates/bamboozle-cli/src/asking.rs",
-    "from": "named.filter(|(_, does)| *does)",
-    "to": "named.filter(|(_, does)| *does || !does)"
+    "file": "crates/bamboozle-cli/src/keys.rs",
+    "from": "named.filter(|(_, does)| **does);",
+    "to": "named.filter(|(_, does)| **does || !**does);"
   }
 ]

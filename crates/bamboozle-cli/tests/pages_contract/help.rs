@@ -73,12 +73,12 @@ fn help_names_every_key() {
 #[test]
 fn a_question_mark_typed_in_a_find_is_a_letter() {
     let views = RefCell::new(Vec::new());
-    let show = |view: &View| views.borrow_mut().push(view.find.clone());
+    let show = |view: &View| views.borrow_mut().push(view.page.status.clone());
     let ends = END_AND_LEAVE.split_whitespace().cycle();
     let keys = RefCell::new(FIND.split_whitespace().chain(ends));
     let key = || keys.borrow_mut().next().unwrap_or_default().to_string();
     let left = Guided::new(&show, &key).choose(&offers(), &[]);
 
     assert_eq!(left, Chosen::Left);
-    assert!(views.borrow().contains(&Some(HELP.to_string())));
+    assert!(views.borrow().iter().any(|said| said.ends_with(HELP)));
 }

@@ -4,10 +4,9 @@ use std::cell::RefCell;
 use std::io::{self, Write};
 use std::rc::Rc;
 
-use bamboozle_run::State;
-use bamboozle_tui::{Canvas, View};
+use bamboozle_tui::{Canvas, Manner, View};
 
-use super::{drawn, rows};
+use super::{page, NAME};
 
 /// The usual window, and a smaller one.
 const SIZES: [(u16, u16); 2] = [(80, 24), (64, 18)];
@@ -15,15 +14,12 @@ const SIZES: [(u16, u16); 2] = [(80, 24), (64, 18)];
 /// The end of the sequence that wipes a whole terminal.
 const SWEEP: &str = "[2J";
 
-/// What every screen opens with: the first word of the usual drawing.
-fn wordmark() -> String {
-    let header = rows(&drawn(&View::at(State::Choosing))).into_iter().next();
-    let header = header.unwrap_or_default();
-    header
-        .split_whitespace()
-        .next()
-        .unwrap_or_default()
-        .to_string()
+/// The page of the suite as a view.
+fn view() -> View {
+    View {
+        page: page(Manner::default()),
+        ..View::default()
+    }
 }
 
 /// A terminal's writer that keeps what it was sent.
@@ -46,9 +42,9 @@ impl Sent {
         let sent = std::mem::take(&mut *self.0.borrow_mut());
         String::from_utf8_lossy(&sent).into_owned()
     }
-    /// Whether what was sent since the last look carries the wordmark.
+    /// Whether what was sent since the last look carries the page.
     fn whole(&self) -> bool {
-        self.text().contains(&wordmark())
+        self.text().contains(NAME)
     }
     /// How often the whole terminal was wiped since the last look.
     fn wipes(&self) -> usize {
@@ -59,7 +55,7 @@ impl Sent {
 // contract: SCR-21
 #[test]
 fn a_view_shown_on_a_terminal_is_sent_whole_and_again_at_a_new_size() -> io::Result<()> {
-    let (sent, view) = (Sent::default(), View::at(State::Choosing));
+    let (sent, view) = (Sent::default(), view());
     let [usual, smaller] = SIZES;
     let mut canvas = Canvas::on(sent.clone())?;
     let mut shown = |size| canvas.show(&view, size).map(|()| sent.whole());
@@ -74,7 +70,7 @@ fn a_view_shown_on_a_terminal_is_sent_whole_and_again_at_a_new_size() -> io::Res
 // contract: SCR-21
 #[test]
 fn each_new_size_wipes_the_terminal_in_one_sweep() -> io::Result<()> {
-    let (sent, view) = (Sent::default(), View::at(State::Choosing));
+    let (sent, view) = (Sent::default(), view());
     let [usual, smaller] = SIZES;
     let mut canvas = Canvas::on(sent.clone())?;
     let mut wiped = |size| {

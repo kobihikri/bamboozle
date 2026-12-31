@@ -14,7 +14,6 @@ bamboozle-run facade PastRun
 bamboozle-run facade Face
 bamboozle-run facade Clock
 bamboozle-run facade Glyphs
-bamboozle-tui facade draw
 bamboozle-tui facade draw_page
 bamboozle-tui facade Page
 bamboozle-tui facade Item
@@ -48,12 +47,9 @@ bamboozle-run facade Ports
 bamboozle-tui facade View
 bamboozle-tui facade Work
 bamboozle-tui facade Stands
-bamboozle-tui facade Asked
 bamboozle-run facade Task
 bamboozle-run facade Fate
 bamboozle-tui facade Call
-bamboozle-tui facade Family
-bamboozle-tui facade Row
 bamboozle-tui facade Marks
 bamboozle-tui facade Manner
 bamboozle-cli facade Guided

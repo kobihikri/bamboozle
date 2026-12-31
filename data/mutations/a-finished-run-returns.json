@@ -20,8 +20,8 @@
   {
     "fixture": "what_the_run_finds_before_it_looks_keeps_the_page",
     "file": "crates/bamboozle-cli/src/asking.rs",
-    "from": "view.page.clone().unwrap_or_default()",
-    "to": "view.page.take().unwrap_or_default()"
+    "from": "let left = face.view.borrow().page.clone();",
+    "to": "let left = face.view.take().page;"
   },
   {
     "fixture": "trying_again_what_failed_shows_the_work_again",

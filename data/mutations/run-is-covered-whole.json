@@ -2,8 +2,8 @@
   {
     "fixture": "an_installed_preset_no_longer_ticked_is_removed_once_approved",
     "file": "crates/bamboozle-run/src/plan_of.rs",
-    "from": "changes.extend(gone.cloned().map(Change::Remove));",
-    "to": "drop(gone.cloned().map(Change::Remove));"
+    "from": "adds.chain(gone.cloned().map(Change::Remove));",
+    "to": "adds.chain(gone.cloned().map(Change::Remove).take(usize::MIN));"
   },
   {
     "fixture": "a_change_written_but_not_found_ends_the_run_partly_done",

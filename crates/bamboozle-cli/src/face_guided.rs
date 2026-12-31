@@ -92,13 +92,15 @@ impl<'a> Guided<'a> {
         change(&mut view);
         let stood = self.stood.borrow();
         let page = stage::page(&view, (&stood.trail, &stood.context));
-        view.page = page.or(view.page.take());
+        if let Some(page) = page {
+            view.page = page;
+        }
         (self.show)(&view);
     }
 
     /// Shows this page in place of the one shown.
     pub(crate) fn turned(&self, page: &Page) {
-        self.view.borrow_mut().page = Some(page.clone());
+        self.view.borrow_mut().page = page.clone();
         (self.show)(&self.view.borrow());
     }
 }

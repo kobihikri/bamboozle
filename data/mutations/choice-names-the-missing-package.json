@@ -7,8 +7,8 @@
   },
   {
     "fixture": "a_missing_package_of_an_earlier_look_is_not_shown_again",
-    "file": "crates/bamboozle-cli/src/face_guided.rs",
-    "from": "self.view.borrow_mut().failed.clear();",
+    "file": "crates/bamboozle-cli/src/staging.rs",
+    "from": "    face.view.borrow_mut().failed.clear();",
     "to": ""
   }
 ]

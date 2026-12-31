@@ -92,7 +92,7 @@ fn leaving_before_anything_was_changed_shows_no_result() {
 #[test]
 fn what_the_run_finds_before_it_looks_keeps_the_page() {
     let views = RefCell::new(Vec::new());
-    let show = |view: &View| views.borrow_mut().push(view.page.is_some());
+    let show = |view: &View| views.borrow_mut().push(!view.page.path.is_empty());
     let keys = RefCell::new(BEGIN.split_whitespace());
     let key = || keys.borrow_mut().next().unwrap_or(LEAVE).to_string();
     let face = Guided::new(&show, &key);

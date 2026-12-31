@@ -7,7 +7,6 @@ mod choosing;
 mod errand;
 mod face_guided;
 mod face_plain;
-mod families;
 mod flags;
 mod hearing;
 mod helping;

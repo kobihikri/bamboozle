@@ -1,29 +1,17 @@
-//! The guided screen: one state of a run, drawn onto a frame of any size.
+//! The guided screen: the pages of a run, drawn onto a frame of any size.
 
-mod applying;
-mod asked;
-mod asking;
 mod call;
 mod canvas;
-mod choosing;
 mod chrome;
-mod draw;
 mod draw_page;
-mod ending;
-mod family;
 mod item;
-mod left_out;
-mod looking;
 mod manner;
 mod marks;
-mod own_words;
 mod page;
 mod page_details;
 mod page_keys;
 mod page_list;
 mod page_window;
-mod reviewing;
-mod row;
 mod shared;
 mod small;
 mod stands;
@@ -31,17 +19,13 @@ mod view;
 mod work;
 mod wrapped;
 
-pub use asked::Asked;
 pub use call::Call;
 pub use canvas::Canvas;
-pub use draw::draw;
 pub use draw_page::draw_page;
-pub use family::Family;
 pub use item::Item;
 pub use manner::Manner;
 pub use marks::Marks;
 pub use page::Page;
-pub use row::Row;
 pub use stands::Stands;
 pub use view::View;
 pub use work::Work;

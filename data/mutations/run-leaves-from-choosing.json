@@ -2,7 +2,7 @@
   {
     "fixture": "a_run_left_while_choosing_ends_left_and_writes_nothing",
     "file": "crates/bamboozle-run/src/choose.rs",
-    "from": "None => Some(Event::Quit),",
-    "to": "None => Some(Event::Continued),"
+    "from": "Chosen::Left => Some(Event::Quit),",
+    "to": "Chosen::Left => Some(Event::Continued),"
   }
 ]

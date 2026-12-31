@@ -31,9 +31,9 @@
   },
   {
     "fixture": "the_cursor_crosses_families_and_a_key_that_means_nothing_is_passed_over",
-    "file": "crates/bamboozle-cli/src/choosing.rs",
-    "from": "(place, at - starts(place))",
-    "to": "(place, at)"
+    "file": "crates/bamboozle-cli/src/choice.rs",
+    "from": "self.at = listed[stepped(here, listed.len(), key)];",
+    "to": "self.at = listed[stepped(here, ONE, key)];"
   },
   {
     "fixture": "plain_lines_tick_only_on_the_printer_the_flags_name",

@@ -17,6 +17,8 @@ mod installed;
 mod known;
 #[path = "pages_contract/returns.rs"]
 mod returns;
+#[path = "pages_contract/told.rs"]
+mod told;
 #[path = "pages_contract/work.rs"]
 mod work;
 
@@ -69,7 +71,7 @@ fn makers() -> Vec<Maker> {
 /// of it with every page shown.
 fn pressing<T>(keys: &str, act: impl FnOnce(Guided) -> T) -> (T, Vec<Page>) {
     let pages = RefCell::new(Vec::new());
-    let show = |view: &View| pages.borrow_mut().extend(view.page.clone());
+    let show = |view: &View| pages.borrow_mut().push(view.page.clone());
     let keys = RefCell::new(keys.split_whitespace());
     let key = || keys.borrow_mut().next().unwrap_or(LEAVE).to_string();
     let made = act(Guided::new(&show, &key));
