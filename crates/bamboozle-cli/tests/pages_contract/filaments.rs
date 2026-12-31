@@ -27,6 +27,9 @@ const BELOW: &str = "down space r";
 const TWO_SELECTED: &str = "space down enter down space esc r";
 /// The keys that find the last filament by its letters and select it.
 const FOUND: &str = "/ s t u r enter space r";
+/// The keys that open the first filament's sizes, try to find there, select the
+/// wider size and review; the last gives up a find, had one begun.
+const NONE_BEGUN: &str = "enter / down space r esc";
 /// The keys that select, review and open the sizes.
 const LEADING: &str = "space r enter";
 
@@ -90,6 +93,14 @@ fn a_filament_is_found_by_its_letters_and_selected() {
     let (chosen, _) = chosen(FOUND);
 
     assert_eq!(chosen, Chosen::Ticks(vec![tick(THIRD, NARROW)]));
+}
+
+// contract: PAG-8
+#[test]
+fn nothing_is_looked_for_among_the_nozzle_sizes() {
+    let (chosen, _) = chosen(NONE_BEGUN);
+
+    assert_eq!(chosen, Chosen::Ticks(vec![tick(FIRST, WIDE)]));
 }
 
 // contract: PAG-16

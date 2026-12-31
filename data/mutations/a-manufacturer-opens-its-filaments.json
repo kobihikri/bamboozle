@@ -16,5 +16,11 @@
     "file": "crates/bamboozle-cli/src/choosing.rs",
     "from": "found.unwrap_or(choice.at)",
     "to": "found.map_or(choice.at, |_| choice.at)"
+  },
+  {
+    "fixture": "nothing_is_looked_for_among_the_nozzle_sizes",
+    "file": "crates/bamboozle-cli/src/choice.rs",
+    "from": "if self.size.is_none() {",
+    "to": "if self.size.is_none() || self.size.is_some() {"
   }
 ]
