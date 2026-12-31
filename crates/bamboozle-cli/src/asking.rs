@@ -1,36 +1,32 @@
 //! How a person goes from Home to what they came to do: each key makes a
 //! step, and the page of the place they are then in is shown.
 
-use bamboozle_run::{Maker, State};
+use bamboozle_run::{Glyphs, Maker, Mark, State};
 use bamboozle_tui::{Item, Page};
 
 use crate::errand::Errand;
 use crate::face_guided::Guided;
 use crate::home::home;
 use crate::keys::{BACK, DOWN, GO_AHEAD, LEAVE, UP};
+use crate::known::Known;
 use crate::place::Place;
+use crate::rooms::context;
 use crate::stood::Stood;
 
 const HEARD: [usize; 5] = [GO_AHEAD, BACK, LEAVE, DOWN, UP];
-/// The keys a page names, the way back among them below Home alone.
+/// The keys a page names, each where it does something.
 const NAMED: &str = "arrows move|enter open|esc back|q quit";
 const BETWEEN: char = '|';
-const WAY_BACK: usize = 2;
 
 /// Walks the places until the person goes about something, and answers the
 /// manufacturers it is about; none when they leave. It opens where the last
 /// walk ended.
 pub(crate) fn ask(face: &Guided, makers: &[Maker]) -> Option<Vec<usize>> {
-    let home = home(makers);
+    let known = (face.known)();
+    let home = home(makers, &known);
     let mut stood = face.stood.take();
     let errand = loop {
-        face.drawn(|view| {
-            view.state = State::Asking;
-            view.page = Some(Page {
-                manner: view.manner,
-                ..page(&home, &stood)
-            });
-        });
+        shown(face, page(&home, &stood), &known);
         let key = face.pressed(&HEARD);
         let errand = stepped(&home, &mut stood, key);
         if let Some(ended) = ended(key, errand) {
@@ -41,6 +37,18 @@ pub(crate) fn ask(face: &Guided, makers: &[Maker]) -> Option<Vec<usize>> {
     let errand = errand?;
     about(face, &errand, makers);
     Some(errand.makers)
+}
+
+/// Shows a page in the face's own manner, what is known on its first row.
+fn shown(face: &Guided, page: Page, known: &Known) {
+    face.drawn(|view| {
+        view.state = State::Asking;
+        view.page = Some(Page {
+            context: context(known, view.manner.marks.mark(Mark::Dot)),
+            manner: view.manner,
+            ..page
+        });
+    });
 }
 
 /// How the walk ends, when this key ends it: with an errand, or by leaving.
@@ -98,17 +106,25 @@ fn page(home: &Place, stood: &Stood) -> Page {
     let under = here.holds.get(stood.at);
     let title = under.map(|under| (String::new(), under.name.clone()));
     let told = under.into_iter().flat_map(|under| under.told.clone());
-    let keys = NAMED.split(BETWEEN).enumerate();
-    let keys = keys.filter(|(place, _)| *place != WAY_BACK || !stood.opened.is_empty());
     Page {
         path: path(home, stood),
         items: here.holds.iter().map(row).collect(),
         cursor: stood.at,
         empty: here.empty.clone(),
         details: title.into_iter().chain(told).collect(),
-        keys: keys.map(|(_, key)| key.to_string()).collect(),
+        keys: keys(under, stood),
         ..Page::default()
     }
+}
+
+/// The keys that do something here: moving where there are rows, Enter on a
+/// row that leads somewhere, Esc below Home, and leaving.
+fn keys(under: Option<&Place>, stood: &Stood) -> Vec<String> {
+    let leads = under.is_some_and(|under| under.opens() || under.errand.is_some());
+    let does = [under.is_some(), leads, !stood.opened.is_empty(), true];
+    let named = NAMED.split(BETWEEN).zip(does);
+    let named = named.filter(|(_, does)| *does);
+    named.map(|(key, _)| key.to_string()).collect()
 }
 
 fn row(place: &Place) -> Item {

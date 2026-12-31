@@ -14,7 +14,7 @@ mod shown;
 mod window;
 
 const USUAL: (u16, u16) = (80, 24);
-const CONTEXT: &str = "Studio closed";
+const CONTEXT: &str = "Studio closed, Acme Press";
 const PATH: &str = "Home Filaments Import Acme";
 /// The row the path stands on, and the row of the list the cursor is on.
 pub(crate) const PATH_ROW: usize = 1;

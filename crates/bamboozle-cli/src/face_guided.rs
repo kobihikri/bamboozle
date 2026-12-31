@@ -9,6 +9,7 @@ use bamboozle_tui::{Call, Manner, View};
 use crate::asking;
 use crate::choosing;
 use crate::keys::{AGAIN, BACK, GO_AHEAD, KEYS, LEAVE, RECORDS};
+use crate::known::Known;
 use crate::progress;
 use crate::seen::{added, removed};
 use crate::sentences;
@@ -34,6 +35,7 @@ pub struct Guided<'a> {
     show: &'a dyn Fn(&View),
     key: &'a dyn Fn() -> String,
     now: &'a dyn Fn() -> Option<String>,
+    pub(crate) known: &'a dyn Fn() -> Known,
 }
 
 impl<'a> Guided<'a> {
@@ -50,6 +52,7 @@ impl<'a> Guided<'a> {
             show,
             key,
             now: &|| None,
+            known: &Known::default,
         }
     }
 
@@ -57,6 +60,12 @@ impl<'a> Guided<'a> {
     /// `now`, which answers at once, with nothing when none is waiting.
     pub fn hearing(self, now: &'a dyn Fn() -> Option<String>) -> Guided<'a> {
         Guided { now, ..self }
+    }
+
+    /// The same face, its pages telling what `known` answers each time a
+    /// person comes to them.
+    pub fn knowing(self, known: &'a dyn Fn() -> Known) -> Guided<'a> {
+        Guided { known, ..self }
     }
 
     /// The same face, showing every state in this manner.

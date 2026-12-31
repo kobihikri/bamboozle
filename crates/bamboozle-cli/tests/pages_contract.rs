@@ -7,6 +7,9 @@ use bamboozle_cli::Guided;
 use bamboozle_run::{Brought, Chosen, Face, Maker};
 use bamboozle_tui::{Page, View};
 
+#[path = "pages_contract/known.rs"]
+mod known;
+
 const FETCHED: &str = "Pages Suite Fetched";
 const BROUGHT: &str = "Pages Suite Brought";
 const FILE: &str = "pages-suite-package.bbsflmt";
@@ -54,12 +57,12 @@ fn makers() -> Vec<Maker> {
 
 /// Has the person press these keys, then leave, and answers what `act` made
 /// of it with every page shown.
-fn pressing<T>(keys: &str, act: impl FnOnce(&Guided) -> T) -> (T, Vec<Page>) {
+fn pressing<T>(keys: &str, act: impl FnOnce(Guided) -> T) -> (T, Vec<Page>) {
     let pages = RefCell::new(Vec::new());
     let show = |view: &View| pages.borrow_mut().extend(view.page.clone());
     let keys = RefCell::new(keys.split_whitespace());
     let key = || keys.borrow_mut().next().unwrap_or(LEAVE).to_string();
-    let made = act(&Guided::new(&show, &key));
+    let made = act(Guided::new(&show, &key));
     (made, pages.take())
 }
 
@@ -139,7 +142,7 @@ fn installed_is_asked_of_every_manufacturer() {
 // contract: PAG-5
 #[test]
 fn going_back_from_the_filaments_opens_where_the_person_was() {
-    let there_and_back = |face: &Guided| {
+    let there_and_back = |face: Guided| {
         let taken = face.ask(&makers());
         (taken, face.choose(&[], &[]), face.ask(&makers()))
     };

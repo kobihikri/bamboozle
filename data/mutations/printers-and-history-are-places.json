@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "printers_and_history_are_places",
+    "file": "crates/bamboozle-cli/src/ago.rs",
+    "from": "since >= *long",
+    "to": "since < *long"
+  },
+  {
+    "fixture": "an_empty_place_says_what_would_fill_it",
+    "file": "crates/bamboozle-cli/src/rooms.rs",
+    "from": "[NO_STUDIO, NO_PRINTER][usize::from(known.studio.is_some())]",
+    "to": "[NO_STUDIO, NO_PRINTER][usize::from(known.studio.is_none())]"
+  },
+  {
+    "fixture": "the_first_row_says_what_is_known_of_studio_and_the_printer",
+    "file": "crates/bamboozle-cli/src/rooms.rs",
+    "from": "STUDIO[usize::from(runs)]",
+    "to": "STUDIO[usize::from(runs) * usize::MIN]"
+  },
+  {
+    "fixture": "a_page_names_only_the_keys_that_do_something_on_it",
+    "file": "crates/bamboozle-cli/src/asking.rs",
+    "from": "named.filter(|(_, does)| *does)",
+    "to": "named.filter(|(_, does)| *does || !does)"
+  }
+]

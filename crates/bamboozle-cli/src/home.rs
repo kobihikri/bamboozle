@@ -3,7 +3,9 @@
 use bamboozle_run::{Brought, Maker};
 
 use crate::errand::Errand;
+use crate::known::Known;
 use crate::place::Place;
+use crate::rooms::{history, printers};
 
 /// A place's name and the sentence about it.
 const WORDS: usize = 2;
@@ -22,7 +24,6 @@ const INSTALLED: [&str; 2] = [
 ];
 const PRINTERS: [&str; 2] = ["Printers", "Your printers in Bambu Studio."];
 const HISTORY: [&str; 2] = ["History", "What bamboozle did before, run by run."];
-const NOTHING_YET: &str = "Nothing to show here yet.";
 /// How a manufacturer's files arrive: the word on its row, and the sentence.
 const FETCHED: [&str; 2] = [
     "fetched",
@@ -35,8 +36,9 @@ const BRING: [&str; 2] = [
 /// What the details call the file, its page and its folder.
 const CALLED: [&str; 3] = ["File", "Page", "Folder"];
 
-/// Home, holding every place there is for these manufacturers.
-pub(crate) fn home(makers: &[Maker]) -> Place {
+/// Home, holding every place there is for these manufacturers and what is
+/// known.
+pub(crate) fn home(makers: &[Maker], known: &Known) -> Place {
     let import = makers.iter().enumerate().map(manufacturer).collect();
     let everyone = Errand {
         makers: (usize::MIN..makers.len()).collect(),
@@ -44,13 +46,14 @@ pub(crate) fn home(makers: &[Maker]) -> Place {
     };
     let installed = Place {
         errand: Some(everyone),
+        note: known.installed.len().to_string(),
         ..place(INSTALLED)
     };
     let filaments = vec![place(IMPORT).holding(import), installed];
     let areas = vec![
         place(FILAMENTS).holding(filaments),
-        bare(PRINTERS),
-        bare(HISTORY),
+        room(PRINTERS, printers(known)),
+        room(HISTORY, history(known)),
     ];
     Place::named(HOME, "").holding(areas)
 }
@@ -59,11 +62,11 @@ fn place([name, means]: [&str; WORDS]) -> Place {
     Place::named(name, means)
 }
 
-/// A place that holds nothing yet, and says so.
-fn bare(words: [&str; WORDS]) -> Place {
+/// A place that holds these, or says what would fill it.
+fn room(words: [&str; WORDS], (holds, empty): (Vec<Place>, String)) -> Place {
     Place {
-        empty: NOTHING_YET.to_string(),
-        ..place(words)
+        empty,
+        ..place(words).holding(holds)
     }
 }
 

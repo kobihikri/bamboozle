@@ -13,6 +13,7 @@ use bamboozle_tui::{Manner, Marks, View};
 use crate::arguments::{help, Arguments, DRY_RUN, HELP};
 use crate::chosen::{chosen, set, Chosen};
 use crate::exit::code;
+use crate::knowing::known;
 use crate::shown::asked;
 use crate::terminal::{interactive, Screen};
 
@@ -72,7 +73,9 @@ fn on_screen(dry: bool, chosen: &Chosen, screen: &Screen) -> Outcome {
         ..Manner::default()
     };
     let now = || screen.waiting();
-    let face = Guided::new(&show, &key).hearing(&now).shown_as(manner);
+    let known = || known(chosen);
+    let face = Guided::new(&show, &key).hearing(&now).knowing(&known);
+    let face = face.shown_as(manner);
     let outcome = ran(&face, dry, chosen);
     face.result(&outcome);
     outcome

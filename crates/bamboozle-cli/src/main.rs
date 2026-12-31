@@ -7,6 +7,7 @@ mod arrivals;
 mod chosen;
 mod compose;
 mod exit;
+mod knowing;
 mod shown;
 mod terminal;
 

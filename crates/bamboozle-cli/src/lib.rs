@@ -1,5 +1,6 @@
 //! What the command is composed from: the strategies of the face port.
 
+mod ago;
 mod asking;
 mod choice;
 mod choosing;
@@ -9,8 +10,10 @@ mod face_plain;
 mod flags;
 mod home;
 mod keys;
+mod known;
 mod place;
 mod progress;
+mod rooms;
 mod seen;
 mod sentences;
 mod stood;
@@ -18,3 +21,4 @@ mod stood;
 pub use face_guided::Guided;
 pub use face_plain::Plain;
 pub use flags::Flags;
+pub use known::Known;
