@@ -41,4 +41,5 @@ echo "check-coverage: left out: ${EXCLUDED:-nothing}"
 [ "$allowed" -lt 0 ] && exit 0
 [ "$2" -le "$allowed" ] && exit 0
 echo "check-coverage: $2 missed lines, $allowed allowed"
+cargo llvm-cov report --show-missing-lines --ignore-filename-regex "$EXCLUDED" 2>&1 | awk '/^Uncovered Lines/ { on = 1 } on'
 exit 1
