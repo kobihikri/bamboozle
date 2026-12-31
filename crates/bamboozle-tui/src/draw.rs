@@ -4,6 +4,7 @@ use bamboozle_run::State;
 use ratatui::layout::Rect;
 
 use crate::applying::applying;
+use crate::asking::asking;
 use crate::choosing::choosing;
 use crate::chrome::chrome;
 use crate::ending::ending;
@@ -17,6 +18,7 @@ use crate::view::View;
 /// nothing there.
 const BODIES: &[(State, Body)] = &[
     (State::Starting, looking),
+    (State::Asking, asking),
     (State::Looking, looking),
     (State::Choosing, choosing),
     (State::Reviewing, reviewing),

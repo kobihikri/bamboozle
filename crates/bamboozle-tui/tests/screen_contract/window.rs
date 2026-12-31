@@ -96,7 +96,7 @@ fn fits(state: State) -> bool {
 }
 
 /// Whether a view drawn at a width shows the text.
-fn shows(view: &View, wide: u16, text: &str) -> bool {
+pub(crate) fn shows(view: &View, wide: u16, text: &str) -> bool {
     let drawn = text_at(view, (wide, TALL));
     drawn.iter().any(|row| row.contains(text))
 }

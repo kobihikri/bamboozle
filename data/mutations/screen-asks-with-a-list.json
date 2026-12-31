@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "asking_shows_a_row_for_each_answer_and_marks_the_cursor",
+    "file": "crates/bamboozle-tui/src/asking.rs",
+    "from": "usize::from(place == here)",
+    "to": "usize::from(place != here)"
+  },
+  {
+    "fixture": "asking_shows_what_an_answer_means_only_where_the_row_holds_it_whole",
+    "file": "crates/bamboozle-tui/src/chrome.rs",
+    "from": "!first || **key != BACK",
+    "to": "first || **key != BACK"
+  }
+]

@@ -41,6 +41,7 @@ bamboozle-run facade Verdict
 bamboozle-run facade Outcome
 bamboozle-run facade Ports
 bamboozle-tui facade View
+bamboozle-tui facade Asked
 bamboozle-run facade Task
 bamboozle-run facade Fate
 bamboozle-tui facade Call

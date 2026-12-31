@@ -7,6 +7,7 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::widgets::{Paragraph, Wrap};
 use ratatui::Frame;
 
+use crate::asking::step;
 use crate::marks::Marks;
 use crate::small::{tightness, NO_MARGIN};
 use crate::view::View;
@@ -27,11 +28,12 @@ const ONE: u16 = 1;
 /// The widest the column gets, however wide the window.
 const WIDEST: u16 = 76;
 
-const LOOK: &str = "Look 1 of 4";
-const CHOOSE: &str = "Choose 2 of 4";
-const REVIEW: &str = "Review 3 of 4";
-const APPLY: &str = "Apply 4 of 4";
+const LOOK: &str = "Look";
+const CHOOSE: &str = "Choose 3 of 5";
+const REVIEW: &str = "Review 4 of 5";
+const WORK: &str = "Work 5 of 5";
 const RESULT: &str = "Result";
+const START: &str = "Start 1 of 5";
 const LOOKING: &str = "Let me look around...";
 const UPDATING: &str = "Updating Bambu Studio. You can leave this running.";
 /// The one key that writes; offered only while there is something to write.
@@ -44,6 +46,12 @@ const RETRY: &str = "r retry";
 /// For each state: its step, its one sentence, and its keys.
 const PAGES: &[(State, &str, &str, &[&str])] = &[
     (State::Starting, LOOK, LOOKING, &[QUIT]),
+    (
+        State::Asking,
+        START,
+        "What shall we do today?",
+        &["enter choose", BACK, QUIT],
+    ),
     (State::Looking, LOOK, LOOKING, &[QUIT]),
     (
         State::Choosing,
@@ -63,8 +71,8 @@ const PAGES: &[(State, &str, &str, &[&str])] = &[
         "Please close Bambu Studio and I will carry on.",
         &[BACK, QUIT],
     ),
-    (State::Applying, APPLY, UPDATING, &["esc stop"]),
-    (State::Verifying, APPLY, "Checking the result.", &[DETAILS]),
+    (State::Applying, WORK, UPDATING, &["esc stop"]),
+    (State::Verifying, WORK, "Checking the result.", &[DETAILS]),
     (State::Done, RESULT, "Done.", &[DETAILS, QUIT]),
     (
         State::PartlyDone,
@@ -94,7 +102,8 @@ fn page(state: State) -> &'static (State, &'static str, &'static str, &'static [
 pub(crate) fn chrome(view: &View, own: (Option<String>, String, bool), frame: &mut Frame) -> Rect {
     let (asked, change, writes) = own;
     let (marks, tint) = (view.manner.marks, tint(view));
-    let (_, step, says, keys) = page(view.state);
+    let (_, usual, says, keys) = page(view.state);
+    let step = step(view, usual);
     let (column, says) = (column(frame), asked.unwrap_or(says.to_string()));
     let rows = rows(&says, column.width);
     let [header, _, sentence, _, body, rule, footer] = Layout::vertical(rows).areas(column);
@@ -108,9 +117,12 @@ pub(crate) fn chrome(view: &View, own: (Option<String>, String, bool), frame: &m
 }
 
 /// The keys a state offers, without the one that writes when nothing would
-/// be written; none while what was ticked is being got.
+/// be written, nor going back from the first question; none while what was
+/// ticked is being got.
 fn offered(view: &View, keys: &[&str], writes: bool) -> String {
+    let first = view.state == State::Asking && !view.asked.back;
     let heard = keys.iter().filter(|_| view.getting.is_none());
+    let heard = heard.filter(|key| !first || **key != BACK);
     let kept = heard.filter(|key| writes || **key != GO_AHEAD);
     let kept: Vec<&str> = kept.copied().collect();
     kept.join(&SPACE.repeat(BETWEEN_KEYS))

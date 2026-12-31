@@ -1,6 +1,8 @@
 //! The guided screen: one state of a run, drawn onto a frame of any size.
 
 mod applying;
+mod asked;
+mod asking;
 mod call;
 mod canvas;
 mod choosing;
@@ -19,6 +21,7 @@ mod shared;
 mod small;
 mod view;
 
+pub use asked::Asked;
 pub use call::Call;
 pub use canvas::Canvas;
 pub use draw::draw;

@@ -1,5 +1,6 @@
 use bamboozle_run::State;
 
+use crate::asked::Asked;
 use crate::call::Call;
 use crate::family::Family;
 use crate::manner::Manner;
@@ -10,6 +11,8 @@ use crate::manner::Manner;
 pub struct View {
     /// The state the run is in.
     pub state: State,
+    /// What the person is asked before the run looks.
+    pub asked: Asked,
     /// The hosts the run will contact.
     pub hosts: Vec<String>,
     /// The sentence saying whose files those hosts hold.

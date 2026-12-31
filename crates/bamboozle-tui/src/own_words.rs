@@ -3,6 +3,7 @@
 
 use bamboozle_run::State;
 
+use crate::asking;
 use crate::choosing::{changes, question};
 use crate::ending::ended;
 use crate::reviewing::words;
@@ -12,6 +13,7 @@ const HELPER: &str = "Nothing is lost if you stop now.";
 
 /// The states with words of their own in the frame, and what composes them.
 const WORDS: &[(State, Words)] = &[
+    (State::Asking, asked),
     (State::Applying, helping),
     (State::Choosing, asking),
     (State::Reviewing, words),
@@ -31,6 +33,11 @@ pub(crate) fn words_of(view: &View) -> (Option<String>, String, bool) {
 /// While applying: the helper sentence at the left of the keys.
 fn helping(_: &View) -> (Option<String>, String, bool) {
     (None, HELPER.to_string(), false)
+}
+
+/// While asking: the question put.
+fn asked(view: &View) -> (Option<String>, String, bool) {
+    (asking::question(view), String::new(), false)
 }
 
 /// While choosing: the question, and what the ticks would change.
