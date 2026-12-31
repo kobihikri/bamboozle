@@ -15,7 +15,6 @@ text and styles. The design is `docs/design/ui-committee.md`.
 - **SCR-9** (screen-chooses) The cursor's row is always in view, and the footer counts what will be added and removed.
 - **SCR-10** (screen-reviews) Reviewing shows the folder, each addition and removal by name, the counts, and "Nothing else in Bambu Studio is touched."
 - **SCR-11** (screen-reviews) While Studio runs, Reviewing says to close it and that it is checking again, and offers no key that applies.
-- **SCR-12** (screen-applies-and-ends) Applying shows an overall bar and one line per call, bytes and milliseconds at the right edge.
 - **SCR-13** (screen-applies-and-ends) The result shows planned, done and failed, total bytes and time, and the audit file's path; `d` replaces the body with every record and a "Not touched" line.
 - **SCR-14** (screen-applies-and-ends) With changes failed, the result shows the counts and a retry key, and the word "Done" does not stand alone.
 - **SCR-15** (screen-follows-the-window) In every state, drawing at a new size lays the screen out afresh: the column is at most 76 cells, no line is clipped down to 60x16.
@@ -30,9 +29,8 @@ text and styles. The design is `docs/design/ui-committee.md`.
 - **SCR-24** (dry-run-result-says-nothing-was-written) The result of a dry run that ended well says "Done. This was a dry run: nothing was written." and counts its changes as "would be done"; any other result says neither.
 - **SCR-25** (applying-offers-only-to-stop) While changes are written the footer offers Esc to stop and no other key, since no other is heard.
 - **SCR-26** (choice-shows-who-is-left-out) While choosing, each vendor the run passed over is named below the list as "Left out:" with the whole reason; a window too short for both keeps the list.
-- **SCR-27** (screen-counts-what-arrives) While the ticked filaments are being got, the sentence says how many of them came, and the footer offers no key.
 - **SCR-28** (looking-names-only-what-it-contacts) Looking speaks of contacting only when a host is named, and whose files they are is shown in full, on as many lines as it needs.
 - **SCR-29** (screen-asks-with-a-list) Asking shows one question, one row an answer with a few words saying what it means, the cursor's row marked, and the step it is of five; the words go before the answers are cut when the window narrows.
 - **SCR-30** (guided-points-at-the-file) When a file is to be brought, the screen says its name, the page and the folder, each whole.
-- **SCR-31** (screen-works-a-line-a-filament) The work screen shows one bar for the plan and one line a change with its name, how it stands, its bytes and its time; a failed one shows its reason, and when all were tried the sentence says how it ended.
+- **SCR-31** (screen-works-a-line-a-filament) The work screen shows one bar for the plan and one line a change with its name, how it stands, its bytes and its time; a failed one shows its reason, and when all were tried the sentence says how it ended. The line in hand stays in view; the same lines stay as the result, the failed ones first, and a cut of them is said.
 - **SCR-32** (guided-adds-or-removes) While removing, the question asks which to remove, or says there are none; a ticked row shows no nozzle size and the footer counts the ticked ones as to remove. While adding, an installed filament's row says it was added before, and the question names no printer when it is given none.

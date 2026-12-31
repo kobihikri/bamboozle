@@ -8,7 +8,7 @@ use bamboozle_cli::Guided;
 use bamboozle_run::{Chosen, Face, Record, State};
 use bamboozle_tui::View;
 
-use crate::{finished, offers, outcome, plan, AGAIN, FIRST, FOLDER, GO_AHEAD, LEAVE, SECOND, WHY};
+use crate::{finished, offers, outcome, plan, AGAIN, FIRST, FOLDER, GO_AHEAD, LEAVE, WHY};
 
 /// The key that stops the work.
 const STOP: &str = "esc";
@@ -87,10 +87,11 @@ fn the_work_is_shown_from_approval_with_its_changes_alone() {
     let written = at(FIRST);
     face.result(&outcome());
 
-    let told = |view: Option<View>| view.map(|view| (view.state, view.planned, view.calls.len()));
+    let told =
+        |view: Option<View>| view.map(|view| (view.state, view.work.len(), view.calls.len()));
     let changes = plan().changes.len();
     assert_eq!(told(approved), Some((State::Applying, changes, FIRST)));
-    assert_eq!(told(written), Some((State::Applying, changes, SECOND)));
+    assert_eq!(told(written), Some((State::Applying, changes, FIRST)));
     assert_eq!(at(FIRST).map(|view| view.calls.len()), Some(EVERY_CALL));
 }
 

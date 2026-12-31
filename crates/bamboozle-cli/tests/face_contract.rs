@@ -16,8 +16,6 @@ mod asks;
 mod choices;
 #[path = "face_contract/finds.rs"]
 mod finds;
-#[path = "face_contract/gets.rs"]
-mod gets;
 #[path = "face_contract/points.rs"]
 mod points;
 #[path = "face_contract/questions.rs"]
@@ -121,6 +119,7 @@ fn offers() -> Vec<Offer> {
 fn sentences(view: &View) -> Vec<String> {
     let calls = view.calls.iter().map(|call| call.says.clone());
     let failed = view.failed.iter().map(|(_, why)| why.clone());
+    let failed = failed.chain(view.work.iter().map(|work| work.reason.clone()));
     let own = [&view.whose, &view.folder, &view.audit].map(String::clone);
     let listed = [&view.hosts, &view.adds, &view.removes].map(Vec::clone);
     let mut all: Vec<String> = listed.concat();

@@ -4,6 +4,7 @@ use crate::asked::Asked;
 use crate::call::Call;
 use crate::family::Family;
 use crate::manner::Manner;
+use crate::work::Work;
 
 /// Everything one frame is drawn from: the run as it stands at this moment.
 /// Contract: docs/contracts/screen.md
@@ -31,17 +32,14 @@ pub struct View {
     pub cursor: (usize, usize),
     /// What the person typed to find a filament, while they are finding.
     pub find: Option<String>,
-    /// How many of the ticked filaments came and how many were asked for,
-    /// while they are being got.
-    pub getting: Option<(usize, usize)>,
     /// The names of the presets the plan adds.
     pub adds: Vec<String>,
     /// The names of the presets the plan removes.
     pub removes: Vec<String>,
     /// The folder of Bambu Studio the plan writes in.
     pub folder: String,
-    /// How many changes the approved plan holds.
-    pub planned: usize,
+    /// Each change of the approved plan and how it stands.
+    pub work: Vec<Work>,
     /// The changes that failed, each with its reason.
     pub failed: Vec<(String, String)>,
     /// Where the audit file is.

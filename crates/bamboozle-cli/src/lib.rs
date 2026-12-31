@@ -7,6 +7,7 @@ mod face_guided;
 mod face_plain;
 mod flags;
 mod keys;
+mod progress;
 mod seen;
 mod sentences;
 

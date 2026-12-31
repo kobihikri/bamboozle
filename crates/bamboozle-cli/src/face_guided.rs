@@ -9,7 +9,8 @@ use bamboozle_tui::{Call, Manner, View};
 use crate::asking;
 use crate::choosing;
 use crate::keys::{AGAIN, BACK, GO_AHEAD, KEYS, LEAVE, RECORDS};
-use crate::seen::{added, arrived, fresh, reason, removed, writes};
+use crate::progress;
+use crate::seen::{added, removed};
 use crate::sentences;
 
 /// The port that gets a vendor's package.
@@ -118,17 +119,12 @@ impl Face for Guided<'_> {
         });
     }
     fn choose(&self, offers: &[Offer], installed: &[String]) -> Chosen {
-        let chosen = choosing::choose(self, offers, installed);
-        if let Some(count) = fresh(offers, &chosen, installed) {
-            self.drawn(|view| view.getting = Some(count));
-        }
-        chosen
+        choosing::choose(self, offers, installed)
     }
     fn review(&self, plan: &Plan, folder: &Path) -> Verdict {
         self.drawn(|view| {
             view.state = State::Reviewing;
-            view.getting = None;
-            view.planned = plan.changes.len();
+            view.work = progress::waiting(plan);
             view.adds = plan.changes.iter().filter_map(added).collect();
             view.removes = plan.changes.iter().filter_map(removed).collect();
             view.folder = folder.display().to_string();
@@ -172,9 +168,8 @@ impl Face for Guided<'_> {
         let missing = record.port == PACKAGES && !record.answered;
         let why = record.reason.clone().filter(|_| missing);
         self.drawn(|view| {
-            view.getting = arrived(view.getting, record);
-            let shown = view.state != State::Applying || writes(record);
-            view.calls.extend(shown.then_some(call));
+            let works = view.state == State::Applying;
+            view.calls.extend((!works).then_some(call));
             view.failed.extend(why.map(|why| (String::new(), why)));
         });
     }
@@ -182,8 +177,8 @@ impl Face for Guided<'_> {
         self.drawn(|view| {
             view.state = outcome.ended;
             view.calls = self.calls.take();
-            view.planned = outcome.plan.changes.len();
-            view.failed = outcome.failed.iter().map(reason).collect();
+            view.work = progress::settled(&view.work, outcome);
+            view.failed = progress::beside(outcome);
             view.audit = sentences::audit(outcome);
             view.untouched = sentences::UNTOUCHED.to_string();
         });

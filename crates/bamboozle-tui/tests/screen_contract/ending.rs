@@ -1,8 +1,8 @@
-//! Applying and the result: clauses SCR-12 to SCR-14, and the way on while
+//! The result: clauses SCR-13 and SCR-14, and the way on while
 //! Studio runs.
 
 use bamboozle_run::State;
-use bamboozle_tui::{Call, Manner, View};
+use bamboozle_tui::{Call, Manner, Stands, View, Work};
 
 use crate::{drawn, rows};
 
@@ -12,6 +12,8 @@ const FAILED: &str = "Acme Tough";
 const REASON: &str = "the folder could not be written";
 const AUDIT: &str = "/home/someone/bamboozle/audit.jsonl";
 const UNTOUCHED: &str = "everything else in Bambu Studio";
+/// What begins the line of what the run left alone.
+const LEFT_ALONE: &str = "Not touched";
 const PLANNED: usize = 3;
 /// The cells between the margins of the usual window: the figures of a
 /// record end at the last of them.
@@ -46,12 +48,26 @@ fn line(view: &View, text: &str) -> String {
     found.unwrap_or_default().trim().to_string()
 }
 
+/// A change that was made.
+fn done(name: &str) -> Work {
+    Work {
+        name: name.to_string(),
+        stands: Stands::Done,
+        ..Work::default()
+    }
+}
+
 /// A run of three planned changes that ended with one of them failed.
 fn partly_done() -> View {
+    let failed = Work {
+        name: FAILED.to_string(),
+        stands: Stands::Failed,
+        reason: REASON.to_string(),
+        ..Work::default()
+    };
     View {
         calls: vec![wrote(WROTE), wrote(WROTE_NEXT)],
-        planned: PLANNED,
-        failed: vec![(FAILED.to_string(), REASON.to_string())],
+        work: vec![done(WROTE), done(WROTE_NEXT), failed],
         audit: AUDIT.to_string(),
         untouched: UNTOUCHED.to_string(),
         ..View::at(State::PartlyDone)
@@ -68,20 +84,6 @@ fn waiting_for_studio_says_what_to_do() {
     assert!(!line(&view, "esc back").is_empty());
 }
 
-// contract: SCR-12
-#[test]
-fn applying_shows_each_finished_change_with_bytes_and_time() {
-    let view = View {
-        calls: vec![wrote(WROTE)],
-        planned: PLANNED,
-        ..View::at(State::Applying)
-    };
-
-    assert!(line(&view, WROTE).ends_with("512 B  38 ms"));
-    assert_eq!(line(&view, WROTE).chars().count(), COLUMN);
-    assert!(line(&view, "1 of 3").starts_with("██████████░"));
-}
-
 // contract: SCR-13, SCR-14
 #[test]
 fn the_result_shows_counts_failures_and_the_audit_path() {
@@ -90,7 +92,8 @@ fn the_result_shows_counts_failures_and_the_audit_path() {
 
     assert!(!line(&view, "3 planned · 2 done · 1 failed").is_empty());
     assert!(!line(&view, "1024 B in 76 ms").is_empty());
-    assert!(line(&view, FAILED).ends_with(REASON));
+    assert_eq!(line(&view, REASON), REASON, "on its own line");
+    assert!(!line(&view, FAILED).is_empty());
     assert!(line(&view, AUDIT).starts_with("Audit"));
     assert!(!line(&view, "r retry").is_empty());
     assert!(!alone);
@@ -105,17 +108,18 @@ fn the_audit_lines_open_behind_one_key() {
         ..partly_done()
     };
 
-    assert!(line(&summary, WROTE_NEXT).is_empty());
+    assert!(line(&summary, LEFT_ALONE).is_empty());
     assert!(!line(&summary, &["d", DETAILS].join(" ")).is_empty());
     assert!(line(&details, WROTE_NEXT).ends_with("38 ms"));
-    assert!(line(&details, "Not touched").ends_with(UNTOUCHED));
+    assert_eq!(line(&details, WROTE_NEXT).chars().count(), COLUMN);
+    assert!(line(&details, LEFT_ALONE).ends_with(UNTOUCHED));
 }
 
 // contract: SCR-24
 #[test]
 fn the_result_of_a_dry_run_says_that_nothing_was_written() {
     let wrote = View {
-        planned: PLANNED,
+        work: vec![done(WROTE); PLANNED],
         ..View::at(State::Done)
     };
     let manner = Manner {

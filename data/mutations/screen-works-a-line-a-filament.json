@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "the_work_shows_a_line_a_filament_and_how_it_stands",
+    "file": "crates/bamboozle-tui/src/applying.rs",
+    "from": "matches!(work.stands, Stands::Done | Stands::Failed)",
+    "to": "matches!(work.stands, Stands::Done)"
+  },
+  {
+    "fixture": "the_work_keeps_the_line_in_hand_in_view_and_a_name_whole",
+    "file": "crates/bamboozle-tui/src/applying.rs",
+    "from": "let above = (here + ONE).saturating_sub(room);",
+    "to": "let above = here.min(usize::MIN);"
+  },
+  {
+    "fixture": "the_lines_stay_as_the_result_with_the_failed_ones_first",
+    "file": "crates/bamboozle-tui/src/applying.rs",
+    "from": "order.sort_by_key(|work| !works && work.stands != Stands::Failed);",
+    "to": "order.sort_by_key(|_| works);"
+  }
+]

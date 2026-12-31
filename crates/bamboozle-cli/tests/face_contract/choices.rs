@@ -14,9 +14,9 @@ use crate::{asking, offers, ticked, ADDED, FIRST, GO_AHEAD, LEAVE, NOZZLE, SECON
 const ELSEWHERE: &str = "Another face suite shelf";
 /// A key that means nothing here, then the keys of a person who goes down
 /// to the second family, ticks there and goes on; and how often that is
-/// drawn: at the start, and once for each key that means something.
+/// drawn: at the start, and once for each key that changes it.
 const KEYS: &str = "tab down space enter";
-const DRAWN: usize = 4;
+const DRAWN: usize = 3;
 /// A nozzle size that is not the first a filament comes in.
 const WIDE: &str = "0.65 mm";
 /// The keys of a person who ticks the second filament and goes back up.

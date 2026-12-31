@@ -117,12 +117,10 @@ pub(crate) fn chrome(view: &View, own: (Option<String>, String, bool), frame: &m
 }
 
 /// The keys a state offers, without the one that writes when nothing would
-/// be written, nor going back from the first question; none while what was
-/// ticked is being got.
+/// be written, nor going back from the first question.
 fn offered(view: &View, keys: &[&str], writes: bool) -> String {
     let first = view.state == State::Asking && !view.asked.back;
-    let heard = keys.iter().filter(|_| view.getting.is_none());
-    let heard = heard.filter(|key| !first || **key != BACK);
+    let heard = keys.iter().filter(|key| !first || **key != BACK);
     let kept = heard.filter(|key| writes || **key != GO_AHEAD);
     let kept: Vec<&str> = kept.copied().collect();
     kept.join(&SPACE.repeat(BETWEEN_KEYS))

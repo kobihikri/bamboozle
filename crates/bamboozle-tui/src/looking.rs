@@ -63,7 +63,7 @@ fn moved(call: &Call) -> String {
 }
 
 /// A count of bytes as a person reads it.
-fn size(bytes: u64) -> String {
+pub(crate) fn size(bytes: u64) -> String {
     if bytes < KILO {
         return format!("{bytes} B");
     }

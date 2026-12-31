@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use bamboozle_run::State;
-use bamboozle_tui::{draw, Call, Family, Row, View};
+use bamboozle_tui::{draw, Call, Family, Row, Stands, View, Work};
 use ratatui::backend::TestBackend;
 use ratatui::Terminal;
 
@@ -26,7 +26,6 @@ const COLUMN_END: usize = 78;
 const RULE: char = '─';
 const BLANK: char = ' ';
 const NAME: &str = "Acme Pearl @Printer Nine 0.4 nozzle";
-const PLANNED: usize = 3;
 
 /// The rows of a view drawn in a window of the given width and height.
 fn text_at(view: &View, size: (u16, u16)) -> Vec<String> {
@@ -66,6 +65,16 @@ fn gathered() -> (Call, Family) {
     (call, family)
 }
 
+/// A change that failed, with its reason.
+fn refused() -> Work {
+    Work {
+        name: NAME.to_string(),
+        stands: Stands::Failed,
+        reason: "the folder was full".to_string(),
+        ..Work::default()
+    }
+}
+
 /// A state with everything a run could have gathered by then.
 pub(crate) fn full(state: State) -> View {
     let (call, family) = gathered();
@@ -78,7 +87,7 @@ pub(crate) fn full(state: State) -> View {
         families: vec![family],
         adds: vec![NAME.to_string()],
         folder: "/home/someone/BambuStudio/user/default".to_string(),
-        planned: PLANNED,
+        work: vec![refused()],
         failed: vec![(NAME.to_string(), "the folder was read-only".to_string())],
         audit: "/home/someone/bamboozle/audit-of-it.jsonl".to_string(),
         ..View::at(state)

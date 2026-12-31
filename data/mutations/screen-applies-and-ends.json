@@ -6,12 +6,6 @@
     "to": "const CHECKING: &str = \"\";"
   },
   {
-    "fixture": "applying_shows_each_finished_change_with_bytes_and_time",
-    "file": "crates/bamboozle-tui/src/applying.rs",
-    "from": "let room = width.saturating_sub(figures.chars().count());",
-    "to": "let room = figures.chars().count();"
-  },
-  {
     "fixture": "the_result_shows_counts_failures_and_the_audit_path",
     "file": "crates/bamboozle-tui/src/ending.rs",
     "from": "let done = planned.saturating_sub(failed);",

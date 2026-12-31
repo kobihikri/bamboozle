@@ -28,20 +28,15 @@ const FIND: &str = "Find: ";
 const THERE: &str = "added before";
 
 /// The question, with the vendor and the printer in it; or, while the
-/// person finds a filament, what they typed so far; or, once they went on,
-/// how much of what they ticked came.
+/// person finds a filament, what they typed so far.
 pub(crate) fn question(view: &View) -> Option<String> {
     let (vendor, printer) = (&view.vendor, &view.printer);
     let on = [format!(" on your {printer}"), String::new()];
     let on = &on[usize::from(printer.is_empty())];
     let adding = format!("Which {vendor} filaments do you want{on}?");
     let asked = removal(view).unwrap_or(adding);
-    let count = |(came, all)| format!("Getting what you ticked: {came} of {all}.");
-    let getting = view.getting.map(count);
     let finding = view.find.as_ref().map(|typed| format!("{FIND}{typed}"));
-    getting
-        .or(finding)
-        .or((!vendor.is_empty()).then_some(asked))
+    finding.or((!vendor.is_empty()).then_some(asked))
 }
 
 /// The question while removing: which to remove, or that there are none.

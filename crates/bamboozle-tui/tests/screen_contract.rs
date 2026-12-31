@@ -95,8 +95,6 @@ mod choosing;
 mod colour;
 #[path = "screen_contract/ending.rs"]
 mod ending;
-#[path = "screen_contract/getting.rs"]
-mod getting;
 #[path = "screen_contract/looking.rs"]
 mod looking;
 #[path = "screen_contract/removing.rs"]
@@ -105,3 +103,5 @@ mod removing;
 mod reviewing;
 #[path = "screen_contract/window.rs"]
 mod window;
+#[path = "screen_contract/working.rs"]
+mod working;

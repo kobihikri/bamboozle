@@ -2,7 +2,7 @@
 //! how a run of theirs stands in each state. Nothing here is fetched.
 
 use bamboozle_run::State;
-use bamboozle_tui::{Call, Family, Row, View};
+use bamboozle_tui::{Call, Family, Row, Stands, View, Work};
 
 /// The calls of the made-up run: what each says, its bytes, its milliseconds.
 const CALLS: &[(&str, u64, u64)] = &[
@@ -61,8 +61,7 @@ pub fn sample(state: State, second: bool) -> View {
         vendor: name.to_string(),
         printer: "Bambu Lab H2C".to_string(),
         folder: "~/Library/Application Support/BambuStudio/user/default".to_string(),
-        planned: adds.len() + removes.len(),
-        failed: failures(&removes, state),
+        work: work(&made.families, state),
         audit: "~/.bamboozle/audit/latest.jsonl".to_string(),
         untouched: "everything else in Bambu Studio".to_string(),
         families: made.families,
@@ -82,12 +81,29 @@ fn presets(made: &Maker, installed: bool) -> Vec<String> {
     chosen.map(preset).collect()
 }
 
-/// What failed, in the states that end with a failure: every removal.
-fn failures(removes: &[String], state: State) -> Vec<(String, String)> {
-    let why = "Bambu Studio's folder is read-only";
+/// The change shown in hand, or failed.
+const SECOND: usize = 1;
+/// Why it failed: nothing, or the folder.
+const WHY: [&str; 2] = ["", "Bambu Studio's folder is read-only"];
+
+/// How each wanted change stands: the second in hand while the run works,
+/// failed in the states that end with a failure, and the others made.
+fn work(families: &[Family], state: State) -> Vec<Work> {
     let failing = WITH_A_FAILURE.contains(&state);
-    let failed = removes.iter().filter(|_| failing);
-    failed.map(|gone| (gone.clone(), why.to_string())).collect()
+    let second = [
+        [Stands::Done, Stands::Failed][usize::from(failing)],
+        Stands::Getting,
+    ];
+    let second = second[usize::from(state == State::Applying)];
+    let rows = families.iter().flat_map(|family| family.rows.iter());
+    let line = |(place, row): (usize, &Row)| Work {
+        name: row.name.clone(),
+        removes: row.installed,
+        stands: [Stands::Done, second][usize::from(place == SECOND)],
+        reason: WHY[usize::from(failing && place == SECOND)].to_string(),
+        ..Work::default()
+    };
+    rows.enumerate().map(line).collect()
 }
 
 fn call(told: &(&str, u64, u64)) -> Call {
