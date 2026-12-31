@@ -132,3 +132,42 @@ fn site_catalogue_gives_up_on_a_silent_server() {
         "a server that never answers is not waited on for ever: {read:?}"
     );
 }
+
+/// Answers one connection alone, with every reply in turn, for as long as
+/// the client keeps it open.
+fn keeping_open(bodies: &[&str]) -> String {
+    let (listener, base) = listening();
+    let whole = |body: &&str| {
+        let length = body.len();
+        format!("HTTP/1.1 {FOUND}\r\nContent-Length: {length}\r\n\r\n{body}")
+    };
+    let replies: Vec<String> = bodies.iter().map(whole).collect();
+    thread::spawn(move || {
+        let mut streams = listener.iter().flat_map(TcpListener::incoming).flatten();
+        let mut reader = streams.next().map(BufReader::new);
+        for reply in replies {
+            let lines = reader.iter_mut().flat_map(|reader| reader.lines());
+            let asked = lines.map_while(Result::ok);
+            asked.take_while(|line| !line.is_empty()).for_each(drop);
+            let sent = reader.iter_mut().map(BufReader::get_mut);
+            sent.for_each(|stream| drop(stream.write_all(reply.as_bytes())));
+        }
+    });
+    base
+}
+
+// contract: SRC-8
+#[test]
+fn site_catalogue_asks_for_files_over_one_connection() {
+    let base = keeping_open(&[INDEX, PRESET, PRESET]);
+    let source = SiteCatalogue::at(&base).within(SHORT_WAIT);
+
+    let read = [
+        source.index(),
+        source.preset(PRESET_PATH),
+        source.preset(PRESET_PATH),
+    ];
+
+    let read = read.map(|file| file.map(|bytes| bytes.len()));
+    assert_eq!(read, [INDEX, PRESET, PRESET].map(|text| Ok(text.len())));
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "site_catalogue_asks_for_files_over_one_connection",
+    "file": "crates/bamboozle-catalogue/src/site.rs",
+    "from": "self.client.get_or_init(|| self.agent())",
+    "to": "self.agent()"
+  }
+]

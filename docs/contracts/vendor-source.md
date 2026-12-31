@@ -12,3 +12,4 @@ this machine only.
 - **SRC-5** (catalogue-stands-on-contracts-alone) A site refuses a file it does not hold, naming the path asked.
 - **SRC-6** (catalogue-stands-on-contracts-alone) A site refuses a file larger than the limit it reads under.
 - **SRC-7** (catalogue-stands-on-contracts-alone) A site that does not answer within the time allowed is given up on and refused.
+- **SRC-8** (site-keeps-its-connection) Files asked of a site one after another come over one connection, for as long as the site keeps it open.

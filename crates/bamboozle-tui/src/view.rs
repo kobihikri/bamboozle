@@ -6,7 +6,7 @@ use crate::manner::Manner;
 
 /// Everything one frame is drawn from: the run as it stands at this moment.
 /// Contract: docs/contracts/screen.md
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct View {
     /// The state the run is in.
     pub state: State,
@@ -26,6 +26,9 @@ pub struct View {
     pub cursor: (usize, usize),
     /// What the person typed to find a filament, while they are finding.
     pub find: Option<String>,
+    /// How many of the ticked filaments came and how many were asked for,
+    /// while they are being got.
+    pub getting: Option<(usize, usize)>,
     /// The names of the presets the plan adds.
     pub adds: Vec<String>,
     /// The names of the presets the plan removes.
@@ -52,23 +55,7 @@ impl View {
     pub fn at(state: State) -> View {
         View {
             state,
-            hosts: Vec::new(),
-            whose: String::new(),
-            calls: Vec::new(),
-            vendor: String::new(),
-            printer: String::new(),
-            families: Vec::new(),
-            cursor: Default::default(),
-            find: None,
-            adds: Vec::new(),
-            removes: Vec::new(),
-            folder: String::new(),
-            planned: Default::default(),
-            failed: Vec::new(),
-            audit: String::new(),
-            untouched: String::new(),
-            details: false,
-            manner: Manner::default(),
+            ..View::default()
         }
     }
 }

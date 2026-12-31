@@ -16,6 +16,8 @@ mod asks;
 mod choices;
 #[path = "face_contract/finds.rs"]
 mod finds;
+#[path = "face_contract/gets.rs"]
+mod gets;
 #[path = "face_contract/works.rs"]
 mod works;
 

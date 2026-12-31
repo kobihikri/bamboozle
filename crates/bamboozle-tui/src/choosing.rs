@@ -26,12 +26,17 @@ const NOTHING: usize = 0;
 const FIND: &str = "Find: ";
 
 /// The question, with the vendor and the printer in it; or, while the
-/// person finds a filament, what they typed so far.
+/// person finds a filament, what they typed so far; or, once they went on,
+/// how much of what they ticked came.
 pub(crate) fn question(view: &View) -> Option<String> {
     let (vendor, printer) = (&view.vendor, &view.printer);
     let asked = format!("Which {vendor} filaments do you want on your {printer}?");
+    let count = |(came, all)| format!("Getting what you ticked: {came} of {all}.");
+    let getting = view.getting.map(count);
     let finding = view.find.as_ref().map(|typed| format!("{FIND}{typed}"));
-    finding.or((!vendor.is_empty()).then_some(asked))
+    getting
+        .or(finding)
+        .or((!vendor.is_empty()).then_some(asked))
 }
 
 /// What the ticks would change, or nothing when they change nothing.

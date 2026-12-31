@@ -7,7 +7,7 @@ use bamboozle_run::{Face, Offer, Outcome, Plan, Record, State, Tick, Verdict};
 use bamboozle_tui::{Call, Manner, View};
 
 use crate::choosing;
-use crate::seen::{added, reason, removed, writes};
+use crate::seen::{added, arrived, fresh, reason, removed, writes};
 use crate::sentences;
 
 /// The keys a person answers with, by the names the screen's footer gives.
@@ -117,11 +117,16 @@ impl Face for Guided<'_> {
         });
     }
     fn choose(&self, offers: &[Offer], installed: &[String]) -> Option<Vec<Tick>> {
-        choosing::choose(self, offers, installed)
+        let ticks = choosing::choose(self, offers, installed)?;
+        if let Some(count) = fresh(offers, &ticks, installed) {
+            self.drawn(|view| view.getting = Some(count));
+        }
+        Some(ticks)
     }
     fn review(&self, plan: &Plan, folder: &Path) -> Verdict {
         self.drawn(|view| {
             view.state = State::Reviewing;
+            view.getting = None;
             view.planned = plan.changes.len();
             view.adds = plan.changes.iter().filter_map(added).collect();
             view.removes = plan.changes.iter().filter_map(removed).collect();
@@ -166,6 +171,7 @@ impl Face for Guided<'_> {
         let missing = record.port == PACKAGES && !record.answered;
         let why = record.reason.clone().filter(|_| missing);
         self.drawn(|view| {
+            view.getting = arrived(view.getting, record);
             let shown = view.state != State::Applying || writes(record);
             view.calls.extend(shown.then_some(call));
             view.failed.extend(why.map(|why| (String::new(), why)));

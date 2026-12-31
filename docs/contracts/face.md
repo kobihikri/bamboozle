@@ -22,3 +22,4 @@ feeds both the same run and compares what they said.
 - **FACE-16** (choice-names-the-missing-package) While choosing, the guided face shows the reason of every package that could not be had in this look.
 - **FACE-17** (guided-shows-the-work) From the approval on, and again once Studio is closed, the guided face shows the run applying: how many changes are planned, and of the calls only those that write a change; the result has every call again.
 - **FACE-18** (esc-stops-the-work) While changes are written the guided face answers that the work should stop once Esc was pressed; it never waits for a key, and any other pressed meanwhile is kept and heard by what is asked next.
+- **FACE-19** (face-counts-what-arrives) From the moment the person goes on from the choice until the review, the guided face counts the ticked filaments that have to be got and those that came; when none has to be got it counts nothing.

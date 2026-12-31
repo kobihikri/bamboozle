@@ -103,14 +103,15 @@ pub(crate) fn chrome(view: &View, own: (Option<String>, String, bool), frame: &m
     frame.render_widget(asking(says), sentence);
     frame.render_widget(Paragraph::new(change), footer);
     frame.render_widget(Paragraph::new(ruled(rule, marks)), rule);
-    frame.render_widget(right(offered(keys, writes)), footer);
+    frame.render_widget(right(offered(view, keys, writes)), footer);
     body
 }
 
 /// The keys a state offers, without the one that writes when nothing would
-/// be written.
-fn offered(keys: &[&str], writes: bool) -> String {
-    let kept = keys.iter().filter(|key| writes || **key != GO_AHEAD);
+/// be written; none while what was ticked is being got.
+fn offered(view: &View, keys: &[&str], writes: bool) -> String {
+    let heard = keys.iter().filter(|_| view.getting.is_none());
+    let kept = heard.filter(|key| writes || **key != GO_AHEAD);
     let kept: Vec<&str> = kept.copied().collect();
     kept.join(&SPACE.repeat(BETWEEN_KEYS))
 }

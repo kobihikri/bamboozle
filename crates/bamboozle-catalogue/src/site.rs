@@ -7,6 +7,7 @@
 //! for. Linear in the bytes of the path and of the file.
 
 use bamboozle_preset::{CatalogueSource, Refusal};
+use std::cell::OnceCell;
 use std::time::Duration;
 use ureq::Agent;
 
@@ -29,6 +30,9 @@ pub struct SiteCatalogue {
     base: String,
     limit: u64,
     patience: Duration,
+    /// The one client of every fetch: it keeps a connection the site leaves
+    /// open, so the next file does not wait for a new one.
+    client: OnceCell<Agent>,
 }
 
 impl SiteCatalogue {
@@ -38,6 +42,7 @@ impl SiteCatalogue {
             base: base.trim_end_matches(BETWEEN).to_string(),
             limit: USUAL_LIMIT,
             patience: USUAL_PATIENCE,
+            client: OnceCell::new(),
         }
     }
 
@@ -64,7 +69,8 @@ impl SiteCatalogue {
     /// One file of the site, within the limits, or why it was not taken.
     fn fetched(&self, path: &str) -> Result<Vec<u8>, Refusal> {
         let address = format!("{}{BETWEEN}{}", self.base, encoded(path));
-        let answered = self.agent().get(&address).call();
+        let client = self.client.get_or_init(|| self.agent());
+        let answered = client.get(&address).call();
         let read = answered.and_then(|mut response| {
             let body = response.body_mut().with_config().limit(self.limit);
             body.read_to_vec()

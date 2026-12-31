@@ -1,7 +1,8 @@
 /// Where a run stands, as the state table of the design names it.
 /// Contract: docs/contracts/run.md
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum State {
+    #[default]
     Starting,
     Looking,
     Choosing,

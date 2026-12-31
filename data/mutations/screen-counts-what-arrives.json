@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "what_was_ticked_is_counted_as_it_arrives_and_no_key_is_offered",
+    "file": "crates/bamboozle-tui/src/chrome.rs",
+    "from": ".filter(|_| view.getting.is_none())",
+    "to": ".filter(|_| true)"
+  }
+]

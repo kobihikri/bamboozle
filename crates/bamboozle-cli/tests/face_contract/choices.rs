@@ -13,9 +13,10 @@ use crate::{asking, offers, ticked, FIRST, GO_AHEAD, LEAVE, NOZZLE, SECOND};
 /// Another family, or another printer, than the suite's offers name.
 const ELSEWHERE: &str = "Another face suite shelf";
 /// A key that means nothing here, then the keys of a person who goes down
-/// to the second family and ticks there; and how often that is drawn.
+/// to the second family, ticks there and goes on; and how often that is
+/// drawn: at the start, and once for each key that means something.
 const KEYS: &str = "tab down space enter";
-const DRAWN: usize = 3;
+const DRAWN: usize = 4;
 /// A nozzle size that is not the first a filament comes in.
 const WIDE: &str = "0.65 mm";
 
@@ -34,7 +35,11 @@ fn the_cursor_crosses_families_and_a_key_that_means_nothing_is_passed_over() {
     let views = views.borrow();
     assert_eq!(chosen, Some(vec![ticked(SECOND)]));
     assert_eq!(views.last().map(|view| view.cursor), Some((SECOND, FIRST)));
-    assert_eq!(views.len(), DRAWN, "drawn at the start and for each move");
+    assert_eq!(
+        views.len(),
+        DRAWN,
+        "drawn at the start and for each key heard"
+    );
 }
 
 // contract: FACE-11

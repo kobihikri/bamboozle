@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "what_was_ticked_is_counted_from_going_ahead_to_the_review",
+    "file": "crates/bamboozle-cli/src/seen.rs",
+    "from": "(came + one, all)",
+    "to": "(came, all)"
+  }
+]

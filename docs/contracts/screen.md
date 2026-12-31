@@ -30,3 +30,4 @@ text and styles. The design is `docs/design/ui-committee.md`.
 - **SCR-24** (dry-run-result-says-nothing-was-written) The result of a dry run that ended well says "Done. This was a dry run: nothing was written." and counts its changes as "would be done"; any other result says neither.
 - **SCR-25** (applying-offers-only-to-stop) While changes are written the footer offers Esc to stop and no other key, since no other is heard.
 - **SCR-26** (choice-shows-who-is-left-out) While choosing, each vendor the run passed over is named below the list as "Left out:" with the whole reason; a window too short for both keeps the list.
+- **SCR-27** (screen-counts-what-arrives) While the ticked filaments are being got, the sentence says how many of them came, and the footer offers no key.
