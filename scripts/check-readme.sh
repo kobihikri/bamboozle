@@ -72,3 +72,8 @@ for gone in 'catalogue list' 'catalogue choose' 'bamboozle import' 'bamboozle ve
   ! grep -qF -- "$gone" "$README" || fail "the README still tells of '$gone', which the command lacks"
 done
 echo "check-readme: green, 4 films under their use cases and every flag told"
+
+# With --asked: the films show the flow that asks what to do first.
+[ "${1:-}" = --asked ] || exit 0
+grep -q "What shall we do today?" README.md ||
+  { echo "check-readme: no film is said to open on what to do" >&2; exit 1; }

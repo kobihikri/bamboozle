@@ -59,8 +59,10 @@ Everything else terminates in the count of vendors and changes.
 
 | From | To | By | Required |
 |---|---|---|---|
-| Starting | Looking | the run begins | — |
+| Starting | Asking | the run begins | — |
+| Asking | Looking | what to do and whose filaments are answered | at least one vendor |
 | Looking | Choosing | studio, printers and every vendor's offers are read | at least one printer and one offer |
+| Choosing | Asking | Esc | — |
 | Looking | Failed | a locator or catalogue strategy fails or refuses | the reason, and `r` to look again |
 | Choosing | Reviewing | Enter | — (an empty plan says "nothing to change") |
 | Reviewing | Choosing | Esc | ticks kept |

@@ -32,3 +32,6 @@ text and styles. The design is `docs/design/ui-committee.md`.
 - **SCR-26** (choice-shows-who-is-left-out) While choosing, each vendor the run passed over is named below the list as "Left out:" with the whole reason; a window too short for both keeps the list.
 - **SCR-27** (screen-counts-what-arrives) While the ticked filaments are being got, the sentence says how many of them came, and the footer offers no key.
 - **SCR-28** (looking-names-only-what-it-contacts) Looking speaks of contacting only when a host is named, and whose files they are is shown in full, on as many lines as it needs.
+- **SCR-29** (screen-asks-with-a-list) Asking shows one question, one row an answer with a few words saying what it means, the cursor's row marked, and the step it is of five; the words go before the answers are cut when the window narrows.
+- **SCR-30** (guided-points-at-the-file) When a file is to be brought, the screen says its name, the page and the folder, each whole.
+- **SCR-31** (screen-works-a-line-a-filament) The work screen shows one bar for the plan and one line a change with its name, how it stands, its bytes and its time; a failed one shows its reason, and when all were tried the sentence says how it ended.

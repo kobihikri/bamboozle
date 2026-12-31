@@ -164,3 +164,57 @@ at most four keys on the right.
 - The 150 ms and 10 s thresholds, the audit file's place and the
   `bamboozle log --last` command are proposals.
 - No seat read this repository's code.
+
+## The flow, as the owner ruled it on 2026-12-31
+
+The owner, using the screen: "Where is the action choice? the vendor
+choice? the progress view?" The Home screen and the vendor picker above had
+not been built, and one list mixed the vendors. This section replaces the
+`v` picker and the separate Apply and Result pages.
+
+One question per screen; Esc goes back one; a question with one possible
+answer is skipped.
+
+| Step | Screen | What bamboozle says |
+|---|---|---|
+| 1 of 5 | Start | "What shall we do today?" Add filaments, Remove filaments, Use a file I downloaded |
+| 2 of 5 | Maker | "Whose filaments?" one row a manufacturer |
+| — | Look | "Let me look around..." for that manufacturer alone |
+| 3 of 5 | Choose | "Which Polymaker filaments do you want?" or "Which do you want to remove?" |
+| 4 of 5 | Review | "Here is what I will do." |
+| 5 of 5 | Work | one bar, one line a filament, until a key ends it |
+
+```
+  bamboozle                                                     Start · 1 of 5
+
+  What shall we do today?
+
+  › Add filaments                  to Bambu Studio, from their manufacturer
+    Remove filaments               that I added before
+    Use a file I downloaded        when the manufacturer wants you to fetch it
+  ────────────────────────────────────────────────────────────────────────────
+                                                          enter choose  q quit
+```
+
+```
+  bamboozle                                                      Work · 5 of 5
+
+  Adding 3 filaments. You can leave this running.
+  ████████████████████░░░░░░░░░░  2 of 3
+
+  ● PolyLite PLA                   added                          2 kB  505 ms
+  ● PolyTerra PLA                  added                          2 kB  260 ms
+  › PolyMax PLA                    downloading…
+  ────────────────────────────────────────────────────────────────────────────
+  Nothing is lost if you stop now.                                    esc stop
+```
+
+- **Asking first, looking after.** The action and the manufacturer are asked
+  before anything is fetched, so only the chosen manufacturer is contacted.
+- **Add never removes.** While adding, what is installed is shown as there
+  and cannot be unticked; removing has its own action, which lists only what
+  is installed and removes what is ticked.
+- **Files are had while working**, after the approval, as the algorithm says
+  (step 10.1). The review names each filament before its file is had.
+- **The work screen stays** as the result, with failures and their reasons,
+  until a key.

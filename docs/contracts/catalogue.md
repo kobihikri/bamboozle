@@ -15,3 +15,4 @@ package shaped like that vendor's own; adding a vendor adds a row, not a test.
 - **CAT-10** (every-line-is-run-by-a-contract-test) `preset` whose stored file cannot be had, or reads as no preset, is refused with the reason.
 - **CAT-11** (unnamed-family-is-other) A filament whose name carries none of the known material families is offered under the family "Other", never under an empty one.
 - **CAT-8** (presets-are-made-for-the-printer-asked) The preset's file lists the printer asked, at the nozzle size asked, among the printers it is for, whatever the vendor's stored file lists.
+- **CAT-12** (catalogue-names-a-preset-unfetched) `named(offer, nozzle)` answers the name the preset of that offer will carry, without asking anything of the package; the preset, once had, carries that very name.
