@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "installed_already_a_ticked_filament_is_neither_asked_for_nor_changed",
+    "file": "crates/bamboozle-run/src/offer.rs",
+    "from": "vendor.is_empty() || vendor.ends_with(' ')",
+    "to": "vendor.ends_with(' ')"
+  },
+  {
+    "fixture": "installed_already_and_offered_by_nobody_a_filament_stays",
+    "file": "crates/bamboozle-run/src/plan_of.rs",
+    "from": "!its.is_empty() && !ticked",
+    "to": "!ticked"
+  }
+]

@@ -61,10 +61,8 @@ fn shown(offers: &[Offer], choice: &Choice) -> Vec<usize> {
 
 /// Whether a preset of this offer is among the installed ones.
 pub(crate) fn holds(offer: &Offer, installed: &[String]) -> bool {
-    let (material, printer) = (&offer.material, &offer.printer);
-    let named = |nozzle: &String| format!("{material} @{printer} {nozzle} nozzle");
-    let mut names = offer.nozzles.iter().map(named);
-    names.any(|ending| installed.iter().any(|name| name.ends_with(&ending)))
+    let at = |size: &String| installed.iter().any(|name| offer.names(name, size));
+    offer.nozzles.iter().any(at)
 }
 
 /// One tick for each ticked offer, at the first nozzle size it comes in.

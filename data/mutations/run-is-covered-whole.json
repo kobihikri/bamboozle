@@ -8,8 +8,8 @@
   {
     "fixture": "an_installed_preset_no_longer_ticked_is_removed_once_approved",
     "file": "crates/bamboozle-run/src/plan_of.rs",
-    "from": "let mut changes = removals(walk, &presets);",
-    "to": "let mut changes: Vec<Change> = Vec::new();"
+    "from": "changes.extend(gone.cloned().map(Change::Remove));",
+    "to": "drop(gone.cloned().map(Change::Remove));"
   },
   {
     "fixture": "a_change_written_but_not_found_ends_the_run_partly_done",

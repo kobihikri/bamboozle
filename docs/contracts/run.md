@@ -28,3 +28,5 @@ Each clause names, in brackets, the ledger step whose tests hold it.
 - **RUN-15** (run-reconciles-its-result) When the face stops the work, the change in flight finishes, the rest count as not tried, and the result is verified as usual.
 - **RUN-16** (run-reconciles-its-result) After applying, the writer's verify is asked once for the whole plan and its answer decides between Done and PartlyDone.
 - **RUN-18** (result-names-the-audit-file) The outcome names the audit file the recorder kept, by the full path the recorder answers.
+- **RUN-19** (installed-filaments-are-left-alone) A ticked filament that is installed already at the ticked nozzle size, under the name it is given now or the one without the vendor that earlier releases gave it, is not asked of its vendor and is not changed.
+- **RUN-20** (installed-filaments-are-left-alone) An installed preset is removed only when it was offered and is not ticked; one that no vendor offers stays.
