@@ -256,7 +256,8 @@ This project says only what it has seen.
   Studio was not signed in, so nothing is known there about syncing. Nothing
   was sliced or printed with them.
 - **Not yet seen for the guided screen:** real Bambu Studio on macOS or on
-  Windows. The automated tests pass on macOS.
+  Windows. The automated tests
+  pass on macOS and on Linux.
 - **Earlier versions, macOS, same Studio version.** 0.3.0 installed
   Polymaker's PolyLite PLA for the H2C, and Studio listed it with the
   published values. A bundle import survived a restart and a cloud sync.

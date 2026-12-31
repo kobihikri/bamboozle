@@ -1,6 +1,8 @@
 # Builds the bamboozle command for each platform Bambu Studio runs on and
 # attaches the packages to the release of the tag that was pushed. The packages
-# are not code-signed; the README says so.
+# are not code-signed; the README says so. The release stays a draft, which the
+# installers do not see, until every platform has passed its tests and attached
+# its package.
 name: release
 
 on:
@@ -36,7 +38,7 @@ jobs:
       - name: Open the release the packages attach to
         run: >
           gh release view "$TAG" ||
-          gh release create "$TAG" --title "bamboozle $TAG" --verify-tag
+          gh release create "$TAG" --draft --title "bamboozle $TAG" --verify-tag
           --notes "Packages for macOS, Windows and Linux. They are not code-signed: see the README for how to run them."
 
   package:
@@ -78,3 +80,11 @@ jobs:
           fi
       - name: Attach it to the release
         run: gh release upload "$TAG" "$PACKAGE" --clobber
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Let everyone see the release, now that it is whole
+        run: gh release edit "$TAG" --draft=false --latest

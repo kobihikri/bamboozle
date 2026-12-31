@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/bamboozle-preset", "crates/bamboozle-studio", "crates/bamboozle-catalogue", "crates/bamboozle-run", "crates/bamboozle-guard", "crates/bamboozle-tui", "crates/bamboozle-cli"]
 
 [workspace.package]
-version = "0.4.1"
+version = "0.5.0"
 edition = "2021"
 license = "MIT"
 publish = false
