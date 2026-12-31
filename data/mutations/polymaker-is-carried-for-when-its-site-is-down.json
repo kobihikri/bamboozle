@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "a_carried_copy_answers_every_preset_its_list_names",
+    "file": "crates/bamboozle-catalogue/src/carried.rs",
+    "from": ".find(|(name, _)| name == path)",
+    "to": ".find(|(name, _)| name == path && name.len() < path.len())"
+  },
+  {
+    "fixture": "a_carried_copy_answers_only_what_the_site_does_not",
+    "file": "crates/bamboozle-catalogue/src/carried.rs",
+    "from": "let before = Some(source);",
+    "to": "let before = Some(source).filter(|_| false);"
+  },
+  {
+    "fixture": "a_carried_copy_answers_when_the_site_is_down",
+    "file": "crates/bamboozle-catalogue/src/carried.rs",
+    "from": "asked.or_else(|refused| self.carried(INDEX_FILE, refused))",
+    "to": "asked"
+  }
+]

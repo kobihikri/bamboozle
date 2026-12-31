@@ -22,7 +22,7 @@ mod variants;
 
 pub use bundle::{unpacked, NOT_A_BUNDLE, SETTINGS_ID_KEY, VERSION_KEY};
 pub use catalogue_choice::chosen_for;
-pub use catalogue_folder::FolderCatalogue;
+pub use catalogue_folder::{FolderCatalogue, INDEX_FILE};
 pub use catalogue_offer::{offers, Offer};
 pub use catalogue_source::CatalogueSource;
 pub use flatten::StudioFlattener;

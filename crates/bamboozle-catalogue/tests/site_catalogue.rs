@@ -10,6 +10,9 @@ use std::net::{TcpListener, TcpStream};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
+#[path = "site_catalogue/carried.rs"]
+mod carried;
+
 const LOCAL: &str = "127.0.0.1:0";
 const INDEX: &str = r#"{"presets":[]}"#;
 const PRESET: &str = r#"{"name":"Maker PLA+ @BBL H2C"}"#;

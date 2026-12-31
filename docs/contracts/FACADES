@@ -79,12 +79,14 @@ bamboozle-studio facade DATA_FOLDER
 bamboozle-studio facade CONFIGURATION
 bamboozle-studio facade INFO_EXTENSION
 bamboozle-catalogue facade SiteCatalogue
+bamboozle-catalogue facade CarriedCatalogue
 bamboozle-preset facade BASE_ID_KEY
 bamboozle-preset facade CatalogueSource
 bamboozle-preset facade chosen_for
 bamboozle-preset facade filament_id
 bamboozle-preset facade Flattener
 bamboozle-preset facade FolderCatalogue
+bamboozle-preset facade INDEX_FILE
 bamboozle-preset facade FROM_KEY
 bamboozle-preset facade ID_KEY
 bamboozle-preset facade INCLUDE_KEY

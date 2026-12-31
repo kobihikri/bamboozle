@@ -11,7 +11,8 @@ use std::fs;
 use std::path::{Component, Path, PathBuf};
 
 /// The file a catalogue's index is kept in.
-const INDEX_FILE: &str = "index.json";
+/// Contract: docs/contracts/vendor-source.md
+pub const INDEX_FILE: &str = "index.json";
 /// What a path that would leave the folder is refused as.
 const OUTSIDE: &str = "names a place outside the catalogue";
 /// What a file the folder does not give is refused as.

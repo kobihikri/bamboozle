@@ -6,7 +6,7 @@
 //! from the vendor's index, so it is encoded byte by byte before it is asked
 //! for. Linear in the bytes of the path and of the file.
 
-use bamboozle_preset::{CatalogueSource, Refusal};
+use bamboozle_preset::{CatalogueSource, Refusal, INDEX_FILE};
 use std::cell::OnceCell;
 use std::time::Duration;
 use ureq::Agent;
@@ -94,7 +94,7 @@ fn escaped(byte: u8) -> String {
 
 impl CatalogueSource for SiteCatalogue {
     fn index(&self) -> Result<Vec<u8>, Refusal> {
-        self.fetched("index.json")
+        self.fetched(INDEX_FILE)
     }
 
     fn preset(&self, path: &str) -> Result<Vec<u8>, Refusal> {
