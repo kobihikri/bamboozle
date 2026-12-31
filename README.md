@@ -75,18 +75,28 @@ Each use case is one tedious job, done for you. More use cases will follow.
 
 Filament makers publish a tuned profile for each of their filaments and each
 printer. `bamboozle` lists the ones made for the printers you own, and
-installs the ones you tick as **custom filaments** in Bambu Studio, each
+installs the ones you select as **custom filaments** in Bambu Studio, each
 carrying the maker's own values.
 
-It asks one question a screen:
+It opens on **Home** and goes one level down with each <kbd>enter</kbd>, one
+level up with each <kbd>esc</kbd>. The second row always says where you are:
 
-1. **What shall we do today?** Add filaments, remove filaments, or use a file
-   you downloaded.
-2. **Whose filaments?** One maker at a time.
-3. **Which filaments?** Tick them in the list.
-4. **Here is what I will do.** Nothing is written before you agree here.
-5. **The work.** One bar for all of it and a line for each filament, which
-   stay on the screen as the result.
+```
+Home › Filaments › Import › Polymaker
+```
+
+| Place | What is there |
+|---|---|
+| **Home** | the areas: Filaments, Printers, History |
+| **Filaments** | Import new ones, or see what is Installed |
+| **Import** | the makers; then a maker's filaments; then a filament's nozzle sizes |
+| **Installed** | what `bamboozle` added, and where you remove it |
+| **Printers** | the printers set up in Bambu Studio |
+| **History** | what earlier runs did |
+
+Select what you want and press <kbd>r</kbd> to review it. **Nothing is written
+before you agree there.** The work then shows one bar for all of it and a line
+for each filament, and the same lines stay as the result.
 
 | Maker | How its profiles arrive |
 |---|---|
@@ -101,37 +111,38 @@ bamboozle
 
 #### Import from Polymaker
 
-Nothing to download first. Choose **Add filaments**, then **Polymaker**. Find a
-filament, tick it, read what will be done, and press <kbd>enter</kbd>.
+Nothing to download first. Open **Filaments**, **Import**, then **Polymaker**.
+Find a filament, select it, press <kbd>r</kbd> to read what will be done, and
+<kbd>enter</kbd> to do it.
 
 <p align="center">
-  <img src="assets/demo-filament-import.webp" alt="In a terminal, bamboozle asks what to do and whose filaments. Two Polymaker filaments are found by typing, ticked and reviewed, and each is installed on a line of its own. Bambu Studio then lists both under Custom." width="100%">
+  <img src="assets/demo-filament-import.webp" alt="In a terminal, bamboozle opens on Home and goes down through Filaments and Import to Polymaker. Two of its filaments are found by typing, selected and reviewed, and each is installed on a line of its own. Bambu Studio then lists both under Custom." width="100%">
 </p>
 
 #### Import from eSUN
 
 Download the **Bambu Lab** package from
 [eSUN's parameter page](https://www.esun3d.com/parameters-download) and leave
-it, as `Bambu_Lab.zip`, in your Downloads folder. Then choose **Add
-filaments** and **eSUN**: `bamboozle` says which file it looks for and where,
-and lists what is in it.
+it, as `Bambu_Lab.zip`, in your Downloads folder. Then open **Filaments**,
+**Import**, **eSUN**. The details beside eSUN say which file it reads, the page
+it comes from and the folder it looks in.
 
 <p align="center">
-  <img src="assets/demo-esun-import.webp" alt="In a terminal, bamboozle asks what to do and whose filaments, and says which file to download. Two eSUN filaments are found by typing, ticked and reviewed, and each is installed on a line of its own. Bambu Studio then lists both under Custom." width="100%">
+  <img src="assets/demo-esun-import.webp" alt="In a terminal, bamboozle goes from Home through Filaments and Import to eSUN, and says which file to download. Two eSUN filaments are found by typing, selected and reviewed, and each is installed on a line of its own. Bambu Studio then lists both under Custom." width="100%">
 </p>
 
 #### Bring a file you downloaded
 
-Choose **Use a file I downloaded**: `bamboozle` names the file, the page to
-download it from and the folder to put it in, and looks there when you press
-<kbd>enter</kbd>. If you keep it somewhere else, name the folder:
+A maker whose files you download yourself, such as eSUN, is read from your
+Downloads folder. If you keep the file somewhere else, name the folder, and
+<kbd>enter</kbd> on that maker looks there:
 
 ```sh
 bamboozle --downloads ~/from-esun
 ```
 
 <p align="center">
-  <img src="assets/demo-bring-a-file.webp" alt="Asked to use a downloaded file, bamboozle names eSUN's package, its page and the folder given on the command line, then lists eSUN's filaments from it and installs one." width="100%">
+  <img src="assets/demo-bring-a-file.webp" alt="Beside eSUN, bamboozle names eSUN's package, its page and the folder given on the command line, then lists eSUN's filaments from it and installs one." width="100%">
 </p>
 
 #### See what it would do
@@ -158,18 +169,22 @@ start-up is cut. The record each filmed run wrote is in
 
 | Key | Does |
 |---|---|
-| <kbd>↑</kbd> <kbd>↓</kbd> | move between answers, or between filaments |
-| <kbd>space</kbd> | tick or untick the filament under the cursor |
+| <kbd>↑</kbd> <kbd>↓</kbd> | move in the list |
+| <kbd>enter</kbd> | go one level down; in the review, start the work |
+| <kbd>esc</kbd> | go one level up; during the work, stop after the change in progress |
+| <kbd>space</kbd> | select or unselect the row under the cursor |
 | <kbd>/</kbd> | find by typing; <kbd>enter</kbd> keeps the matches, <kbd>esc</kbd> brings the whole list back |
-| <kbd>enter</kbd> | choose an answer; from the list, go to the review; from the review, start the work |
-| <kbd>esc</kbd> | go back one step; during the work, stop after the change in progress |
+| <kbd>r</kbd> | review what you selected; when something failed, try again |
 | <kbd>d</kbd> | at the result, show every step that was taken |
+| <kbd>?</kbd> | list the keys of the page you are on |
 | <kbd>q</kbd> | leave |
 
-To take filaments out again, choose **Remove filaments** and tick the ones to
-remove. It lists only what `bamboozle` added.
+The last row of every page names the keys that do something there.
 
-Open Bambu Studio again. The filaments you ticked are in its filament list
+To take filaments out again, open **Filaments**, **Installed**, and select the
+ones to remove. It lists only what `bamboozle` added.
+
+Open Bambu Studio again. The filaments you selected are in its filament list
 under **Custom**.
 
 #### What you get: a custom filament
@@ -190,9 +205,9 @@ kind Bambu Studio makes when you create one by hand:
 | | By hand | With bamboozle |
 |---|---|---|
 | Find the profiles | Open each maker's site, choose your slicer and your printer, find each filament | One list for each maker, for the printers you already have |
-| Get them | Download each one | Polymaker's are fetched when you tick them; eSUN's come in one package |
+| Get them | Download each one | Polymaker's are fetched when you agree to the review; eSUN's come in one package |
 | Put them in Studio | File → Import → Import Configs, for each file | Press <kbd>enter</kbd> |
-| Change your mind | Find each preset in Studio and delete it | Choose Remove filaments and tick it |
+| Change your mind | Find each preset in Studio and delete it | Open Installed, select it, and agree |
 
 ## How it behaves
 
@@ -218,7 +233,7 @@ with the materials the makers publish for exactly this purpose.
 
 - No account, no sign-in, no telemetry, no analytics.
 - The only site it contacts is `presets.polymaker.com`, for the list and the
-  profiles you tick. It sends nothing about you or your printers.
+  profiles you select. It sends nothing about you or your printers.
 - It reads the list of printers in Bambu Studio's settings, Studio's profile
   folders, and the package you downloaded. All of it stays on your computer.
 

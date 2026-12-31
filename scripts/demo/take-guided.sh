@@ -52,7 +52,7 @@ cut() {
 # opened: a terminal that fills the frame, with a plain prompt.
 opened() {
   env HOME="$MADE" PATH="$STAGE:$PATH" PS1='$ ' xterm -u8 -T "$TITLE" \
-    -fa 'Cascadia Mono' -fs 17 -geometry 91x24+320+180 -b 24 -bw 0 \
+    -fa 'Cascadia Mono' -fs 17 -geometry 88x24+320+180 -b 24 -bw 0 \
     -bg '#0d1117' -fg '#e6edf3' -e sh > /dev/null 2>&1 < /dev/null &
   TERMINAL=$!
   WINDOW=$(xdotool search --sync --onlyvisible --name "$TITLE" | sed -n 1p)
@@ -76,22 +76,23 @@ found() {
   key Escape 1
 }
 
-# added <maker's place>: what to do is adding filaments, and then whose they
-# are: the first maker, or the one a row below, whose file is brought.
-added() {
-  key Return 2.5
+# opened_at <maker's place>: down from Home through Filaments and Import to a
+# maker's filaments: the first maker, or the one a row below, whose details
+# name the file that is brought.
+opened_at() {
+  key Return 2
+  key Return 2
   case "$1" in
     first) key Return 5 ;;
     second)
-      key Down 1.2
-      key Return 4
+      key Down 4
       key Return 4 ;;
   esac
 }
 
 # agreed: review, go ahead, and read the result.
 agreed() {
-  key Return 3
+  key r 4
   key Return 6
 }
 
@@ -137,27 +138,24 @@ rolling "$CASE"
 case "$CASE" in
   polymaker)
     ran bamboozle 3
-    added first
+    opened_at first
     found polyterra
     found polymax
     agreed ;;
   esun)
     ran bamboozle 3
-    added second
+    opened_at second
     found petg-basic
     found pla-matte
     agreed ;;
   bring)
     ran 'bamboozle --downloads ~/from-esun' 3
-    key Down 0.8
-    key Down 1.2
-    key Return 5
-    key Return 4
+    opened_at second
     found petg-basic
     agreed ;;
   dry-run)
     ran 'bamboozle --dry-run' 3
-    added first
+    opened_at first
     found polyterra
     agreed ;;
 esac
