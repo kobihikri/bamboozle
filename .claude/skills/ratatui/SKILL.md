@@ -5,7 +5,8 @@ description: How this repository draws its guided full-screen interface with the
 # ratatui — the guided screen, drawn from state
 
 `ratatui` lays out and draws a terminal screen from widgets. It draws; it reads no input.
-The command uses it for the guided screen designed in `docs/design/ui-committee.md`. What a
+The command uses it for the guided screen designed in `docs/design/ui-committee.md`, whose every screen is one `Page`
+(`docs/contracts/pages.md`). What a
 screen says is decided by the state machine in `docs/design/algorithm.md`; the ratatui crate
 of this repository only turns a state into a frame. Keys still arrive through `crossterm`
 (see the `crossterm` skill).
@@ -43,6 +44,17 @@ widget; none is used here. Since 0.30 the project is several crates; application
    the sixteen named colours and never sets a background.
 8. **There is no checkbox or grouped-list widget.** Ticks and family headings are rows this
    repository composes from `List` or `Paragraph` lines; marks come from the one glyph table.
+9. **Room is given by constraints, never by counted columns.** `Fill` shares what is left,
+   `Min` "will never shrink below the specified minimum size", `Max` "will never exceed the
+   specified maximum size"; a `Length` "is not responsive to the overall terminal window size",
+   so it is for single rows and rules. Layouts are nested: the frame first, then the list and
+   the details inside it (`page_window.rs`).
+10. **The one state drawing may change is the list's scroll.** The view stays "a pure function"
+   of the page; a `StatefulWidget` is the documented exception, "which require a mutable
+   reference to state during render". Its `ListState` "should be stored outside of the function
+   in your application state": `Canvas` keeps it, so the list stands still between frames.
+11. **The row under the cursor has a symbol, not a colour alone:** `highlight_symbol`, with
+   `HighlightSpacing::Always` so that rows do not shift.
 
 ## Anti-patterns
 
@@ -72,3 +84,5 @@ the screen also restores it and filters on key presses.
 - https://ratatui.rs/recipes/apps/panic-hooks/
 - https://ratatui.rs/recipes/testing/snapshots/
 - https://ratatui.rs/concepts/application-patterns/the-elm-architecture/
+- https://ratatui.rs/concepts/layout/
+- https://docs.rs/ratatui/0.30.2/ratatui/widgets/struct.List.html
