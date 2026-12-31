@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "a_page_follows_the_window",
+    "file": "crates/bamboozle-tui/src/page_window.rs",
+    "from": "if room.height < BELOW {",
+    "to": "if room.height < EDGE {"
+  },
+  {
+    "fixture": "no_word_is_cut_and_the_way_back_stays_at_any_size",
+    "file": "crates/bamboozle-tui/src/page_keys.rs",
+    "from": "&& keys.len() > KEPT {",
+    "to": "&& keys.len() < KEPT {"
+  },
+  {
+    "fixture": "a_window_too_small_for_a_page_asks_for_a_larger_one",
+    "file": "crates/bamboozle-tui/src/draw_page.rs",
+    "from": "if too_small(frame) {",
+    "to": "if too_small(frame) && page.items.is_empty() {"
+  }
+]

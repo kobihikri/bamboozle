@@ -8,17 +8,20 @@ use ratatui::buffer::Cell;
 use ratatui::widgets::ListState;
 use ratatui::Terminal;
 
+#[path = "page_contract/window.rs"]
+mod window;
+
 const USUAL: (u16, u16) = (80, 24);
 const CONTEXT: &str = "Studio closed";
 const PATH: &str = "Home Filaments Import Acme";
 /// The row the path stands on, and the row of the list the cursor is on.
-const PATH_ROW: usize = 1;
+pub(crate) const PATH_ROW: usize = 1;
 const UNDER_THE_FAMILY: usize = 1;
-const DIVIDER: char = '│';
+pub(crate) const DIVIDER: char = '│';
 const VELVET: &str = "Acme Velvet";
-const HERE: &str = "› ■ Acme Velvet";
+pub(crate) const HERE: &str = "› ■ Acme Velvet";
 const THERE: &str = "had already";
-const TITLE: &str = "What Acme Velvet is";
+pub(crate) const TITLE: &str = "What Acme Velvet is";
 const NOZZLES: &str = "0.4 0.6";
 const STATUS: &str = "1 selected";
 const KEYS: &str = "space select|/ find|esc back|? help|q quit";
@@ -28,7 +31,7 @@ const DEEP: usize = 50;
 const THUMB: char = '█';
 
 /// The text of each row of a page drawn in a window of this size.
-fn drawn(page: &Page, size: (u16, u16)) -> Vec<String> {
+pub(crate) fn drawn(page: &Page, size: (u16, u16)) -> Vec<String> {
     let Ok(mut terminal) = Terminal::new(TestBackend::new(size.0, size.1));
     let mut list = ListState::default();
     let done = terminal.draw(|frame| draw_page(page, &mut list, frame));
@@ -40,7 +43,7 @@ fn drawn(page: &Page, size: (u16, u16)) -> Vec<String> {
 }
 
 /// The place of the first row holding the text.
-fn place(rows: &[String], text: &str) -> Option<usize> {
+pub(crate) fn place(rows: &[String], text: &str) -> Option<usize> {
     rows.iter().position(|row| row.contains(text))
 }
 
@@ -75,7 +78,7 @@ fn items() -> Vec<Item> {
 }
 
 /// A manufacturer's filaments, the cursor on the first below its family.
-fn shelf() -> Page {
+pub(crate) fn shelf() -> Page {
     let told = [("", TITLE), ("Nozzle", NOZZLES)];
     let told = told.map(|(name, what)| (name.to_string(), what.to_string()));
     Page {
