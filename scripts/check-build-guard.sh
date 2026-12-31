@@ -14,7 +14,7 @@ plant="${1:-}"
 [ $# -eq 0 ] || shift
 COPY=target/guard-tree
 PLANT="$COPY/crates/bamboozle-run/tests/planted_by_the_build_guard.rs"
-STRUCK='bamboozle-tui facade draw'
+STRUCK='bamboozle-tui facade draw_page'
 DECLARED="$COPY/docs/contracts/FACADES"
 LOG="$PWD/target/build-guard.log"
 
@@ -42,7 +42,9 @@ fi
 
 case "$plant" in
   test) printf '#[test]\nfn stands_on_no_contract() {}\n' > "$PLANT" ;;
-  export) grep -q "^$STRUCK\$" docs/contracts/FACADES && grep -v "^$STRUCK\$" docs/contracts/FACADES > "$DECLARED" ;;
+  export)
+    grep -q "^$STRUCK\$" docs/contracts/FACADES || { echo "check-build-guard: $STRUCK is not declared, so there is nothing to strike"; exit 1; }
+    grep -v "^$STRUCK\$" docs/contracts/FACADES > "$DECLARED" ;;
   *) echo "check-build-guard: say what to plant: test or export"; exit 2 ;;
 esac
 
