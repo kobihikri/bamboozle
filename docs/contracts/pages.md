@@ -1,0 +1,20 @@
+# Contract: the pages
+
+**Facade.** `bamboozle_tui::Page`, drawn by `Canvas` and `draw_page`: one place
+of the system as a person sees it. The design is the section "Layers" of
+`docs/design/ui-committee.md`. Every clause is held by the drawn screen, at the
+window sizes it names; what a key does is held by pressing it and reading the
+screen that follows.
+
+- **PAG-1** (page-shows-where-you-are) Every page has the same frame: the name and what is known of Studio and the printer on the first row, the path from Home on the second, the list at the left, what the row under the cursor is at the right, and the keys on the last row.
+- **PAG-2** (page-shows-where-you-are) The row under the cursor carries a mark besides its style, stays in view however long the list is, and a list longer than its room shows where in it the person is.
+- **PAG-3** (page-follows-the-window) From 100 columns the details take the greater part; from 76 the list and the details stand side by side; below that the details stand under the list, and go when there is no height for both. The frame of PAG-1 stands at every size down to 60 by 16.
+- **PAG-4** (page-follows-the-window) No word is cut at any size: a path too long keeps its first and last places, and keys with no room go from the least needed, never the way back, the help or the way out.
+- **PAG-5** (home-opens-on-the-areas) The program opens on Home, which lists the areas: Filaments, Printers, History. Enter opens the row under the cursor, Esc goes one level up, and the row a person came from is under the cursor again.
+- **PAG-6** (home-opens-on-the-areas) Filaments holds Import and Installed. Import lists the manufacturers with how each one's files arrive; one whose file the person brings names the file, its page and its folder in the details.
+- **PAG-7** (printers-and-history-are-places) Printers lists the person's printers, each with its nozzle sizes. History lists the past runs, newest first, each with what it did. An empty one says so and what would fill it.
+- **PAG-8** (a-manufacturer-opens-its-filaments) A manufacturer opens on its filaments by family, the details naming the printer, the nozzle sizes and whether it is installed. Space selects, Enter goes to the nozzle sizes, where Space selects a size; `/` finds; `r` reviews what is selected.
+- **PAG-9** (installed-lists-what-was-added) Installed lists what bamboozle added, whoever made it; Space selects what is to be removed and `r` reviews it.
+- **PAG-10** (review-and-work-are-pages) The review, the wait for Studio, the work and its result are pages of the same frame, their path saying where they were begun.
+- **PAG-11** (a-finished-run-returns) From a result Esc goes back to where the run was begun, what is installed read afresh; `q` alone leaves the program, from anywhere but the work.
+- **PAG-12** (help-names-every-key) `?` lists every key of the page it is pressed on, and any key returns to that page.

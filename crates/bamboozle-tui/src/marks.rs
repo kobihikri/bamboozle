@@ -1,4 +1,5 @@
 use bamboozle_run::{Glyphs, Mark};
+use ratatui::symbols::border::Set;
 
 /// One form of each mark, in the order the marks are listed and with a bar
 /// between them: every form one cell wide.
@@ -6,6 +7,9 @@ const UNICODE: &str = "●|○|■|□|›|×|+|−|…|─|█|░|·";
 
 /// Their twins for a terminal that draws only ASCII.
 const ASCII: &str = "*|o|[x]|[ ]|>|x|+|-|...|-|#|.|-";
+
+/// What parts two panes side by side, in each set.
+const DIVIDERS: [&str; 2] = ["│", "|"];
 
 const BETWEEN_FORMS: char = '|';
 
@@ -28,6 +32,18 @@ impl Marks {
     /// The ASCII set.
     pub fn ascii() -> Marks {
         Marks { ascii: true }
+    }
+
+    /// The edges of a page's parts, in this set's own rule and divider.
+    pub(crate) fn edges(self) -> Set<'static> {
+        let rule = self.mark(Mark::Rule);
+        let divider = DIVIDERS[usize::from(self.ascii)];
+        Set {
+            horizontal_top: rule,
+            horizontal_bottom: rule,
+            vertical_left: divider,
+            ..Set::default()
+        }
     }
 
     /// The set the environment asks for: ASCII when `BAMBOOZLE_ASCII` is

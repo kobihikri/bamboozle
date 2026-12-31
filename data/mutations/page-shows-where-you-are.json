@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_page_shows_where_you_are",
+    "file": "crates/bamboozle-tui/src/page_list.rs",
+    "from": "list.select(Some(page.cursor));",
+    "to": "list.select(None);"
+  },
+  {
+    "fixture": "a_long_list_keeps_the_cursor_in_view_and_says_where_it_is",
+    "file": "crates/bamboozle-tui/src/page_list.rs",
+    "from": "page.items.len() > usize::from(area.height)",
+    "to": "page.items.len() > usize::from(u16::MAX)"
+  }
+]

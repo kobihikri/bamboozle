@@ -14,6 +14,9 @@ bamboozle-run facade Face
 bamboozle-run facade Clock
 bamboozle-run facade Glyphs
 bamboozle-tui facade draw
+bamboozle-tui facade draw_page
+bamboozle-tui facade Page
+bamboozle-tui facade Item
 
 bamboozle-catalogue facade Polymaker
 bamboozle-catalogue facade Fetch

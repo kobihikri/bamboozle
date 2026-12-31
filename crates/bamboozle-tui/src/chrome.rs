@@ -8,6 +8,7 @@ use ratatui::widgets::{Paragraph, Wrap};
 use ratatui::Frame;
 
 use crate::asking::{keys, step};
+use crate::manner::Manner;
 use crate::marks::Marks;
 use crate::small::{tightness, NO_MARGIN};
 use crate::view::View;
@@ -16,8 +17,8 @@ use crate::view::View;
 const DRY_RUN: &str = "(dry run, nothing is written)";
 
 const WORDMARK: &str = "bamboozle";
-const SPACE: &str = " ";
-const BETWEEN_KEYS: usize = 2;
+pub(crate) const SPACE: &str = " ";
+pub(crate) const BETWEEN_KEYS: usize = 2;
 const SIDE: u16 = 2;
 const NONE: u16 = 0;
 const ONE_ROW: Constraint = Constraint::Length(1);
@@ -101,13 +102,13 @@ fn page(state: State) -> &'static (State, &'static str, &'static str, &'static [
 /// and whether there is something to write.
 pub(crate) fn chrome(view: &View, own: (Option<String>, String, bool), frame: &mut Frame) -> Rect {
     let (asked, change, writes) = own;
-    let (marks, tint) = (view.manner.marks, tint(view));
+    let (marks, tint) = (view.manner.marks, tint(view.manner));
     let (_, usual, says, known) = page(view.state);
     let (step, keys) = (step(view, usual), keys(view, known));
     let (column, says) = (column(frame), asked.unwrap_or(says.to_string()));
     let rows = rows(&says, column.width);
     let [header, _, sentence, _, body, rule, footer] = Layout::vertical(rows).areas(column);
-    frame.render_widget(Paragraph::new(wordmark(view)).style(tint), header);
+    frame.render_widget(Paragraph::new(wordmark(view.manner)).style(tint), header);
     frame.render_widget(right(step_of(step, marks)).style(tint), header);
     frame.render_widget(asking(says), sentence);
     frame.render_widget(Paragraph::new(change), footer);
@@ -154,26 +155,26 @@ fn asking(says: String) -> Paragraph<'static> {
     Paragraph::new(says).style(bold()).wrap(Wrap { trim: true })
 }
 
-fn right(text: String) -> Paragraph<'static> {
+pub(crate) fn right(text: String) -> Paragraph<'static> {
     Paragraph::new(text).alignment(Alignment::Right)
 }
 
-fn bold() -> Style {
+pub(crate) fn bold() -> Style {
     Style::new().add_modifier(Modifier::BOLD)
 }
 
 /// The colour of the wordmark and the step, or none when the run goes
 /// without colour.
-fn tint(view: &View) -> Style {
-    if view.manner.plain {
+pub(crate) fn tint(manner: Manner) -> Style {
+    if manner.plain {
         return Style::new();
     }
     Style::new().fg(Color::Cyan)
 }
 
 /// The wordmark, which under a dry run says that nothing is written.
-fn wordmark(view: &View) -> String {
-    if view.manner.dry_run {
+pub(crate) fn wordmark(manner: Manner) -> String {
+    if manner.dry_run {
         return format!("{WORDMARK} {DRY_RUN}");
     }
     WORDMARK.to_string()

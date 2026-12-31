@@ -218,3 +218,57 @@ answer is skipped.
   (step 10.1). The review names each filament before its file is had.
 - **The work screen stays** as the result, with failures and their reasons,
   until a key.
+
+## Layers, as the owner ruled them later on 2026-12-31
+
+The owner, using the five questions: "completely unusable and not designed
+standardly. The system has several layers but it chooses to go directly into
+filament importing which is a sub action." This section replaces the flow
+above, "One question per screen" and "One column, no side panes" with it. The
+review before any write and the work screen of one line a filament stay.
+
+```
+Home
+├── Filaments
+│   ├── Import ── manufacturer ── filament ── nozzle sizes
+│   │                  └── review ── work and its result
+│   └── Installed ── review ── work and its result
+├── Printers
+└── History
+```
+
+```
+bamboozle                                       Studio closed · Bambu Lab H2C
+Home › Filaments › Import › Polymaker
+──────────────────────────────────┬─────────────────────────────────────────
+PLA                           24  │ PolyTerra PLA
+› ■ PolyTerra PLA                 │ Printer  Bambu Lab H2C
+  □ PolyLite PLA                  │ Nozzle   ■ 0.4  □ 0.6  □ 0.8
+  ● PolyMax PLA        installed  │ Status   selected, not installed
+──────────────────────────────────┴─────────────────────────────────────────
+1 selected   space select   enter sizes   / find   r review   esc back
+```
+
+- **One frame, everywhere.** Context, path, list, details, keys: each always
+  in the same place, so nothing has to be found again.
+- **One direction a key.** Enter goes one level down and Esc one level up; the
+  place and the selection are kept. Only `q` leaves.
+- **Bringing a file** belongs to the manufacturer that needs it, in its
+  details, and is no action of its own. Removing belongs to Installed.
+- **Responsive.** Nested layouts from the frame's own size, by ratatui's
+  guidance: fixed rows for the frame, `Min` and `Fill` for what grows, and
+  never a percentage beside a fixed size in one layout.
+
+| Window | List and details |
+|---|---|
+| 100 columns and more | side by side, the details wider |
+| 76 to 99 | side by side, even |
+| 60 to 75, 20 rows and more | the details under the list |
+| 60 to 75, 16 to 19 rows | the list alone |
+| smaller | asks for a larger window |
+
+- **Model, update, view.** One model of where the person is; a key makes a
+  message; an update answers the next model; the drawing reads the model and
+  changes nothing but the list's scroll, which ratatui keeps in `ListState`.
+- **The screen is the test.** A step begins with keys pressed and the screen
+  that must follow, at every size of the table.
