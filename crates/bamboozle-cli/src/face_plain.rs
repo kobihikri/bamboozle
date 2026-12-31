@@ -2,7 +2,7 @@ use std::path::Path;
 
 use bamboozle_run::{Face, Offer, Outcome, Plan, Record, Tick, Verdict};
 
-use crate::choosing::holds;
+use crate::choosing::{held, tick};
 use crate::flags::Flags;
 use crate::sentences;
 
@@ -20,24 +20,20 @@ impl<'a> Plain<'a> {
         Plain { flags, say }
     }
 
-    /// Whether the flags leave this offer ticked: asked for, or installed
-    /// and not asked away, on the printer the flags name.
-    fn wants(&self, offer: &Offer, installed: &[String]) -> bool {
+    /// The tick the flags leave an offer: at the size they name when they
+    /// ask for it, at the size it is installed in when they do not ask it
+    /// away, and none otherwise. They ask only on the printer they name.
+    fn tick(&self, place: usize, offer: &Offer, installed: &[String]) -> Option<Tick> {
         let flags = &self.flags;
         let named = flags.printer.as_ref();
         let here = named.is_none_or(|printer| *printer == offer.printer);
-        let kept = holds(offer, installed) && !flags.remove.contains(&offer.material);
-        here && (flags.add.contains(&offer.material) || kept)
-    }
-
-    /// The tick of an offer, at the nozzle size the flags name or its first.
-    fn tick(&self, offer: usize, shown: &Offer) -> Tick {
-        let asked = self.flags.nozzle.clone();
-        let nozzle = asked.or(shown.nozzles.first().cloned());
-        Tick {
-            offer,
-            nozzle: nozzle.unwrap_or_default(),
+        let kept = held(offer, installed);
+        if here && flags.add.contains(&offer.material) {
+            return Some(tick(place, offer, flags.nozzle.clone().or(kept)));
         }
+        let away = here && flags.remove.contains(&offer.material);
+        let kept = kept.filter(|_| !away);
+        kept.map(|size| tick(place, offer, Some(size)))
     }
 }
 
@@ -48,12 +44,8 @@ impl Face for Plain<'_> {
     }
     fn choose(&self, offers: &[Offer], installed: &[String]) -> Option<Vec<Tick>> {
         let shown = offers.iter().enumerate();
-        let wanted = shown.filter(|(_, offer)| self.wants(offer, installed));
-        Some(
-            wanted
-                .map(|(place, offer)| self.tick(place, offer))
-                .collect(),
-        )
+        let ticks = shown.filter_map(|(place, offer)| self.tick(place, offer, installed));
+        Some(ticks.collect())
     }
     fn review(&self, plan: &Plan, folder: &Path) -> Verdict {
         for change in &plan.changes {

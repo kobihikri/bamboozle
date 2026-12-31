@@ -12,8 +12,9 @@ const HEARD: [usize; 7] = [GO_AHEAD, LEAVE, TICK, DOWN, UP, FIND, BACK];
 /// Shows the offers with what is installed already ticked, moves and ticks
 /// by the person's keys, and answers the ticks; none when the person leaves.
 pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> Option<Vec<Tick>> {
-    let held: Vec<bool> = offers.iter().map(|offer| holds(offer, installed)).collect();
-    let mut choice = Choice::over(held.clone());
+    let sizes = offers.iter().map(|offer| held(offer, installed));
+    let held: Vec<Option<String>> = sizes.collect();
+    let mut choice = Choice::over(held.iter().map(Option::is_some).collect());
     loop {
         face.drawn(|view| paint(view, offers, (&held, &choice)));
         let (place, letter) = heard(face, choice.typing());
@@ -22,7 +23,7 @@ pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> O
             let found = shown(offers, &choice).first().copied();
             choice.at = found.unwrap_or(choice.at);
         } else if let Some(goes_ahead) = acted(&mut choice, place, offers) {
-            return goes_ahead.then(|| ticks(offers, &choice.ticked));
+            return goes_ahead.then(|| ticks(offers, &choice.ticked, &held));
         }
     }
 }
@@ -59,25 +60,31 @@ fn shown(offers: &[Offer], choice: &Choice) -> Vec<usize> {
     matching.map(|(place, _)| place).collect()
 }
 
-/// Whether a preset of this offer is among the installed ones.
-pub(crate) fn holds(offer: &Offer, installed: &[String]) -> bool {
-    let at = |size: &String| installed.iter().any(|name| offer.names(name, size));
-    offer.nozzles.iter().any(at)
+/// The first nozzle size this offer is installed at, when it is at any.
+pub(crate) fn held(offer: &Offer, installed: &[String]) -> Option<String> {
+    let at = |size: &&String| installed.iter().any(|name| offer.names(name, size));
+    offer.nozzles.iter().find(at).cloned()
 }
 
-/// One tick for each ticked offer, at the first nozzle size it comes in.
-fn ticks(offers: &[Offer], ticked: &[bool]) -> Vec<Tick> {
-    let both = offers.iter().enumerate().zip(ticked);
-    let wanted = both.filter(|(_, ticked)| **ticked);
-    let tick = |((offer, shown), _): ((usize, &Offer), &bool)| Tick {
-        offer,
-        nozzle: shown.nozzles.first().cloned().unwrap_or_default(),
-    };
-    wanted.map(tick).collect()
+/// The tick of an offer at this nozzle size, or at the first it comes in.
+pub(crate) fn tick(place: usize, offer: &Offer, size: Option<String>) -> Tick {
+    let nozzle = size.or(offer.nozzles.first().cloned());
+    Tick {
+        offer: place,
+        nozzle: nozzle.unwrap_or_default(),
+    }
+}
+
+/// One tick for each ticked offer, at the size it is installed at if any.
+fn ticks(offers: &[Offer], ticked: &[bool], held: &[Option<String>]) -> Vec<Tick> {
+    let places = offers.iter().enumerate();
+    let wanted = places.filter(|(place, _)| ticked[*place]);
+    let at = |(place, offer): (usize, &Offer)| tick(place, offer, held[place].clone());
+    wanted.map(at).collect()
 }
 
 /// The view of the offers: by family, with the ticks and the cursor.
-fn paint(view: &mut View, offers: &[Offer], marks: (&[bool], &Choice)) {
+fn paint(view: &mut View, offers: &[Offer], marks: (&[Option<String>], &Choice)) {
     let (held, choice) = marks;
     let (ticked, at) = (&choice.ticked, &choice.at);
     view.find.clone_from(&choice.find);
@@ -86,7 +93,7 @@ fn paint(view: &mut View, offers: &[Offer], marks: (&[bool], &Choice)) {
         if families.last().is_none_or(|last| last.name != offer.family) {
             families.push(family(offer));
         }
-        let row = row(offer, (held[place], ticked[place]));
+        let row = row(offer, (&held[place], ticked[place]));
         families
             .last_mut()
             .into_iter()
@@ -108,13 +115,19 @@ fn family(offer: &Offer) -> Family {
     }
 }
 
-fn row(offer: &Offer, marks: (bool, bool)) -> Row {
+fn row(offer: &Offer, marks: (&Option<String>, bool)) -> Row {
+    let (held, ticked) = marks;
     Row {
         name: offer.material.clone(),
-        ticked: Some(marks.1),
-        installed: marks.0,
+        ticked: Some(ticked),
+        installed: held.is_some(),
         nozzles: offer.nozzles.clone(),
-        picked: offer.nozzles.first().cloned().into_iter().collect(),
+        picked: held
+            .as_ref()
+            .or(offer.nozzles.first())
+            .cloned()
+            .into_iter()
+            .collect(),
     }
 }
 

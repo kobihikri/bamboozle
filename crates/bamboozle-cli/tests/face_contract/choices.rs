@@ -1,14 +1,14 @@
-//! Which offers each face lets a person choose among: clauses FACE-10 and
-//! FACE-11.
+//! Which offers each face lets a person choose among: clauses FACE-10,
+//! FACE-11 and FACE-15.
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
 
 use bamboozle_cli::{Flags, Guided, Plain};
-use bamboozle_run::Face;
+use bamboozle_run::{Face, Offer, Tick};
 use bamboozle_tui::View;
 
-use crate::{asking, offers, ticked, FIRST, LEAVE, SECOND};
+use crate::{asking, offers, ticked, FIRST, GO_AHEAD, LEAVE, NOZZLE, SECOND};
 
 /// Another family, or another printer, than the suite's offers name.
 const ELSEWHERE: &str = "Another face suite shelf";
@@ -16,6 +16,8 @@ const ELSEWHERE: &str = "Another face suite shelf";
 /// to the second family and ticks there; and how often that is drawn.
 const KEYS: &str = "tab down space enter";
 const DRAWN: usize = 3;
+/// A nozzle size that is not the first a filament comes in.
+const WIDE: &str = "0.65 mm";
 
 // contract: FACE-10
 #[test]
@@ -53,4 +55,57 @@ fn plain_lines_tick_only_on_the_printer_the_flags_name() {
 
     assert_eq!(there, Some(vec![ticked(SECOND)]));
     assert_eq!(nowhere, Some(Vec::new()));
+}
+
+/// Two offers, the second for another printer and installed there at a size
+/// that is not its first, with the tick that keeps it.
+fn installed_elsewhere() -> (Vec<Offer>, Vec<String>, Vec<Tick>) {
+    let mut shelves = offers();
+    let shelf = &mut shelves[SECOND];
+    shelf.printer = ELSEWHERE.to_string();
+    shelf.nozzles.push(WIDE.to_string());
+    let material = &shelf.material;
+    let installed = vec![format!("{material} @{ELSEWHERE} {WIDE} nozzle")];
+    let kept = Tick {
+        nozzle: WIDE.to_string(),
+        ..ticked(SECOND)
+    };
+    (shelves, installed, vec![kept])
+}
+
+// contract: FACE-15
+#[test]
+fn what_is_installed_stays_ticked_at_its_size_in_both_faces() {
+    let (shelves, installed, kept) = installed_elsewhere();
+    let (say, show) = (|_: &str| {}, |_: &View| {});
+    let key = || GO_AHEAD.to_string();
+    let flags = Flags {
+        printer: Some(LEAVE.to_string()),
+        nozzle: Some(NOZZLE.to_string()),
+        ..asking(&[], true)
+    };
+
+    let plainly = Plain::new(flags, &say).choose(&shelves, &installed);
+    let guided = Guided::new(&show, &key).choose(&shelves, &installed);
+
+    assert_eq!(plainly, Some(kept.clone()), "whatever the flags name");
+    assert_eq!(guided, Some(kept));
+}
+
+// contract: FACE-15
+#[test]
+fn what_is_installed_stays_ticked_unless_removed_on_its_own_printer() {
+    let (shelves, installed, kept) = installed_elsewhere();
+    let say = |_: &str| {};
+    let removing = |printer: &str| Flags {
+        remove: vec![shelves[SECOND].material.clone()],
+        printer: Some(printer.to_string()),
+        ..asking(&[], true)
+    };
+
+    let there = Plain::new(removing(ELSEWHERE), &say).choose(&shelves, &installed);
+    let nowhere = Plain::new(removing(LEAVE), &say).choose(&shelves, &installed);
+
+    assert_eq!(there, Some(Vec::new()), "asked away");
+    assert_eq!(nowhere, Some(kept), "asked away on another printer");
 }
