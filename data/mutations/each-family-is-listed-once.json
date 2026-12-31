@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "each_family_is_listed_once",
+    "file": "crates/bamboozle-cli/src/choosing.rs",
+    "from": "listed.sort_by_cached_key(family);",
+    "to": "listed.sort_by_cached_key(|place| family(place).is_none());"
+  }
+]

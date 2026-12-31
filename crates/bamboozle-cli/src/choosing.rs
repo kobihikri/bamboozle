@@ -94,14 +94,21 @@ fn acted(choice: &mut Choice, key: usize, offers: &[Offer]) -> Option<usize> {
     ends.then_some(key)
 }
 
-/// The offers that show: all of them, or those whose material holds
-/// what is looked for, whatever its case.
+/// The offers that show: all of them, or those whose material holds what is
+/// looked for, whatever its case; those of one family together, the families
+/// in the order they are first offered.
 fn listed(offers: &[Offer], choice: &Choice) -> Vec<usize> {
     let typed = choice.find.clone().unwrap_or_default().to_lowercase();
     let matches = |offer: &Offer| offer.material.to_lowercase().contains(&typed);
     let places = offers.iter().enumerate();
     let matching = places.filter(|(_, offer)| matches(offer));
-    matching.map(|(place, _)| place).collect()
+    let mut listed: Vec<usize> = matching.map(|(place, _)| place).collect();
+    let family = |place: &usize| {
+        let kin = |offer: &Offer| offer.family == offers[*place].family;
+        offers.iter().position(kin)
+    };
+    listed.sort_by_cached_key(family);
+    listed
 }
 
 /// Of each nozzle size of this offer, whether it is installed at it.

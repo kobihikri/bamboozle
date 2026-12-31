@@ -18,6 +18,10 @@ const SHELF: [(&str, &str); 3] = [
 ];
 /// The rows as they are listed, each family above its filaments.
 const LISTED: &str = "Pages PLA Silken Pages ABS Rugged Sturdy";
+/// The rows when a filament of another family stands between the two of one,
+/// and the keys that select the row below the first and review.
+const GATHERED: &str = "Pages ABS Rugged Sturdy Pages PLA Silken";
+const BELOW: &str = "down space r";
 /// The keys that select the first filament, then the second at its wider
 /// size alone, come back up and review.
 const TWO_SELECTED: &str = "space down enter down space esc r";
@@ -85,5 +89,17 @@ fn the_keys_that_lead_on_are_named_before_every_other() {
 fn a_filament_is_found_by_its_letters_and_selected() {
     let (chosen, _) = chosen(FOUND);
 
+    assert_eq!(chosen, Chosen::Ticks(vec![tick(THIRD, NARROW)]));
+}
+
+// contract: PAG-16
+#[test]
+fn each_family_is_listed_once() {
+    let mut mixed = offers();
+    mixed.swap(FIRST, SECOND);
+
+    let (chosen, pages) = pressing(BELOW, |face: Guided| face.choose(&mixed, &[]));
+
+    assert_eq!(pages.first().map(names).as_deref(), Some(GATHERED));
     assert_eq!(chosen, Chosen::Ticks(vec![tick(THIRD, NARROW)]));
 }
