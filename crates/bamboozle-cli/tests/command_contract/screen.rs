@@ -19,6 +19,9 @@ use super::{BETWEEN_WORDS, CATALOGUE_DIR, DOWNLOADS, STUDIO_DIR, WRITTEN};
 /// What gives a program a terminal of its own, told to keep no file, and
 /// the shell it runs a line in.
 const TERMINAL: &str = "script";
+/// The variable a browser is named in, and a program that is nowhere.
+pub(super) const BROWSER: &str = "BROWSER";
+const NO_BROWSER: &str = "no-browser-in-a-test";
 const NO_FILE: [&str; 2] = ["-q", "/dev/null"];
 const SHELL: [&str; 2] = ["/bin/sh", "-c"];
 /// Sizes the window, runs the program and says how the terminal was left.
@@ -43,12 +46,12 @@ const KEPT_IN: &str = "audits";
 pub(super) const ONCE: usize = 1;
 const TWICE: usize = 2;
 const CHUNK: usize = 4096;
-const PATIENCE: Duration = Duration::from_secs(10);
+pub(super) const PATIENCE: Duration = Duration::from_secs(10);
 /// The variable a locale is named in, a locale that draws only ASCII, and
 /// an unticked row as ASCII draws it.
-const LOCALE: &str = "LC_ALL";
-const ONLY_ASCII: &str = "C";
-const UNTICKED: &str = "[ ]";
+pub(super) const LOCALE: &str = "LC_ALL";
+pub(super) const ONLY_ASCII: &str = "C";
+pub(super) const UNTICKED: &str = "[ ]";
 
 /// The program's words for a Studio folder and a vendor folder laid here.
 pub(super) fn asking(around: &Path) -> io::Result<(PathBuf, Vec<OsString>)> {
@@ -67,6 +70,7 @@ pub(super) fn asking(around: &Path) -> io::Result<(PathBuf, Vec<OsString>)> {
 
 /// A shell line run in a terminal of its own, with these words as its
 /// arguments: asked of `script` as macOS takes it, or as Linux does.
+/// No page is ever opened in a browser of this machine.
 pub(super) fn in_terminal(line: &str, words: &[OsString]) -> Command {
     let ([quiet, nowhere], [shell, run]) = (NO_FILE, SHELL);
     let mut command = Command::new(TERMINAL);
@@ -84,11 +88,12 @@ pub(super) fn in_terminal(line: &str, words: &[OsString]) -> Command {
         command.args(["-qec", &whole, nowhere]);
     }
     command.stdin(Stdio::piped()).stdout(Stdio::piped());
+    command.env(BROWSER, NO_BROWSER);
     command
 }
 
 /// Everything the terminal shows, a piece at a time as it arrives.
-fn reading(shown: Option<ChildStdout>) -> Receiver<Vec<u8>> {
+pub(super) fn reading(shown: Option<ChildStdout>) -> Receiver<Vec<u8>> {
     let (pieces, arriving) = channel();
     thread::spawn(move || {
         let mut piece = [u8::MIN; CHUNK];
@@ -106,7 +111,7 @@ fn reading(shown: Option<ChildStdout>) -> Receiver<Vec<u8>> {
 
 /// Keeps what arrives until the screen was wiped this many times,
 /// the terminal closes, or nothing arrives for a long while.
-fn until(arriving: &Receiver<Vec<u8>>, seen: &mut Vec<u8>, times: usize) {
+pub(super) fn until(arriving: &Receiver<Vec<u8>>, seen: &mut Vec<u8>, times: usize) {
     let drawn = |seen: &[u8]| String::from_utf8_lossy(seen).matches(WIPED).count();
     while drawn(seen) < times {
         match arriving.recv_timeout(PATIENCE) {

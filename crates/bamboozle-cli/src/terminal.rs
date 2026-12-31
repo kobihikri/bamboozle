@@ -31,6 +31,8 @@ const NAMES: &str = "up down space r q esc enter d backspace";
 /// as: raw mode keeps the terminal from raising the interrupt itself.
 const INTERRUPT: KeyCode = KeyCode::Char('c');
 const LEAVING: &str = "q";
+/// How long a pause is, unless something happens before.
+const MOMENT: Duration = Duration::from_millis(250);
 
 /// The terminal held for the guided screen, and the view it shows.
 pub struct Screen {
@@ -99,6 +101,12 @@ impl Screen {
         let events = iter::from_fn(|| ready().then(event::read));
         let mut events = events.map_while(Result::ok);
         events.find_map(|event| self.heard(&event))
+    }
+
+    /// Lets a moment pass, or less when a key is pressed or the window
+    /// changes, and answers whether the terminal is still there.
+    pub fn pause(&self) -> bool {
+        event::poll(MOMENT).is_ok()
     }
 
     /// What one event is heard as: a key's name, or nothing.

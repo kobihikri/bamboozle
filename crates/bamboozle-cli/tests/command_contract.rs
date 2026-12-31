@@ -159,6 +159,8 @@ fn the_version_and_every_flag_are_named() -> io::Result<()> {
     assert_eq!(FLAGS.split_whitespace().filter(unnamed).count(), usize::MIN);
     Ok(())
 }
+#[path = "command_contract/clicks.rs"]
+mod clicks;
 #[path = "command_contract/colour.rs"]
 mod colour;
 #[path = "command_contract/finding.rs"]

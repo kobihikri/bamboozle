@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "esun_needs_one_click_and_never_another",
+    "file": "crates/bamboozle-cli/src/compose.rs",
+    "from": "let _opened = browser.open(page);",
+    "to": "let _opened = &browser;"
+  },
+  {
+    "fixture": "esun_needs_one_click_or_the_person_leaves",
+    "file": "crates/bamboozle-cli/src/compose.rs",
+    "from": "face.awaiting(chosen.esun.package_name(), page);",
+    "to": "let _shown = chosen.esun.package_name();"
+  }
+]

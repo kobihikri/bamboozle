@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use super::{kept, named, BETWEEN_WORDS, INDEX, SIZE, STORED_AS, STUDIO_PROFILES, VENDOR_PRESET};
 
 /// A package shaped like the second vendor's, written beside its strategy.
-const PACKAGE: &str = "../bamboozle-catalogue/tests/fixtures/esun/Bambu_Lab.zip";
+pub(super) const PACKAGE: &str = "../bamboozle-catalogue/tests/fixtures/esun/Bambu_Lab.zip";
 
 /// A stored preset the writer refuses: its parent is none Studio ships.
 const ORPHAN: &str =

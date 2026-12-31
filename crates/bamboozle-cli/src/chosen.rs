@@ -5,9 +5,9 @@ use std::env;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use bamboozle_catalogue::{Bring, Esun, Fetch, Polymaker, SiteCatalogue};
+use bamboozle_catalogue::{Bring, Esun, Fetch, Keep, Polymaker, SiteCatalogue};
 use bamboozle_preset::{CatalogueSource, FolderCatalogue};
-use bamboozle_run::{Catalogue, PresetWriter};
+use bamboozle_run::{Catalogue, PresetWriter, Recorder};
 use bamboozle_studio::{studio_data_dir, AuditFile, DryRun, FolderWriter};
 use bamboozle_studio::{InstalledStudio, ListedStudio, HOME_VARIABLE, LINUX};
 
@@ -18,6 +18,8 @@ use crate::arrivals::Arrivals;
 /// notes its own installs in, both inside Studio's folder.
 const SHIPPED: &str = "system";
 const NOTED: &str = "bamboozle/installed.txt";
+/// The folder beside the audits what a person downloaded is kept in.
+const PACKAGES: &str = "bamboozle-packages";
 /// The site the first vendor's preset files are read from.
 const PRESET_SITE: &str = "https://presets.polymaker.com";
 /// How long a fetch may take, and how many bytes it may bring.
@@ -88,13 +90,16 @@ fn saved_to() -> PathBuf {
 
 /// The second vendor's package is brought from the downloads; the first
 /// vendor's is read from its folder when one is given, fetched otherwise.
-fn arrivals(asked: &Arguments, makers: (&str, &str)) -> Arrivals {
+fn arrivals(asked: &Arguments, makers: (&str, &str), audit: &Path) -> Arrivals {
     let (first, second) = makers;
     let downloads = asked.all(DOWNLOADS).pop().map(PathBuf::from);
     let downloads = downloads.unwrap_or_else(saved_to);
     let folder = asked.all(CATALOGUE_DIR).pop().map(PathBuf::from);
+    let users = audit.parent().and_then(Path::parent).unwrap_or(audit);
+    let bring = Box::new(Bring::looking_in(downloads));
+    let keep = Keep::of(bring, users.join(PACKAGES));
     Arrivals {
-        brought: vec![(second.to_string(), Bring::looking_in(downloads))],
+        brought: vec![(second.to_string(), keep)],
         given: folder.map(|folder| (first.to_string(), Bring::looking_in(folder))),
         fetch: Fetch::within(PATIENCE, LIMIT),
     }
@@ -116,13 +121,15 @@ pub fn chosen(asked: &Arguments) -> Chosen {
     let data = named.clone().unwrap_or_else(own);
     let folder = asked.all(CATALOGUE_DIR).pop();
     let (polymaker, esun) = (polymaker(folder.as_ref()), Esun);
-    let arrivals = arrivals(asked, (polymaker.vendor(), esun.vendor()));
+    let recorder = recorder(named.as_deref(), &data.join(NOTED));
+    let makers = (polymaker.vendor(), esun.vendor());
+    let arrivals = arrivals(asked, makers, &recorder.path());
     Chosen {
         locator: locator(named.as_deref()),
         arrivals,
         polymaker,
         esun,
         writer: writer(&data, asked.has(DRY_RUN)),
-        recorder: recorder(named.as_deref(), &data.join(NOTED)),
+        recorder,
     }
 }

@@ -2,13 +2,15 @@
 //! called.
 
 use std::cell::RefCell;
+use std::env;
 use std::io::{self, Write};
 use std::process::ExitCode;
 use std::time::Instant;
 
+use bamboozle_catalogue::Awaited;
 use bamboozle_cli::{Guided, Plain};
-use bamboozle_run::{run, Catalogue, Clock, Face, Outcome, Ports, Task};
-use bamboozle_studio::DryRun;
+use bamboozle_run::{run, Acquisition, Catalogue, Clock, Face, Outcome, Ports, Task};
+use bamboozle_studio::{Browser, DryRun};
 use bamboozle_tui::{Manner, Marks, View};
 
 use crate::arguments::{help, Arguments, DRY_RUN, HELP};
@@ -85,13 +87,27 @@ fn on_screen(asked: &Arguments, screen: &Screen) -> Outcome {
     let face = Guided::new(&show, &key).hearing(&now).knowing(&known);
     let face = face.shown_as(manner(dry));
     loop {
-        let outcome = ran(&face, dry, &strategies.borrow());
+        let outcome = awaiting(&face, (screen, dry), &strategies.borrow());
         face.result(&outcome);
         if !face.went_back() {
             return outcome;
         }
         strategies.replace(chosen(asked));
     }
+}
+
+/// Runs on the guided screen, where a file only the person can download is
+/// waited for with its page open in their browser. A page nothing opened is
+/// named on the screen all the same.
+fn awaiting(face: &Guided, (screen, dry): (&Screen, bool), chosen: &Chosen) -> Outcome {
+    let browser = Browser::on(env::consts::OS, set("BROWSER"));
+    let open = |page: &str| {
+        let _opened = browser.open(page);
+        face.awaiting(chosen.esun.package_name(), page);
+    };
+    let go_on = || screen.pause() && face.waits();
+    let arrivals = Awaited::over(&chosen.arrivals, &open, &go_on);
+    ran(face, (dry, &arrivals), chosen)
 }
 
 /// Composes the plain face, runs, shows the result, and answers how it
@@ -101,7 +117,7 @@ fn plainly(asked: &Arguments, chosen: &Chosen) -> Outcome {
     let mark = if dry { DRY } else { PLAINLY };
     let say = |line: &str| said(&[mark, line].concat());
     let face = Plain::new(asked.flags(), &say);
-    let outcome = ran(&face, dry, chosen);
+    let outcome = ran(&face, (dry, &chosen.arrivals), chosen);
     if dry {
         say(&format!(
             "{} would be written; nothing was",
@@ -114,14 +130,14 @@ fn plainly(asked: &Arguments, chosen: &Chosen) -> Outcome {
 }
 
 /// Runs on the strategies chosen, each call recorded under its name.
-fn ran(face: &dyn Face, dry: bool, chosen: &Chosen) -> Outcome {
+fn ran(face: &dyn Face, (dry, acquisition): (bool, &dyn Acquisition), chosen: &Chosen) -> Outcome {
     let strategies = composed(dry);
     let catalogues: &[&dyn Catalogue] = &[&chosen.polymaker, &chosen.esun];
     let ports = Ports {
         strategies: &strategies,
         locator: &chosen.locator,
         catalogues,
-        acquisition: &chosen.arrivals,
+        acquisition,
         writer: chosen.writer.as_ref(),
         recorder: &chosen.recorder,
         face,

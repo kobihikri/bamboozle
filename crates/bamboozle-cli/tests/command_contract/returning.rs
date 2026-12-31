@@ -6,9 +6,9 @@ use std::io;
 use super::scratch;
 use super::screen::{asking, in_terminal, typed, ONCE, WHOLE_RUN};
 
-/// Go down to the second manufacturer, whose file was not brought, go back
-/// from how that ended, and leave. Two escapes sent together are one Esc.
-const FAIL_AND_RETURN: &str = "\r\r\u{1b}[B\r\u{1b}\u{1b}q";
+/// Go down to the second manufacturer, whose file was not brought, end the
+/// wait for it, go back from how that ended, and leave. Two escapes sent together are one Esc.
+const FAIL_AND_RETURN: &str = "\r\r\u{1b}[B\r\u{1b}\u{1b}\u{1b}\u{1b}q";
 /// A folder of downloads that is not there.
 const NOTHING_SAVED: &str = "nothing-saved";
 /// A word of the path of a result, and how the first manufacturer's
