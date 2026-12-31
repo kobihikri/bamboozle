@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use crate::answer::Answer;
 use crate::package::Package;
 use crate::port_catalogue::Catalogue;
@@ -12,6 +14,11 @@ pub trait Acquisition {
     /// own, unless the strategy contacts none.
     fn contacts(&self, vendor: &dyn Catalogue) -> Vec<String> {
         vendor.hosts()
+    }
+    /// The folder a file the person brings is looked for in; none when the
+    /// strategy looks for none.
+    fn folder(&self, _: &dyn Catalogue) -> Option<PathBuf> {
+        None
     }
     /// The one sentence saying the files come from the manufacturer's own
     /// site and belong to the manufacturer.

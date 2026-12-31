@@ -16,8 +16,7 @@ pub const RESULT: &str = "face.result";
 impl Face for Script {
     fn ask(&self, makers: &[Maker]) -> Option<Vec<usize>> {
         self.note(ASK);
-        let names = makers.iter().map(|maker| maker.name.clone());
-        self.makers.replace(names.collect());
+        self.makers.replace(makers.to_vec());
         let every = Some((usize::MIN..makers.len()).collect());
         self.asks.borrow_mut().pop_front().unwrap_or(every)
     }

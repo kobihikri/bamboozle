@@ -1,6 +1,8 @@
 //! How each vendor's package arrives: brought by the person for the vendors
 //! named so, fetched from the vendor's own site for every other.
 
+use std::path::PathBuf;
+
 use bamboozle_catalogue::{Bring, Fetch};
 use bamboozle_run::{Acquisition, Answer, Catalogue, Package};
 
@@ -9,6 +11,9 @@ pub struct Arrivals {
     /// Each vendor whose package the person brings, with where it is looked
     /// for.
     pub brought: Vec<(String, Bring)>,
+    /// A vendor whose files stand in a folder the command was given: there is
+    /// nothing for the person to bring.
+    pub given: Option<(String, Bring)>,
     /// The fetch every other vendor's package arrives by.
     pub fetch: Fetch,
 }
@@ -17,7 +22,7 @@ impl Arrivals {
     /// The way this vendor's package arrives.
     fn way(&self, vendor: &dyn Catalogue) -> &dyn Acquisition {
         let named = |(maker, _): &&(String, Bring)| maker == vendor.vendor();
-        let brought = self.brought.iter().find(named);
+        let brought = self.brought.iter().chain(&self.given).find(named);
         brought.map_or(&self.fetch, |(_, bring)| bring)
     }
 }
@@ -28,6 +33,10 @@ impl Acquisition for Arrivals {
     }
     fn contacts(&self, vendor: &dyn Catalogue) -> Vec<String> {
         self.way(vendor).contacts(vendor)
+    }
+    fn folder(&self, vendor: &dyn Catalogue) -> Option<PathBuf> {
+        let given = self.given.iter().any(|(maker, _)| maker == vendor.vendor());
+        self.way(vendor).folder(vendor).filter(|_| !given)
     }
     fn whose(&self, vendor: &dyn Catalogue) -> String {
         self.way(vendor).whose(vendor)

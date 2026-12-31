@@ -16,16 +16,17 @@ const BACK_AND_ON: &str = "down down down up up up enter esc enter down enter";
 const FROM_THE_LIST: &str = "enter enter esc enter";
 
 /// The vendors of these names.
-fn makers(names: &[&str]) -> Vec<Maker> {
+pub(crate) fn makers(names: &[&str]) -> Vec<Maker> {
     let maker = |name: &&str| Maker {
         name: name.to_string(),
+        brought: None,
     };
     names.iter().map(maker).collect()
 }
 
 /// Has the person press these keys and answers what `act` made of it, with
 /// the questions put, each once for as long as it stood.
-fn pressing<T>(keys: &str, act: impl FnOnce(&Guided) -> T) -> (T, Vec<String>) {
+pub(crate) fn pressing<T>(keys: &str, act: impl FnOnce(&Guided) -> T) -> (T, Vec<String>) {
     let questions = RefCell::new(Vec::new());
     let show = |view: &View| {
         let asks = view.state == State::Asking;

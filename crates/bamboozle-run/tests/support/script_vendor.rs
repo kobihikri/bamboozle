@@ -1,6 +1,8 @@
+use std::path::PathBuf;
+
 use bamboozle_run::{Acquisition, Answer, Catalogue, Licence, Offer, Package, Preset, Printer};
 
-use super::script::{refusal, Script, NO_BYTES};
+use super::script::{refusal, Script, FOLDER, NO_BYTES};
 
 pub const VENDOR: &str = "Stand-in Filaments";
 pub const HOST: &str = "files.stand-in.example";
@@ -12,7 +14,7 @@ pub const NO_PRESET: &str = "the stand-in vendor has no such preset";
 pub const PRESET: &str = "catalogue.preset";
 /// The bytes the stand-in says its package moved.
 pub const PACKAGE_BYTES: u64 = 4096;
-const PACKAGE_NAME: &str = "stand-in.zip";
+pub const PACKAGE_NAME: &str = "stand-in.zip";
 const INHERITED: &str = "Generic stand-in";
 
 /// The name the stand-in vendor gives a preset, in the form the tool promises.
@@ -70,6 +72,9 @@ impl Acquisition for Script {
             source: HOST.to_string(),
         };
         Ok((package, PACKAGE_BYTES))
+    }
+    fn folder(&self, _vendor: &dyn Catalogue) -> Option<PathBuf> {
+        Some(PathBuf::from(FOLDER))
     }
     fn whose(&self, _vendor: &dyn Catalogue) -> String {
         WHOSE.to_string()

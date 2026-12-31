@@ -15,3 +15,4 @@ against a server on this machine.
 - **ACQ-8** (acquisition-says-whose-files) A refused fetch names bring as the way on.
 - **ACQ-9** (acquisition-fetches, acquisition-brings) Each call reports the bytes it moved.
 - **ACQ-10** (plain-names-only-sites-it-contacts) `contacts(vendor)` answers the hosts that getting the vendor's package will contact: the vendor's own under fetch, none under bring.
+- **ACQ-11** (guided-points-at-the-file) `folder(vendor)` answers the folder a file the person brings is looked for in: the one given under bring, none under fetch.

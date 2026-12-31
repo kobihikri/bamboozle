@@ -1,11 +1,11 @@
 //! What the run asks before it looks: clauses RUN-22 and RUN-23.
 
-use bamboozle_run::{State, Task};
+use bamboozle_run::{Brought, Maker, State, Task};
 
 use crate::states::SECOND;
-use crate::support::script::{Script, FIND};
+use crate::support::script::{Script, FIND, FOLDER};
 use crate::support::script_face::{ANNOUNCE, ASK};
-use crate::support::script_vendor::{PACKAGE, VENDOR};
+use crate::support::script_vendor::{HOST, PACKAGE, PACKAGE_NAME, VENDOR};
 
 const BESIDE: usize = 2;
 const ONE: usize = 1;
@@ -40,7 +40,7 @@ fn the_run_asks_first_and_looks_for_the_vendors_answered_alone() {
     let said = world.said();
     let place = |call: &str| said.iter().position(|made| made == call);
     let looked = (times(&world, ANNOUNCE), times(&world, PACKAGE));
-    assert_eq!(*world.makers.borrow(), [VENDOR; BESIDE + ONE]);
+    assert_eq!(world.makers.borrow().len(), BESIDE + ONE);
     assert!(place(ASK).is_some() && place(ASK) < place(FIND));
     assert_eq!(looked, (ONE, ONE), "{said:?}");
 }
@@ -68,4 +68,17 @@ fn going_back_from_choosing_asks_again_and_looks_for_what_is_then_answered() {
 
     assert_eq!(outcome.visited, BACK_TO_ASKING);
     assert_eq!(times(&world, ASK), TWICE);
+}
+
+// contract: RUN-25
+#[test]
+fn a_vendor_asked_about_comes_with_the_file_the_person_brings() {
+    let world = Script::default();
+    let [file, page, folder] = [PACKAGE_NAME, HOST, FOLDER].map(str::to_string);
+    let brought = Some(Brought { file, page, folder });
+    let name = VENDOR.to_string();
+
+    world.run(&Task::default());
+
+    assert_eq!(*world.makers.borrow(), [Maker { name, brought }]);
 }

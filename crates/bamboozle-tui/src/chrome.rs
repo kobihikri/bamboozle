@@ -7,7 +7,7 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::widgets::{Paragraph, Wrap};
 use ratatui::Frame;
 
-use crate::asking::step;
+use crate::asking::{keys, step};
 use crate::marks::Marks;
 use crate::small::{tightness, NO_MARGIN};
 use crate::view::View;
@@ -38,8 +38,8 @@ const LOOKING: &str = "Let me look around...";
 const UPDATING: &str = "Updating Bambu Studio. You can leave this running.";
 /// The one key that writes; offered only while there is something to write.
 const GO_AHEAD: &str = "enter go ahead";
-const QUIT: &str = "q quit";
-const BACK: &str = "esc back";
+pub(crate) const QUIT: &str = "q quit";
+pub(crate) const BACK: &str = "esc back";
 const DETAILS: &str = "d details";
 const RETRY: &str = "r retry";
 
@@ -102,8 +102,8 @@ fn page(state: State) -> &'static (State, &'static str, &'static str, &'static [
 pub(crate) fn chrome(view: &View, own: (Option<String>, String, bool), frame: &mut Frame) -> Rect {
     let (asked, change, writes) = own;
     let (marks, tint) = (view.manner.marks, tint(view));
-    let (_, usual, says, keys) = page(view.state);
-    let step = step(view, usual);
+    let (_, usual, says, known) = page(view.state);
+    let (step, keys) = (step(view, usual), keys(view, known));
     let (column, says) = (column(frame), asked.unwrap_or(says.to_string()));
     let rows = rows(&says, column.width);
     let [header, _, sentence, _, body, rule, footer] = Layout::vertical(rows).areas(column);

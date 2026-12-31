@@ -18,6 +18,8 @@ mod choices;
 mod finds;
 #[path = "face_contract/gets.rs"]
 mod gets;
+#[path = "face_contract/points.rs"]
+mod points;
 #[path = "face_contract/questions.rs"]
 mod questions;
 #[path = "face_contract/works.rs"]

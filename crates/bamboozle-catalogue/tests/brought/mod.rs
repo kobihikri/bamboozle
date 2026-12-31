@@ -72,6 +72,17 @@ fn bring_refuses_naming_the_folder_and_the_page() {
     assert!(reason.contains(PAGE), "where to download: {reason:?}");
 }
 
+// contract: ACQ-11
+#[test]
+fn the_folder_looked_in_is_answered_for_a_file_that_is_brought_alone() {
+    let (folder, vendor) = (PathBuf::from(COPY), vendor(PAGE));
+
+    let brought = Bring::looking_in(folder.clone()).folder(&vendor);
+    let fetched = Fetch::within(Duration::ZERO, u64::MIN).folder(&vendor);
+
+    assert_eq!((brought, fetched), (Some(folder), None));
+}
+
 // contract: ACQ-6
 #[test]
 fn bring_never_contacts_the_network() {

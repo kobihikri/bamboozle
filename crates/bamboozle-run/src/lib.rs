@@ -5,6 +5,7 @@
 mod answer;
 mod apply;
 mod ask;
+mod brought;
 mod call;
 mod change;
 mod choose;
@@ -49,6 +50,7 @@ mod wait;
 mod walk;
 
 pub use answer::Answer;
+pub use brought::Brought;
 pub use change::Change;
 pub use chosen::Chosen;
 pub use fate::Fate;

@@ -1,6 +1,6 @@
 //! Asking: clause SCR-29.
 
-use bamboozle_run::{Glyphs, Mark, State};
+use bamboozle_run::{Brought, Glyphs, Mark, State};
 use bamboozle_tui::{Asked, Marks, View};
 
 use crate::window::shows;
@@ -16,6 +16,12 @@ const ANSWERS: [(&str, &str); 2] = [
     ("Acme Spools", "had from their own site when you say so"),
     ("Other Spools", "a file you download"),
 ];
+/// A file to bring, its page and its folder, the page longer than a row.
+const PLACES: [&str; 3] = [
+    "Acme_Presets.zip",
+    "https://files.acme.example/pages/downloads/presets/for/every/printer/there/ever/was/index",
+    "/Users/somebody/Downloads",
+];
 /// What the key that goes to the question before says.
 const GOES_BACK: &str = " back";
 const LAST: usize = 1;
@@ -27,6 +33,7 @@ fn asking(back: bool) -> View {
         question: QUESTION.to_string(),
         answers: ANSWERS.map(answer).to_vec(),
         back,
+        ..Asked::default()
     };
     View {
         asked,
@@ -62,4 +69,19 @@ fn asking_shows_what_an_answer_means_only_where_the_row_holds_it_whole() {
     assert!(shows(&view, NARROW, name));
     assert!(!shows(&view, WIDE, GOES_BACK), "nothing to go back to");
     assert!(shows(&asking(true), WIDE, GOES_BACK));
+}
+
+// contract: SCR-30
+#[test]
+fn a_file_to_bring_is_shown_with_its_page_and_folder_each_whole() {
+    let [file, page, folder] = PLACES.map(str::to_string);
+    let mut view = asking(true);
+    view.asked.answers = Vec::new();
+    view.asked.brought = Some(Brought { file, page, folder });
+    let letters = |shown: &str| shown.split_whitespace().collect::<String>();
+
+    let shown = letters(&rows(&drawn(&view)).concat());
+
+    let whole = |place: &&&str| shown.contains(&letters(place));
+    assert_eq!(PLACES.iter().filter(whole).count(), PLACES.len(), "{shown}");
 }

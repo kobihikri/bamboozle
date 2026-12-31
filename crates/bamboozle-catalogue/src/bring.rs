@@ -67,6 +67,9 @@ impl Acquisition for Bring {
     fn contacts(&self, _: &dyn Catalogue) -> Vec<String> {
         Vec::new()
     }
+    fn folder(&self, _: &dyn Catalogue) -> Option<PathBuf> {
+        Some(self.folder.clone())
+    }
     fn whose(&self, vendor: &dyn Catalogue) -> String {
         said(vendor)
     }

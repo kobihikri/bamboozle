@@ -2,7 +2,6 @@
 //! command runs on.
 
 use std::env;
-use std::iter;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -88,17 +87,15 @@ fn saved_to() -> PathBuf {
 }
 
 /// The second vendor's package is brought from the downloads; the first
-/// vendor's is brought from its folder when one is named, fetched otherwise.
+/// vendor's is read from its folder when one is given, fetched otherwise.
 fn arrivals(asked: &Arguments, makers: (&str, &str)) -> Arrivals {
     let (first, second) = makers;
     let downloads = asked.all(DOWNLOADS).pop().map(PathBuf::from);
-    let second = (second.to_string(), downloads.unwrap_or_else(saved_to));
+    let downloads = downloads.unwrap_or_else(saved_to);
     let folder = asked.all(CATALOGUE_DIR).pop().map(PathBuf::from);
-    let first = folder.map(|folder| (first.to_string(), folder));
-    let places = iter::once(second).chain(first);
-    let brought = places.map(|(maker, folder)| (maker, Bring::looking_in(folder)));
     Arrivals {
-        brought: brought.collect(),
+        brought: vec![(second.to_string(), Bring::looking_in(downloads))],
+        given: folder.map(|folder| (first.to_string(), Bring::looking_in(folder))),
         fetch: Fetch::within(PATIENCE, LIMIT),
     }
 }

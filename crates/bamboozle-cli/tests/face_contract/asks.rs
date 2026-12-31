@@ -82,6 +82,7 @@ fn plain_lines_ask_nothing_and_answer_with_every_vendor() {
     let say = |line: &str| said.borrow_mut().push(line.to_string());
     let makers = [WHY, HOST].map(|name| Maker {
         name: name.to_string(),
+        brought: None,
     });
 
     let answered = Plain::new(asking(&[], true), &say).ask(&makers);

@@ -1,5 +1,6 @@
 //! What the guided face asks before the run looks: what to do, then whose
-//! filaments, one question a screen.
+//! filaments, one question a screen, then which file to bring for a vendor
+//! the tool does not fetch from.
 
 use bamboozle_run::{Maker, State};
 use bamboozle_tui::Asked;
@@ -9,6 +10,12 @@ use crate::face_guided::{Guided, BACK, DOWN, GO_AHEAD, LEAVE, UP};
 const ONE: usize = 1;
 const WHOSE_STEP: &str = "Maker 2 of 5";
 const WHOSE: &str = "Whose filaments?";
+/// What the person is told when the file is theirs to bring, and how each
+/// vendor's files arrive.
+const BRING_IT: &str = "Download this file, then press Enter.";
+const ARRIVES: [&str; 2] = ["I get the files for you", "you download one file yourself"];
+/// The place, among what can be done, of using a file the person brings.
+const USE_A_FILE: usize = 2;
 /// What can be done, and what each means. The screen has the words of this
 /// question itself: it is the one the state opens on.
 const ACTIONS: [(&str, &str); 3] = [
@@ -17,36 +24,85 @@ const ACTIONS: [(&str, &str); 3] = [
     ("Use a file I downloaded", "from the manufacturer's page"),
 ];
 
-/// Asks both questions and answers the places of the vendors chosen, or none
+/// Asks both questions and answers the place of the vendor chosen, or none
 /// when the person leaves. Once what to do is known, asking again opens on
 /// the second question, when it has more than one answer.
 pub(crate) fn ask(face: &Guided, makers: &[Maker]) -> Option<Vec<usize>> {
     let known = face.action.take().filter(|_| makers.len() > ONE);
-    let mut action = known.map_or_else(|| answer(face, today()), Ok);
+    let mut action = known.map_or_else(|| answer(face, today(makers)), Ok);
     loop {
-        face.action.set(Some(action.ok()?));
-        let place = answer(face, whose(makers));
+        let chosen = action.ok()?;
+        face.action.set(Some(chosen));
+        let place = vendor(face, chosen, makers);
         if place != Err(BACK) {
             return place.ok().map(|place| vec![place]);
         }
-        action = answer(face, today());
+        action = answer(face, today(makers));
     }
 }
 
-fn today() -> Asked {
+/// The place of the vendor chosen for this action, the file it needs
+/// pointed at, or the key the person went back or left with.
+fn vendor(face: &Guided, action: usize, makers: &[Maker]) -> Result<usize, usize> {
+    let offered = offered(action, makers);
+    loop {
+        let (place, maker) = offered[answer(face, whose(&offered))?];
+        let pointed = pointed(face, maker);
+        let another = (pointed == Err(BACK)) & (offered.len() > ONE);
+        if !another {
+            return pointed.map(|()| place);
+        }
+    }
+}
+
+/// The vendors this can be done with, each with its place among them all:
+/// every one, or those alone whose file the person brings.
+fn offered(action: usize, makers: &[Maker]) -> Vec<(usize, &Maker)> {
+    let places = makers.iter().enumerate();
+    let fits = |maker: &Maker| action != USE_A_FILE || maker.brought.is_some();
+    places.filter(|(_, maker)| fits(maker)).collect()
+}
+
+/// Says which file to bring, when the vendor's is the person's to bring,
+/// and waits until it is to be looked for.
+fn pointed(face: &Guided, maker: &Maker) -> Result<(), usize> {
+    let Some(brought) = maker.brought.clone() else {
+        return Ok(());
+    };
+    face.drawn(|view| {
+        view.state = State::Asking;
+        view.asked = Asked {
+            step: WHOSE_STEP.to_string(),
+            question: BRING_IT.to_string(),
+            brought: Some(brought),
+            back: true,
+            ..Asked::default()
+        };
+    });
+    let key = face.pressed(&[GO_AHEAD, BACK, LEAVE]);
+    [Err(key), Ok(())][usize::from(key == GO_AHEAD)]
+}
+
+/// The first question; using a file is offered only where one is brought.
+fn today(makers: &[Maker]) -> Asked {
+    let brings = makers.iter().any(|maker| maker.brought.is_some());
+    let offered = &ACTIONS[..USE_A_FILE + usize::from(brings)];
     Asked {
-        answers: ACTIONS.map(row).to_vec(),
+        answers: offered.iter().copied().map(row).collect(),
         ..Asked::default()
     }
 }
 
-fn whose(makers: &[Maker]) -> Asked {
-    let names = makers.iter().map(|maker| row((&maker.name, "")));
+fn whose(makers: &[(usize, &Maker)]) -> Asked {
+    let arrives = |maker: &Maker| ARRIVES[usize::from(maker.brought.is_some())];
+    let names = makers.iter();
+    let names = names.map(|(_, maker)| row((&maker.name, arrives(maker))));
     Asked {
         step: WHOSE_STEP.to_string(),
         question: WHOSE.to_string(),
         answers: names.collect(),
         back: true,
+        ..Asked::default()
     }
 }
 
