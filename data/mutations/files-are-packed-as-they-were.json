@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "files_are_packed_as_they_were",
+    "file": "crates/bamboozle-preset/src/bundle_packed.rs",
+    "from": "archive.write_all(bytes)",
+    "to": "archive.write_all(name.as_bytes()).map(|()| drop(bytes.len()))"
+  }
+]

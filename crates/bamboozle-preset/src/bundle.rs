@@ -37,7 +37,7 @@ fn caused(entry: &str, reason: &str, cause: &dyn Display) -> Refusal {
 }
 
 /// The refusal of an archive one of whose entries would not unpack.
-fn stopped<E: Display>(cause: E) -> Refusal {
+pub(crate) fn stopped<E: Display>(cause: E) -> Refusal {
     caused(WHOLE_BUNDLE, NOT_UNPACKED, &cause)
 }
 

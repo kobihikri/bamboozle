@@ -2,7 +2,7 @@
 //! package shaped like a vendor's, written here, and against plain text.
 //! The files are read from where a test of this crate runs: its folder.
 
-use bamboozle_preset::{unpacked, NOT_A_BUNDLE};
+use bamboozle_preset::{packed, unpacked, NOT_A_BUNDLE};
 use std::fs;
 
 /// The sources of a zip of folders, filament files and process files, and
@@ -73,4 +73,19 @@ fn an_archive_whose_entry_will_not_unpack_is_refused() {
         !why.is_empty() && !why.starts_with(NOT_A_BUNDLE),
         "spoiled: {why:?}"
     );
+}
+
+// contract: ARC-4
+#[test]
+fn files_are_packed_as_they_were() {
+    let entries = unpacked(&source(PACKAGE)).unwrap_or_default();
+    let files = entries.into_iter();
+    let files: Vec<_> = files.filter(|(_, bytes)| !bytes.is_empty()).collect();
+
+    let made = packed(&files);
+
+    let again = made.as_ref().map(|archive| unpacked(archive));
+    assert!(!files.is_empty(), "there is something to pack");
+    assert_eq!(again, Ok(Ok(files.clone())), "each file, in its order");
+    assert_eq!(made, packed(&files), "and the same archive each time");
 }
