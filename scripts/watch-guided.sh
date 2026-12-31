@@ -8,6 +8,9 @@
 # folder the command's own tests lay out: nothing is fetched, and the Studio
 # folder of this machine is never touched.
 set -eu
+# The keyboard of this window, kept for the screen: a program started beside a
+# shell is otherwise given none, and /dev/tty cannot be waited on for keys here.
+exec 3<&0
 
 cd "$(dirname "$0")/.."
 laid="${TMPDIR:-/tmp}/guided-resize"
@@ -24,7 +27,7 @@ if [ "${1:-}" = "once" ]; then
     # watchexec stops this shell alone. The screen is stopped with it: one left
     # behind would go on reading the keyboard and take keys from the next.
     target/debug/bamboozle --studio-dir "$play/studio-folder" \
-        --catalogue-dir "$play/vendor-folder" --downloads "$play/vendor-folder" < /dev/tty &
+        --catalogue-dir "$play/vendor-folder" --downloads "$play/vendor-folder" <&3 &
     screen=$!
     trap 'kill "$screen"; exit' TERM INT HUP
     wait "$screen" || echo "bamboozle left with $?"
