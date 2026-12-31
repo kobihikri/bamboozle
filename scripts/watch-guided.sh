@@ -4,35 +4,30 @@
 #
 #   sh scripts/watch-guided.sh
 #
-# It lists what the vendors really publish: opening Polymaker fetches its list
-# from its own site, and installing fetches the profiles chosen. They are written
-# to a throwaway copy of the Studio folder the command's own tests lay out: the
-# Studio folder of this machine is never touched. eSUN's file is looked for in
-# the throwaway folder alone.
+# It is what a person would have: opening Polymaker fetches its list from its
+# own site, installing fetches the profiles chosen, and eSUN's file is looked
+# for in the Downloads folder. What is installed goes to a throwaway Studio
+# folder holding the profiles Studio ships with: the Studio folder of this
+# machine is never written to.
 set -eu
 # The keyboard of this window, kept for the screen: a program started beside a
 # shell is otherwise given none, and /dev/tty cannot be waited on for keys here.
 exec 3<&0
 
 cd "$(dirname "$0")/.."
-laid="${TMPDIR:-/tmp}/guided-resize"
 play="${TMPDIR:-/tmp}/bamboozle-live-view"
 
 if [ "${1:-}" = "once" ]; then
     stty sane
     printf '\033[?1049l\033[?25h'
     cargo build --quiet -p bamboozle-cli
-    [ -d "$laid/studio-folder" ] ||
-        cargo test --quiet -p bamboozle-cli --test command_contract -- a_resize_redraws_the_same_state
-    rm -rf "$play"
-    cp -R "$laid" "$play"
+    sh scripts/lay-live-view.sh "$play"
     # watchexec stops this shell alone. The screen is stopped with it: one left
     # behind would go on reading the keyboard, take keys from the next and draw
     # over it. The rule stands before the screen starts, so that no moment is
     # left in which this shell can be stopped alone.
     trap 'set +u; [ -z "$!" ] || kill "$!"; exit' TERM INT HUP
-    target/debug/bamboozle --studio-dir "$play/studio-folder" \
-        --downloads "$play/vendor-folder" <&3 &
+    target/debug/bamboozle --studio-dir "$play/studio-folder" <&3 &
     screen=$!
     wait "$screen" || echo "bamboozle left with $?"
     trap - TERM INT HUP
