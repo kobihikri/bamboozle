@@ -66,6 +66,7 @@ impl<'a> Guided<'a> {
         self.drawn(|view| {
             view.state = State::Applying;
             view.calls.clear();
+            progress::begun(&mut view.work);
         });
         true
     }
@@ -170,6 +171,7 @@ impl Face for Guided<'_> {
         self.drawn(|view| {
             let works = view.state == State::Applying;
             view.calls.extend((!works).then_some(call));
+            progress::moved(&mut view.work, record);
             view.failed.extend(why.map(|why| (String::new(), why)));
         });
     }

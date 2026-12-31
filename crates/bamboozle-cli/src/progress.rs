@@ -1,8 +1,15 @@
-//! How each change of the plan stands, from the approval to the result.
+//! How each change of the plan stands, from the approval to the result, as
+//! the run's own calls tell it. Each call moves at most two lines.
 
-use bamboozle_run::{Change, Fate, Outcome, Plan};
+use bamboozle_run::{Change, Fate, Outcome, Plan, Record};
 use bamboozle_tui::{Stands, Work};
 
+use crate::sentences::millis;
+
+/// The calls that move a line: the one that has a filament's file, and the
+/// one that writes a change; each its port, then its operation.
+const HAS: &str = "catalogue preset";
+const WRITES: &str = "writer apply";
 /// What stands between a filament's name and the printer it is for.
 const FOR: char = '@';
 const ONE: usize = 1;
@@ -32,6 +39,38 @@ fn named(change: &Change) -> (&str, bool) {
         Change::Add(preset) => (&preset.name, false),
         Change::Remove(name) => (name, true),
     }
+}
+
+/// The place of the change in hand.
+fn in_hand(work: &[Work]) -> Option<usize> {
+    let busy = |work: &Work| matches!(work.stands, Stands::Getting | Stands::Writing);
+    work.iter().position(busy)
+}
+
+/// Takes the next change in hand, unless one is.
+pub(crate) fn begun(work: &mut [Work]) {
+    let next = work.iter().position(|work| work.stands == Stands::Waiting);
+    let next = next.filter(|_| in_hand(work).is_none());
+    if let Some(place) = next {
+        let removes = usize::from(work[place].removes);
+        work[place].stands = [Stands::Getting, Stands::Writing][removes];
+    }
+}
+
+/// Moves the change in hand on by a finished call, when it is one that
+/// moves a line, and takes the next in hand once this one ended.
+pub(crate) fn moved(work: &mut [Work], record: &Record) {
+    let call = [record.port, record.operation].join(" ");
+    let after = [(HAS, Stands::Writing), (WRITES, Stands::Done)];
+    let after = after.into_iter().find(|(by, _)| *by == call);
+    if let Some((place, (_, stands))) = in_hand(work).zip(after) {
+        let line = &mut work[place];
+        line.stands = [Stands::Failed, stands][usize::from(record.answered)];
+        line.bytes = line.bytes.max(record.bytes);
+        line.millis += millis(record);
+        line.reason = record.reason.clone().unwrap_or_default();
+    }
+    begun(work);
 }
 
 /// The lines as the run left them: how each ended, with the figures it had.

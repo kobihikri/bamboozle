@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "the_work_keeps_one_line_a_filament_until_a_key",
+    "file": "crates/bamboozle-cli/src/progress.rs",
+    "from": "[Stands::Getting, Stands::Writing][removes]",
+    "to": "[Stands::Getting, Stands::Getting][removes]"
+  },
+  {
+    "fixture": "a_file_refused_fails_its_line_and_the_next_begins",
+    "file": "crates/bamboozle-cli/src/progress.rs",
+    "from": "[Stands::Failed, stands][usize::from(record.answered)]",
+    "to": "[stands, stands][usize::from(record.answered)]"
+  }
+]
