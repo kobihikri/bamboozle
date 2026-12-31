@@ -2,6 +2,7 @@
 //! named so, fetched from the vendor's own site for every other.
 
 use std::path::PathBuf;
+use std::time::SystemTime;
 
 use bamboozle_catalogue::{Bring, Carry, Keep};
 use bamboozle_run::{Acquisition, Answer, Catalogue, Package};
@@ -41,6 +42,9 @@ impl Acquisition for Arrivals {
     fn folder(&self, vendor: &dyn Catalogue) -> Option<PathBuf> {
         let given = self.given.iter().any(|(maker, _)| maker == vendor.vendor());
         self.way(vendor).folder(vendor).filter(|_| !given)
+    }
+    fn retrieved(&self, vendor: &dyn Catalogue) -> Option<SystemTime> {
+        self.way(vendor).retrieved(vendor)
     }
     fn whose(&self, vendor: &dyn Catalogue) -> String {
         self.way(vendor).whose(vendor)

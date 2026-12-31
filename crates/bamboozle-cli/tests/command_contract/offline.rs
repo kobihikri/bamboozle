@@ -7,8 +7,8 @@ use super::{files, flag, named, program, said, scratch, studio};
 use super::{ADD, DOWNLOADS, PLAIN, STUDIO_DIR, WRITTEN, YES};
 
 /// The variable a proxy is named in, and one no machine runs.
-const THROUGH: &str = "ALL_PROXY";
-const NOWHERE: &str = "http://127.0.0.1:1";
+pub(super) const THROUGH: &str = "ALL_PROXY";
+pub(super) const NOWHERE: &str = "http://127.0.0.1:1";
 
 // contract: CMD-20
 #[test]

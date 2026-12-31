@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "a_copy_is_called_one_on_the_screen",
+    "file": "crates/bamboozle-cli/src/arrivals.rs",
+    "from": "self.way(vendor).retrieved(vendor)",
+    "to": "self.way(vendor).retrieved(vendor).filter(|_| false)"
+  }
+]

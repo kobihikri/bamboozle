@@ -70,6 +70,8 @@ fn named() -> (&'static str, &'static str) {
     (material.trim(), machine.trim())
 }
 
+#[path = "command_contract/aged.rs"]
+mod aged;
 #[path = "command_contract/dry.rs"]
 mod dry;
 #[path = "command_contract/exits.rs"]
