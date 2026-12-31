@@ -33,6 +33,8 @@ pub(crate) struct Walk<'a> {
     pub ticks: Vec<Tick>,
     /// What the ticks ask for, as the person last reviewed it.
     pub plan: Plan,
+    /// The tick behind each addition of the plan, which opens with them.
+    pub adds: Vec<Tick>,
     /// What became of each change of the plan so far.
     pub fates: Vec<Fate>,
     /// The names of the changes found as written.
@@ -56,6 +58,7 @@ impl<'a> Walk<'a> {
             installed: Vec::new(),
             ticks: Vec::new(),
             plan: Plan::default(),
+            adds: Vec::new(),
             fates: Vec::new(),
             held: Vec::new(),
         }

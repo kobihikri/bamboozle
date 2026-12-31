@@ -61,8 +61,8 @@ pub struct Script {
     pub lost: Vec<String>,
     /// Whether the writer refuses to check what it wrote.
     pub no_verify: bool,
-    /// Whether the vendor refuses a preset.
-    pub no_preset: bool,
+    /// The presets the vendor refuses.
+    pub no_presets: Vec<String>,
     /// The presets whose writing fails.
     pub failing: Vec<String>,
     /// Every call the run made, in order.

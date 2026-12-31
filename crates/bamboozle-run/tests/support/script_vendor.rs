@@ -15,6 +15,7 @@ pub const PRESET: &str = "catalogue.preset";
 /// The bytes the stand-in says its package moved.
 pub const PACKAGE_BYTES: u64 = 4096;
 pub const PACKAGE_NAME: &str = "stand-in.zip";
+pub const BODY: &str = "the stand-in preset's settings";
 const INHERITED: &str = "Generic stand-in";
 
 /// The name the stand-in vendor gives a preset, in the form the tool promises.
@@ -51,14 +52,14 @@ impl Catalogue for Script {
     }
     fn preset(&self, _package: &Package, wanted: (&Offer, &str)) -> Answer<Preset> {
         self.note(PRESET);
-        if self.no_preset {
+        let (offer, nozzle) = wanted;
+        if self.no_presets.contains(&preset_name(offer, nozzle)) {
             return Err(refusal(NO_PRESET));
         }
-        let (offer, nozzle) = wanted;
         let preset = Preset {
             name: preset_name(offer, nozzle),
             inherits: INHERITED.to_string(),
-            body: String::new(),
+            body: BODY.to_string(),
         };
         Ok((preset, NO_BYTES))
     }

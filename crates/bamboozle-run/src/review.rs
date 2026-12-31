@@ -10,9 +10,6 @@ use crate::walk::Walk;
 pub(crate) fn review(walk: &mut Walk) -> Option<Event> {
     walk.plan = plan_of(walk);
     walk.fates = vec![Fate::NotTried; walk.plan.changes.len()];
-    if !walk.failed.is_empty() {
-        return Some(Event::Refused);
-    }
     let said = walk.ports.face.review(&walk.plan, &walk.studio.filaments);
     Some(match said {
         Verdict::Approved => approved(walk),

@@ -1,13 +1,13 @@
-//! The less travelled paths of a run: clauses RUN-5, RUN-6, RUN-16, RUN-19
-//! and RUN-20.
+//! The less travelled paths of a run: clauses RUN-6, RUN-16, RUN-19,
+//! RUN-20 and RUN-24.
 
-use bamboozle_run::{Fate, Refusal, State, Task, Verdict};
+use bamboozle_run::{Change, Fate, Outcome, Refusal, State, Task, Verdict};
 
 use crate::states::{name_of, tick, two_offers, FIRST, SECOND};
 use crate::support::script::Script;
 use crate::support::script_face::REVIEW;
 use crate::support::script_studio::{APPLY, NO_VERIFY};
-use crate::support::script_vendor::{NO_PRESET, PRESET, VENDOR};
+use crate::support::script_vendor::{BODY, NO_PRESET, PRESET, VENDOR};
 
 /// A filament installed once that no vendor offers now; its name ends as
 /// an offered one does, a word apart.
@@ -27,20 +27,59 @@ fn reasons(failed: &[(String, Refusal)]) -> Vec<&str> {
     all.map(|(_, refusal)| refusal.reason.as_str()).collect()
 }
 
-// contract: RUN-5
+/// A run approved with both filaments ticked, where the vendor refuses the
+/// first one's preset.
+fn first_refused() -> (Script, Outcome) {
+    let mut world = approving();
+    let both = [tick(FIRST), tick(SECOND)].concat();
+    world.choices.replace([both].into());
+    world.no_presets = vec![name_of(&world, FIRST)];
+    let outcome = world.run(&Task::default());
+    (world, outcome)
+}
+
+// contract: RUN-24
 #[test]
-fn a_preset_its_vendor_refuses_fails_the_run_before_any_review() {
-    let world = Script {
-        no_preset: true,
-        ..approving()
+fn a_preset_is_asked_for_only_after_the_approval() {
+    let (world, outcome) = first_refused();
+
+    let said = world.said();
+    let place = |call: &str| said.iter().position(|made| made == call);
+    let second = name_of(&world, SECOND);
+    let written = [PRESET, APPLY, &second];
+    let has_file = |change: &Change| match change {
+        Change::Add(preset) => preset.body == BODY,
+        Change::Remove(_) => false,
     };
+    let filled: Vec<bool> = outcome.plan.changes.iter().map(has_file).collect();
+    assert!(place(REVIEW) < place(PRESET));
+    assert!(said.windows(written.len()).any(|calls| calls == written));
+    assert_eq!(filled, [false, true], "the file had is the one written");
+}
+
+// contract: RUN-24
+#[test]
+fn a_preset_refused_after_the_approval_fails_alone() {
+    let (world, outcome) = first_refused();
+
+    let names: Vec<&String> = outcome.failed.iter().map(|(name, _)| name).collect();
+    assert_eq!(names, [&name_of(&world, FIRST)]);
+    assert_eq!(reasons(&outcome.failed), [NO_PRESET]);
+    assert_eq!(outcome.held, [name_of(&world, SECOND)]);
+    assert_eq!(outcome.ended, State::PartlyDone);
+}
+
+// contract: RUN-24
+#[test]
+fn a_plan_nobody_approves_has_no_preset_asked_for() {
+    let world = approving();
+    world.verdicts.replace([Verdict::Quit].into());
 
     let outcome = world.run(&Task::default());
 
-    let said = world.said();
-    assert_eq!(outcome.ended, State::Failed);
-    assert_eq!(reasons(&outcome.failed), [NO_PRESET]);
-    assert!(!said.iter().any(|call| call == REVIEW || call == APPLY));
+    let asked = world.said().iter().any(|call| call == PRESET);
+    assert_eq!((asked, outcome.ended), (false, State::Left));
+    assert_eq!(outcome.plan.changes.len(), SECOND, "and it was reviewed");
 }
 
 // contract: RUN-6

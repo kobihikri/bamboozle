@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_preset_is_asked_for_only_after_the_approval",
+    "file": "crates/bamboozle-run/src/apply.rs",
+    "from": "walk.plan.changes[place] = Change::Add(preset);",
+    "to": "drop(preset);"
+  },
+  {
+    "fixture": "a_preset_refused_after_the_approval_fails_alone",
+    "file": "crates/bamboozle-run/src/apply.rs",
+    "from": "had(walk, place).and_then(|()| written(walk, place))",
+    "to": "had(walk, place).or_else(|_| written(walk, place))"
+  }
+]
