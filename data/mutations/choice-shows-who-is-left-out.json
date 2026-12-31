@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "choosing_says_which_vendor_is_left_out_and_why",
+    "file": "crates/bamboozle-tui/src/left_out.rs",
+    "from": ".div_ceil(wide) + SPARE",
+    "to": ".min(SPARE)"
+  },
+  {
+    "fixture": "a_window_too_short_for_who_is_left_out_keeps_the_list",
+    "file": "crates/bamboozle-tui/src/left_out.rs",
+    "from": "tall > body.height.saturating_sub(tall)",
+    "to": "tall > u16::MAX - 1"
+  }
+]

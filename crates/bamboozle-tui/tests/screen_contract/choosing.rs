@@ -1,4 +1,5 @@
-//! Choosing: clauses SCR-6 to SCR-9.
+//! Choosing: clauses SCR-6 to SCR-9, SCR-22, SCR-23 and
+//! SCR-26.
 
 use bamboozle_run::State;
 use bamboozle_tui::{Family, Row, View};
@@ -24,6 +25,11 @@ const TYPED: &str = "shi";
 const TICKS: &str = "space";
 const LEAVES: &str = "quit";
 const UNHEARD: char = '?';
+
+/// Why a vendor is left out, longer than a line, and what says so.
+const MISSING: &str = "the folder of downloads holds no file named acme.zip; \
+    download it from https://acme.example/parameters";
+const LEFT_OUT: &str = "Left out:";
 
 /// A filament the vendor publishes for two nozzle sizes, not yet touched.
 fn row(name: &str) -> Row {
@@ -160,4 +166,22 @@ fn choosing_offers_only_the_keys_that_are_heard() {
 
     assert!(footer.ends_with(LEAVES), "the way out is offered: {footer}");
     assert!(!footer.contains(UNHEARD), "no key nothing hears: {footer}");
+}
+
+// contract: SCR-26
+#[test]
+fn choosing_says_which_vendor_is_left_out_and_why() {
+    let all = choosing(vec![family(RIGID, true, vec![row(MATTE)])]);
+    let without = View {
+        failed: vec![(String::new(), MISSING.to_string())],
+        ..all.clone()
+    };
+
+    let shown = rows(&drawn(&without)).join(" ");
+    let words: Vec<&str> = shown.split_whitespace().collect();
+
+    assert!(words.join(" ").contains(MISSING), "whole, on two lines");
+    assert!(!line_with(&without, LEFT_OUT).is_empty());
+    assert!(!line_with(&without, MATTE).is_empty(), "beside the list");
+    assert!(line_with(&all, LEFT_OUT).is_empty());
 }

@@ -28,3 +28,5 @@ text and styles. The design is `docs/design/ui-committee.md`.
 - **SCR-22** (screen-shows-what-is-typed) While the person finds a filament, the sentence is "Find:" and what they typed so far, in place of the question.
 - **SCR-23** (choice-offers-only-heard-keys) While choosing, the footer offers the keys that are heard there and no other: space to tick, Enter to review, `/` to find and `q` to quit.
 - **SCR-24** (dry-run-result-says-nothing-was-written) The result of a dry run that ended well says "Done. This was a dry run: nothing was written." and counts its changes as "would be done"; any other result says neither.
+- **SCR-25** (applying-offers-only-to-stop) While changes are written the footer offers Esc to stop and no other key, since no other is heard.
+- **SCR-26** (choice-shows-who-is-left-out) While choosing, each vendor the run passed over is named below the list as "Left out:" with the whole reason; a window too short for both keeps the list.

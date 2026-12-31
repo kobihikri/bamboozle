@@ -24,6 +24,10 @@ const WROTE_NOTHING: &str = "nothing was written.";
 const ENDED: &str = "Done";
 const WOULD: &str = "3 planned · 3 would be done · 0 failed";
 
+/// The key that stops the work, and one that is not heard meanwhile.
+const STOPS: &str = "stop";
+const DETAILS: &str = "details";
+
 /// A call that has finished, with its figures.
 fn wrote(says: &str) -> Call {
     Call {
@@ -102,7 +106,7 @@ fn the_audit_lines_open_behind_one_key() {
     };
 
     assert!(line(&summary, WROTE_NEXT).is_empty());
-    assert!(!line(&summary, "d details").is_empty());
+    assert!(!line(&summary, &["d", DETAILS].join(" ")).is_empty());
     assert!(line(&details, WROTE_NEXT).ends_with("38 ms"));
     assert!(line(&details, "Not touched").ends_with(UNTOUCHED));
 }
@@ -127,4 +131,18 @@ fn the_result_of_a_dry_run_says_that_nothing_was_written() {
     assert!(!line(&dry, WOULD).is_empty());
     assert!(line(&wrote, WROTE_NOTHING).is_empty());
     assert!(line(&wrote, WOULD).is_empty());
+}
+
+// contract: SCR-25
+#[test]
+fn applying_offers_to_stop_and_nothing_else() {
+    let view = View::at(State::Applying);
+
+    let footer = line(&view, STOPS);
+
+    assert!(
+        footer.ends_with(&["esc", STOPS].join(" ")),
+        "the way to stop: {footer}"
+    );
+    assert_eq!(line(&view, DETAILS), "", "no key nothing hears");
 }

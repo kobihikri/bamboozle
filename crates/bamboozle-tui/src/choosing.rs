@@ -8,6 +8,7 @@ use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 
 use crate::family::Family;
+use crate::left_out::left_out;
 use crate::marks::Marks;
 use crate::row::Row;
 use crate::small::{tightness, NO_UNTICKED};
@@ -44,8 +45,10 @@ pub(crate) fn changes(view: &View) -> String {
     any.then_some(told).into_iter().collect()
 }
 
-/// Draws the list, scrolled so the cursor's row is in view.
+/// Draws the list, scrolled so the cursor's row is in view, and who
+/// was left out below it.
 pub(crate) fn choosing(view: &View, body: Rect, frame: &mut Frame) {
+    let body = left_out(view, body, frame);
     let roomy = tightness(frame.area().width) < NO_UNTICKED;
     let room = (usize::from(body.width), roomy);
     let entries: Vec<(String, bool)> = (view.families.iter().enumerate())

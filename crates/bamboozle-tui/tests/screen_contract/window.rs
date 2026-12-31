@@ -1,4 +1,4 @@
-//! The window: clauses SCR-15 to SCR-17.
+//! The window: clauses SCR-15 to SCR-17 and SCR-26.
 
 use std::collections::BTreeSet;
 
@@ -144,4 +144,21 @@ fn a_window_too_small_asks_for_a_larger_one() {
     assert_eq!(said(TOO_NARROW), [asks]);
     assert_eq!(said(TOO_SHORT), [asks]);
     assert_ne!(said(SMALLEST), [asks]);
+}
+
+// contract: SCR-26
+#[test]
+fn a_window_too_short_for_who_is_left_out_keeps_the_list() {
+    let mut view = full(State::Choosing);
+    let listed = &view.families[usize::MIN].rows[usize::MIN].name.clone();
+    let why = &view.failed[usize::MIN].1.clone();
+    let holds = |view: &View, text: &str| {
+        let rows = text_at(view, SMALLEST);
+        rows.iter().any(|row| row.contains(text))
+    };
+
+    assert!(holds(&view, listed) && holds(&view, why), "room for both");
+
+    view.failed = vec![view.failed[usize::MIN].clone(); usize::from(TALL)];
+    assert!(holds(&view, listed) && !holds(&view, why), "the list alone");
 }

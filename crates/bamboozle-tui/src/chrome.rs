@@ -63,7 +63,7 @@ const PAGES: &[(State, &str, &str, &[&str])] = &[
         "Please close Bambu Studio and I will carry on.",
         &[BACK, QUIT],
     ),
-    (State::Applying, APPLY, UPDATING, &[DETAILS, "esc stop"]),
+    (State::Applying, APPLY, UPDATING, &["esc stop"]),
     (State::Verifying, APPLY, "Checking the result.", &[DETAILS]),
     (State::Done, RESULT, "Done.", &[DETAILS, QUIT]),
     (

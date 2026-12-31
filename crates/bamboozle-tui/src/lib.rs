@@ -8,6 +8,7 @@ mod chrome;
 mod draw;
 mod ending;
 mod family;
+mod left_out;
 mod looking;
 mod manner;
 mod marks;
