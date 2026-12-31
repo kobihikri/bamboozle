@@ -31,10 +31,10 @@ fn each_face_asks_to_close_studio_and_to_try_again() {
     let left = (guided.close_studio(), guided.retry(WHY));
 
     let states: Vec<State> = views.borrow().iter().map(|view| view.state).collect();
-    let (asked, no) = ([State::WaitingForStudio, State::Failed], (false, false));
+    let (waits, fails, no) = (State::WaitingForStudio, State::Failed, (false, false));
     let shown: Vec<String> = views.borrow().iter().flat_map(sentences).collect();
     assert_eq!((plainly, guidedly, left), (no, (true, true), no));
-    assert_eq!(states, [asked, asked].concat());
+    assert_eq!(states, [waits, State::Applying, fails, waits, fails]);
     assert!(lines.borrow().iter().any(|line| line.contains(WHY)));
     assert!(shown.iter().any(|said| said == WHY));
 }

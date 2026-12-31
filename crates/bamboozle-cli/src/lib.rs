@@ -5,6 +5,7 @@ mod choosing;
 mod face_guided;
 mod face_plain;
 mod flags;
+mod seen;
 mod sentences;
 
 pub use face_guided::Guided;

@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_missing_package_is_shown_with_its_reason_while_choosing",
+    "file": "crates/bamboozle-cli/src/face_guided.rs",
+    "from": "record.port == PACKAGES && !record.answered",
+    "to": "false"
+  },
+  {
+    "fixture": "a_missing_package_of_an_earlier_look_is_not_shown_again",
+    "file": "crates/bamboozle-cli/src/face_guided.rs",
+    "from": "self.view.borrow_mut().failed.clear();",
+    "to": ""
+  }
+]

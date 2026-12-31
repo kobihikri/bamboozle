@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "esc_while_applying_stops_the_work_and_no_other_key_does",
+    "file": "crates/bamboozle-cli/src/face_guided.rs",
+    "from": "(!stops).then_some(key)",
+    "to": "None::<String>"
+  }
+]

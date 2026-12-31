@@ -16,6 +16,8 @@ mod asks;
 mod choices;
 #[path = "face_contract/finds.rs"]
 mod finds;
+#[path = "face_contract/works.rs"]
+mod works;
 
 const HOST: &str = "presets.face-suite.example";
 const WHOSE: &str = "These are the face suite manufacturer's own files.";

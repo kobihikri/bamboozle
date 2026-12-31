@@ -6,6 +6,8 @@
 
 use std::cell::RefCell;
 use std::io::{self, IsTerminal, Stdout, Write};
+use std::iter;
+use std::time::Duration;
 
 use bamboozle_tui::{Canvas, View};
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
@@ -96,6 +98,14 @@ impl Screen {
                 return name;
             }
         }
+    }
+
+    /// The name of a key pressed already, or nothing when none is waiting.
+    pub fn waiting(&self) -> Option<String> {
+        let ready = || event::poll(Duration::ZERO).unwrap_or_default();
+        let events = iter::from_fn(|| ready().then(event::read));
+        let mut events = events.map_while(Result::ok);
+        events.find_map(|event| self.heard(&event))
     }
 
     /// What one event is heard as: a key's name, or nothing.

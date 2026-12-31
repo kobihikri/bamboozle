@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "the_work_is_shown_from_approval_with_its_changes_alone",
+    "file": "crates/bamboozle-cli/src/face_guided.rs",
+    "from": "view.state != State::Applying || writes(record)",
+    "to": "true"
+  }
+]

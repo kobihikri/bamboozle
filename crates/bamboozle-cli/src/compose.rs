@@ -70,7 +70,8 @@ fn on_screen(dry: bool, chosen: &Chosen, screen: &Screen) -> Outcome {
         dry_run: dry,
         ..Manner::default()
     };
-    let face = Guided::new(&show, &key).shown_as(manner);
+    let now = || screen.waiting();
+    let face = Guided::new(&show, &key).hearing(&now).shown_as(manner);
     let outcome = ran(&face, dry, chosen);
     face.result(&outcome);
     outcome
