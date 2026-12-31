@@ -1,8 +1,8 @@
 # Notices
 
 `bamboozle` is an independent project. It is not affiliated with, endorsed by
-or sponsored by Bambu Lab or Polymaker. "Bambu Lab", "Bambu Studio" and
-"Polymaker" are trademarks of their owners and are used here only to say what
+or sponsored by Bambu Lab, Polymaker or eSUN. "Bambu Lab", "Bambu Studio",
+"Polymaker" and "eSUN" are trademarks of their owners and are used here only to say what
 the tool works with.
 
 ## What ships in a release
@@ -10,8 +10,9 @@ the tool works with.
 The released program contains this project's own code (MIT, see `LICENSE`)
 and the Rust crates it depends on, each under its own licence.
 
-It does **not** contain any vendor's filament profiles. Those are fetched
-from the vendor's own site when you run the tool, onto your own computer.
+It does **not** contain any vendor's filament profiles. Those come
+from the vendor's own site onto your own computer: the tool fetches them when
+you run it, or you download them and the tool reads the file.
 
 The program also carries a few short lists of Bambu Studio setting names
 (`data/studio/*.txt`), written down from reading Bambu Studio's published

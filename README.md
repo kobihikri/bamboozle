@@ -73,24 +73,15 @@ Each use case is one tedious job, done for you. More use cases will follow.
 
 ### Import vendor filament profiles
 
-Polymaker publishes a tuned profile for each of its filaments and each
-printer. `bamboozle` lists them for the printers you own, and installs the
-ones you tick as **custom filaments** in Bambu Studio, each carrying the
-vendor's own values.
+Filament makers publish a tuned profile for each of their filaments and each
+printer. `bamboozle` lists the ones made for the printers you own, and
+installs the ones you tick as **custom filaments** in Bambu Studio, each
+carrying the maker's own values.
 
-<p align="center">
-  <a href="https://github.com/kobihikri/bamboozle/releases/download/v0.4.1/demo-filament-import.mp4"><img src="assets/demo-filament-import.webp" alt="Side by side: three Polymaker filaments put into Bambu Studio by hand in nine steps, and with bamboozle in four. Both end with the same vendor values in Studio." width="100%"></a>
-</p>
-
-<p align="center"><sub>
-Recorded on a fresh Ubuntu machine with Bambu Studio 02.09.02.65 and
-bamboozle 0.4.1. Both sides play at twice the speed, and the slow side at
-eight times once the fast one is done. Studio's own start-up is cut from both
-alike. The install is shown but not timed.
-<a href="https://github.com/kobihikri/bamboozle/releases/download/v0.4.1/demo-filament-import.mp4">Watch it in full quality.</a>
-</sub></p>
-
-#### Use it
+| Maker | How its profiles arrive |
+|---|---|
+| Polymaker | `bamboozle` fetches them from Polymaker's preset site |
+| eSUN | you download eSUN's package from its site, and `bamboozle` reads it from your Downloads folder |
 
 Close Bambu Studio, then:
 
@@ -98,140 +89,188 @@ Close Bambu Studio, then:
 bamboozle
 ```
 
-A checkbox screen opens with every filament Polymaker publishes for the
-printers set up in your Bambu Studio. Each row is one filament on one
-printer, with its nozzle sizes beside it and 0.4 already on.
+#### Import from Polymaker
+
+Nothing to download first. Find a filament, tick it, read what will be done,
+and press <kbd>enter</kbd>.
+
+<p align="center">
+  <img src="assets/demo-filament-import.webp" alt="In a terminal, two Polymaker filaments are found by typing, ticked, reviewed and installed. Bambu Studio then lists both under Custom." width="100%">
+</p>
+
+#### Import from eSUN
+
+Download the **Bambu Lab** package from
+[eSUN's parameter page](https://www.esun3d.com/parameters-download) and leave
+it, as `Bambu_Lab.zip`, in your Downloads folder. eSUN's filaments then stand
+in the same list as Polymaker's.
+
+<p align="center">
+  <img src="assets/demo-esun-import.webp" alt="In a terminal, two eSUN filaments are found by typing, ticked, reviewed and installed. Bambu Studio then lists both under Custom." width="100%">
+</p>
+
+#### Bring a file you downloaded
+
+If eSUN's package is not in your Downloads folder, the list goes on without
+eSUN and says where to get it. If you keep it somewhere else, name the folder:
+
+```sh
+bamboozle --downloads ~/from-esun
+```
+
+<p align="center">
+  <img src="assets/demo-bring-a-file.webp" alt="The list says eSUN's package was not found and where to download it. Started again with the folder that holds the package, bamboozle offers eSUN's filaments and installs one." width="100%">
+</p>
+
+#### See what it would do
+
+A dry run goes through every step and writes nothing to Bambu Studio's
+folder. Every screen says so.
+
+```sh
+bamboozle --dry-run
+```
+
+<p align="center">
+  <img src="assets/demo-dry-run.webp" alt="The same steps under a heading that says dry run, nothing is written. The result says one filament would be done." width="100%">
+</p>
+
+<p align="center"><sub>
+All four films were recorded at their real speed on Ubuntu 24.04 with Bambu
+Studio 02.09.02.65, set up for a Bambu Lab H2C and not signed in. Studio's own
+start-up is cut. The record each filmed run wrote is in
+<a href="docs/demo">docs/demo</a>.
+</sub></p>
+
+#### The keys
 
 | Key | Does |
 |---|---|
 | <kbd>↑</kbd> <kbd>↓</kbd> | move between filaments |
-| <kbd>←</kbd> <kbd>→</kbd> | move to a filament's nozzle sizes |
-| <kbd>space</kbd> | tick or untick the box under the cursor |
-| <kbd>enter</kbd> | apply: install what is newly ticked, remove what you unticked |
-| <kbd>q</kbd> <kbd>esc</kbd> | leave, changing nothing |
+| <kbd>space</kbd> | tick or untick the filament under the cursor |
+| <kbd>/</kbd> | find by typing; <kbd>enter</kbd> keeps the matches, <kbd>esc</kbd> brings the whole list back |
+| <kbd>enter</kbd> | go on: to the review, and from the review to the work |
+| <kbd>esc</kbd> | at the review, back to the list; during the work, stop after the change in progress |
+| <kbd>d</kbd> | at the result, show every step that was taken |
+| <kbd>q</kbd> | leave |
+
+What you installed before is already ticked. Untick it to remove it. Nothing
+is written before you agree at the review.
 
 Open Bambu Studio again. The filaments you ticked are in its filament list
-under **Custom**, ready to slice with and to assign to a printer slot. Run
-`bamboozle` again and untick one to remove it.
-
-While it works it says what it is doing: fetching the list, how many
-filaments it found, each one as it is downloaded, and a closing line such as
-`Done: 3 installed, 0 removed`.
+under **Custom**.
 
 #### What you get: a custom filament
 
 A filament `bamboozle` installs is a standalone custom filament, the same
 kind Bambu Studio makes when you create one by hand:
 
-- **The vendor's own values.** Nozzle and bed temperatures, flow ratio,
+- **The maker's own values.** Nozzle and bed temperatures, flow ratio,
   volumetric speed, pressure advance, density, cooling: every setting the
-  vendor published, resolved the way Studio resolves it.
-- **The vendor's name on it.** Studio shows the vendor as Polymaker and the
-  filament by its real name, so a printer slot set to it is named by the
-  filament and not by "Generic PLA".
-- **One per printer and nozzle,** named `<filament> @<printer preset>`, so
-  the right one is offered for the printer you have selected.
-- **Kept by Studio.** It survives a restart, and Studio syncs it to your
-  account like any filament you made yourself.
+  maker published, resolved the way Studio resolves it.
+- **The maker's name on it,** so it is told apart from "Generic PLA".
+- **One per printer and nozzle,** named
+  `<maker> <filament> @<printer> <nozzle> nozzle`, so the right one is offered
+  for the printer you have selected.
 
 #### By hand, and with bamboozle
 
-Importing the vendor's files by hand works, and ends with the same vendor
-name and the same values in Studio. What `bamboozle` saves you is the steps.
-
 | | By hand | With bamboozle |
 |---|---|---|
-| Find the profiles | Open the vendor's preset site, choose your slicer and your printer, find each filament | `bamboozle` lists them for the printers you already have |
-| Get them | Tick each one and download an archive, past two notices | Tick a box |
-| Put them in Studio | Open Studio, File → Import → Import Configs, point it at the archive, restart Studio | Press <kbd>enter</kbd> |
-| Steps, as filmed | Nine | Four, counting "open Studio and look" |
-| What you end up with | The vendor's values under the vendor's name, in a preset that inherits from one of Bambu's | The same values under the same name, in a filament that stands alone |
-| Change your mind | Find each preset in Studio and delete it | Untick the box |
+| Find the profiles | Open each maker's site, choose your slicer and your printer, find each filament | One list, for the printers you already have |
+| Get them | Download each one | Polymaker's are fetched when you tick them; eSUN's come in one package |
+| Put them in Studio | File → Import → Import Configs, for each file | Press <kbd>enter</kbd> |
+| Change your mind | Find each preset in Studio and delete it | Untick it |
 
 ## How it behaves
 
 `bamboozle` automates; it does not hack. It does what you could do by hand,
-with the materials the vendors publish for exactly this purpose.
+with the materials the makers publish for exactly this purpose.
 
-**As the vendors intended**
+**As the makers intended**
 
-- It reads the profiles **from the vendor's own published preset site**, the
-  same files that site offers you to download.
+- The profiles come **from the maker's own site** and belong to the maker.
+  Either `bamboozle` fetches them, or you download them and it reads the file.
 - It saves a filament **where and how Bambu Studio keeps custom filaments**,
   in Studio's own folder and Studio's own format.
-- It writes **only while Bambu Studio is closed**, and refuses otherwise, so
-  it never changes a file Studio is using.
+- It writes **only while Bambu Studio is closed**, and asks you to close it
+  otherwise, so it never changes a file Studio is using.
 - It does **not** patch or modify Bambu Studio, talk to your printer, touch
   firmware, or call any cloud service. Syncing is left to Studio.
-- It removes **only what it installed**, from its own record. Filaments you
-  made yourself are never touched.
+- It removes **only what it installed**, from its own record, and only when
+  you ask. Filaments you made yourself are never touched.
+- Every run writes a record of what it read, fetched and wrote, one line for
+  each step, and says where that file is.
 
 **Your privacy**
 
 - No account, no sign-in, no telemetry, no analytics.
-- The only thing it fetches is the vendor's public catalogue and the profiles
-  you tick. Nothing about you or your printers is sent anywhere.
-- It reads two things on your computer: the list of printers in Bambu
-  Studio's settings, and Studio's profile folders. Both stay on your computer.
+- The only site it contacts is `presets.polymaker.com`, for the list and the
+  profiles you tick. It sends nothing about you or your printers.
+- It reads the list of printers in Bambu Studio's settings, Studio's profile
+  folders, and the package you downloaded. All of it stays on your computer.
 
 **Licences**
 
-- `bamboozle` is MIT-licensed and ships no vendor profiles. Profiles are
-  fetched from the vendor when you ask, onto your own computer.
-- Polymaker publishes its presets under the MIT licence.
-- `bamboozle` is an independent project, not affiliated with Bambu Lab or
-  Polymaker. See [NOTICE.md](NOTICE.md) for what comes from where.
+- `bamboozle` is MIT-licensed and ships no maker's profiles.
+- Polymaker publishes its presets under the MIT licence. eSUN's terms do not
+  allow its files to be reproduced, so `bamboozle` neither carries nor fetches
+  them: you download them yourself.
+- `bamboozle` is an independent project, not affiliated with Bambu Lab,
+  Polymaker or eSUN. See [NOTICE.md](NOTICE.md) for what comes from where.
 
-## Other commands
+## Flags
 
+With no flags, in a terminal, the guided screen opens. In a pipe, or with
+`--plain`, each step is one line and nothing waits for a key:
+
+```sh
+bamboozle --plain --add "PolyTerra PLA" --nozzle 0.4 --yes
 ```
-bamboozle import filament <bundle>.bbsflmt [--dry-run] [--replace] [--restart]
-bamboozle verify filament <bundle>.bbsflmt [--synced]
-bamboozle catalogue list
-bamboozle catalogue choose
-bamboozle --version
-```
 
-- `import` installs the filaments of a vendor bundle file. `--dry-run` prints
-  what it would write and writes nothing. `--restart` (macOS) quits Studio
-  first and reopens it afterwards.
-- `verify` checks that what an import wrote still stands as written.
-  `--synced` also demands that Studio's cloud has taken it.
-- `catalogue list` prints what the catalogue offers for your printers, with
-  the filaments this tool installed ticked.
-- `catalogue choose` is what plain `bamboozle` runs. Where there is no
-  terminal (a pipe, a script) it prints the list and reads row numbers
-  instead, then an empty line to apply. A filament that cannot be installed
-  is named and the rest are still installed.
-- `--catalogue-url <url>` reads another site and `--catalogue-dir <dir>` a
-  folder laid out the same way. `--studio-dir <dir>` points any command at a
-  Studio data folder other than your own.
+| Flag | Does |
+|---|---|
+| `--plain` | plain lines in place of the guided screen |
+| `--add <filament>` | in plain lines, install this filament; may be given more than once |
+| `--remove <filament>` | in plain lines, remove this filament; may be given more than once |
+| `--printer <printer>` | in plain lines, act only on filaments for this printer |
+| `--nozzle <size>` | in plain lines, install for this nozzle size |
+| `--yes` | in plain lines, go ahead; without it the plan is printed and nothing is written |
+| `--dry-run` | go through every step and write nothing to Studio's folder |
+| `--downloads <folder>` | look for the package you downloaded here, not in your Downloads folder |
+| `--studio-dir <folder>` | use this Bambu Studio data folder, not your own |
+| `--catalogue-dir <folder>` | read Polymaker's list and profiles from this folder, not from its site |
+| `--vendor <maker>` | accepted, but has no effect yet |
+| `--help`, `--version` | name every flag; print the version |
+
+It exits with 0 when everything planned was done, 1 when something failed, 2
+when Bambu Studio was open, and 3 when it did not understand a flag.
 
 ## What is proven, and where
 
 This project says only what it has seen.
 
-- **macOS, real Bambu Studio 02.09.02.65.** Plain `bamboozle` 0.3.0 installed
-  Polymaker's PolyLite PLA for the H2C. Reopened, Studio listed it under
-  Custom, with vendor Polymaker and the published values. A bundle import
-  survived a restart and a cloud sync.
-- **A real printer.** On an idle H2C, a filament slot set to an installed
-  filament read back by that filament's name and temperature range. Not yet
-  seen: a print made with it.
-- **Windows 11, same Studio version.** The released 0.1.0 and 0.2.0 packages
+- **The guided screen, on Linux with real Bambu Studio 02.09.02.65.** On
+  Ubuntu 24.04, set up for the H2C, it installed filaments from Polymaker and
+  from eSUN, and Studio listed them under Custom. That is what the films show.
+  Studio was not signed in, so nothing is known there about syncing. Nothing
+  was sliced or printed with them.
+- **Not yet seen for the guided screen:** real Bambu Studio on macOS or on
+  Windows. The automated tests pass on macOS.
+- **Earlier versions, macOS, same Studio version.** 0.3.0 installed
+  Polymaker's PolyLite PLA for the H2C, and Studio listed it with the
+  published values. A bundle import survived a restart and a cloud sync.
+- **Earlier versions, a real printer.** On an idle H2C, a filament slot set
+  to an installed filament read back by that filament's name and temperature
+  range. Not yet seen: a print made with it.
+- **Earlier versions, Windows 11, same Studio version.** 0.1.0 and 0.2.0
   found Studio's folder, imported, verified, and refused while Studio was
-  open. Against a scratch folder holding that Studio's system profiles, 0.2.0
-  listed the catalogue, installed one filament and removed it. Not yet seen
-  there: the checkbox screen of 0.3.0, and the filament in Studio's own list.
-- **Linux (Ubuntu 24.04), real Bambu Studio 02.09.02.65.** The released
-  0.4.1, installed with the one-line installer, installed three Polymaker
-  filaments; Studio listed them under Custom with vendor Polymaker, flow
-  ratio 0.96 and density 1.17 for PolyLite PLA; unticking one removed it.
-  That run is the film above. Studio was not signed in, so nothing is known
-  there about syncing.
-- **Good to know.** `--restart` exists for macOS only; elsewhere close Studio
-  yourself. If Studio has never been started it has no system profiles in its
-  data folder yet: start it once.
+  open.
+- **Good to know.** If Bambu Studio has never been started it has no profiles
+  in its data folder yet: start it once.
+- **Good to know.** On the Linux machine the films were made on, Bambu Studio
+  often crashed while starting, with these filaments and without them. The
+  [acceptance record](docs/acceptance/guided-screen.md) has the counts.
 
 [docs/LESSONS.md](docs/LESSONS.md) records what was learned along the way.
 

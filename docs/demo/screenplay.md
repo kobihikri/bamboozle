@@ -1,6 +1,9 @@
 # Demo screenplay: the tedious way and the fast way
 
-Status: a plan. Nothing in it is recorded yet. Where a line says what a
+Status: superseded. It was written for the side-by-side film of 0.4.1. The
+README now shows four films of the guided screen, one for each use case, made
+by `scripts/demo/take-guided.sh`, `cut-guided.sh` and `pack-guided.sh`; beside
+this file stands the record each filmed run wrote. What follows is the old plan. Where a line says what a
 screen *will* show, the recording decides; a shot that does not come out as
 written is rewritten here, never faked in the edit.
 
