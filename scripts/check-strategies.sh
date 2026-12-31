@@ -19,26 +19,26 @@ SITE='crates/bamboozle-cli/src/chosen.rs crates/bamboozle-cli/src/compose.rs'
 MEASURES='Instant|\.elapsed\(|println!|eprintln!|dbg!|log::'
 READS_TIME=Clock
 
-mkdir -p target
-git ls-files -co --exclude-standard -- 'crates/*/src/*.rs' > target/strategies-sources.txt
+work="$(mktemp -d)" # two builds may run this at once
+git ls-files -co --exclude-standard -- 'crates/*/src/*.rs' > "$work/strategies-sources.txt"
 ports="$(grep -hoE '^pub trait [A-Za-z]+' crates/$PORTS_OF/src/*.rs | awk '{ print $3 }' | tr '\n' '|' | sed 's/|$//')"
 
 # "<port> <type> <file>" for every implementation of a port of the run.
-xargs grep -nE "^impl(<[^>]*>)? ($ports) for [A-Za-z]+" < target/strategies-sources.txt \
+xargs grep -nE "^impl(<[^>]*>)? ($ports) for [A-Za-z]+" < "$work/strategies-sources.txt" \
   | sed -E "s/^([^:]+):[0-9]+:impl(<[^>]*>)? ($ports) for ([A-Za-z]+).*/\3 \4 \1/" \
-  | sort -u > target/strategies.txt
+  | sort -u > "$work/strategies.txt"
 
-if [ "${1:-}" = "--list" ]; then cat target/strategies.txt; exit 0; fi
+if [ "${1:-}" = "--list" ]; then cat "$work/strategies.txt"; rm -rf "$work"; exit 0; fi
 
 failed=0
-[ -s target/strategies.txt ] || { echo "check-strategies: no strategy was found"; exit 1; }
+[ -s "$work/strategies.txt" ] || { echo "check-strategies: no strategy was found"; exit 1; }
 
 while read -r port type file; do
   if ! grep -qx "$PORTS_OF facade $port" "$DECLARED"; then
     echo "check-strategies: $type in $file implements $port, which is not a declared facade"
     failed=1
   fi
-  for source in $(grep -v -x -e "$file" target/strategies-sources.txt); do
+  for source in $(grep -v -x -e "$file" "$work/strategies-sources.txt"); do
     case " $SITE " in *" $source "*) continue ;; esac
     built="$(grep -nE "(^|[^A-Za-z0-9_])$type(::[a-z_]+\(| \{|\()" "$source" | grep -vE '^[0-9]+:[[:space:]]*(//|impl|pub struct|struct|pub use|use) ' || :)" # wait-exempt: no-capability no construction found is the green case
     [ -z "$built" ] && continue
@@ -52,7 +52,8 @@ while read -r port type file; do
   echo "check-strategies: $type measures or logs for itself, in $file:"
   echo "$measured"
   failed=1
-done < target/strategies.txt
+done < "$work/strategies.txt"
 
-[ "$failed" -eq 0 ] && echo "check-strategies: green, $(grep -c . target/strategies.txt) strategies of $(awk '{ print $1 }' target/strategies.txt | sort -u | grep -c .) ports"
+[ "$failed" -eq 0 ] && echo "check-strategies: green, $(grep -c . "$work/strategies.txt") strategies of $(awk '{ print $1 }' "$work/strategies.txt" | sort -u | grep -c .) ports"
+rm -rf "$work" # not in a trap: with one, sh ends a broken script with 0
 exit "$failed"

@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_wait_for_a_download_says_the_file_its_page_and_the_way_out",
+    "file": "crates/bamboozle-cli/src/hearing.rs",
+    "from": "self.turned(&page);",
+    "to": "drop(page);"
+  },
+  {
+    "fixture": "a_wait_for_a_download_ends_on_esc_or_on_leaving_alone",
+    "file": "crates/bamboozle-cli/src/hearing.rs",
+    "from": "!stopped && !self",
+    "to": "!stopped || !self"
+  }
+]

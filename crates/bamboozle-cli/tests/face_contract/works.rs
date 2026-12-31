@@ -11,7 +11,7 @@ use bamboozle_tui::View;
 use crate::{finished, offers, outcome, plan, AGAIN, FIRST, FOLDER, GO_AHEAD, LEAVE, WHY};
 
 /// The key that stops the work.
-const STOP: &str = "esc";
+pub(crate) const STOP: &str = "esc";
 /// The port that works, what it does to write a change and to check all.
 const WORK: &str = "writer apply verify";
 /// How many calls the work and what came before it make.

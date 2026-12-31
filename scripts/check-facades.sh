@@ -58,19 +58,20 @@ fi
 
 failed=0
 mkdir -p target
-exports > target/facades-exported.txt
-grep -v -e '^#' -e '^$' "$DECLARED" | awk '{ print $1, $3 }' | sort -u > target/facades-declared.txt
-grep -v -e '^#' -e '^$' "$DECLARED" | awk '$2 == "legacy" { print $1, $3 }' | sort -u > target/facades-legacy.txt
-grep -v -e '^#' -e '^$' "$DECLARED" | awk '$2 == "facade" { print $1, $3 }' | sort -u > target/facades-owed.txt
+work="$(mktemp -d)" # two builds may run this at once
+exports > "$work/facades-exported.txt"
+grep -v -e '^#' -e '^$' "$DECLARED" | awk '{ print $1, $3 }' | sort -u > "$work/facades-declared.txt"
+grep -v -e '^#' -e '^$' "$DECLARED" | awk '$2 == "legacy" { print $1, $3 }' | sort -u > "$work/facades-legacy.txt"
+grep -v -e '^#' -e '^$' "$DECLARED" | awk '$2 == "facade" { print $1, $3 }' | sort -u > "$work/facades-owed.txt"
 
-undeclared="$(comm -23 target/facades-exported.txt target/facades-declared.txt)"
+undeclared="$(comm -23 "$work/facades-exported.txt" "$work/facades-declared.txt")"
 if [ -n "$undeclared" ]; then
   echo "check-facades: exported but not declared (a new export is a facade with a contract, or it is private):"
   echo "$undeclared"
   failed=1
 fi
 
-stale="$(comm -23 target/facades-legacy.txt target/facades-exported.txt)"
+stale="$(comm -23 "$work/facades-legacy.txt" "$work/facades-exported.txt")"
 if [ -n "$stale" ]; then
   echo "check-facades: declared legacy but no longer exported (remove the line):"
   echo "$stale"
@@ -78,7 +79,7 @@ if [ -n "$stale" ]; then
 fi
 
 if [ "$mode" = "--built" ]; then
-  owed="$(comm -23 target/facades-owed.txt target/facades-exported.txt)"
+  owed="$(comm -23 "$work/facades-owed.txt" "$work/facades-exported.txt")"
   if [ -n "$owed" ]; then
     echo "check-facades: declared as a facade but not exported yet:"
     echo "$owed"
@@ -91,4 +92,5 @@ if [ "$mode" = "--built" ]; then
 fi
 
 [ "$failed" -eq 0 ] && echo "check-facades: green"
+rm -rf "$work" # not in a trap: with one, sh ends a broken script with 0
 exit "$failed"

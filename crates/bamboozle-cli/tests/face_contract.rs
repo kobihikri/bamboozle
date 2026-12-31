@@ -12,6 +12,8 @@ use bamboozle_tui::{Item, View};
 
 #[path = "face_contract/asks.rs"]
 mod asks;
+#[path = "face_contract/awaits.rs"]
+mod awaits;
 #[path = "face_contract/choices.rs"]
 mod choices;
 #[path = "face_contract/finds.rs"]

@@ -31,7 +31,8 @@ OWED='command run studio-locator catalogue acquisition preset-writer recorder fa
 LEDGER="$(jq -r '.ledger.path' .claude/harness.json)"
 failed=0
 mkdir -p target
-: > target/contract-failed.txt
+work="$(mktemp -d)" # two builds may run this at once
+: > "$work/contract-failed.txt"
 
 for name in $OWED; do
   [ -f "$DIR/$name.md" ] && continue
@@ -39,54 +40,54 @@ for name in $OWED; do
   failed=1
 done
 
-grep -hE '^- \*\*[A-Z]+-[0-9]+\*\* \(' "$DIR"/*.md > target/contract-clauses.txt || : # wait-exempt: no-capability no clause at all is reported just below
-[ -s target/contract-clauses.txt ] || { echo "check-contracts: no clause is written"; exit 1; }
+grep -hE '^- \*\*[A-Z]+-[0-9]+\*\* \(' "$DIR"/*.md > "$work/contract-clauses.txt" || : # wait-exempt: no-capability no clause at all is reported just below
+[ -s "$work/contract-clauses.txt" ] || { echo "check-contracts: no clause is written"; exit 1; }
 
-twice="$(sed -E 's/^- \*\*([A-Z]+-[0-9]+)\*\*.*/\1/' target/contract-clauses.txt | sort | uniq -d)"
+twice="$(sed -E 's/^- \*\*([A-Z]+-[0-9]+)\*\*.*/\1/' "$work/contract-clauses.txt" | sort | uniq -d)"
 if [ -n "$twice" ]; then
   echo "check-contracts: clause ids written twice:"
   echo "$twice"
   failed=1
 fi
 
-jq -r '.steps[] | select(.status == "done") | .id' "$LEDGER" > target/contract-done.txt
+jq -r '.steps[] | select(.status == "done") | .id' "$LEDGER" > "$work/contract-done.txt"
 while IFS= read -r clause; do
   id="$(echo "$clause" | sed -E 's/^- \*\*([A-Z]+-[0-9]+)\*\*.*/\1/')"
   git grep -qI --untracked -w -e "$id" -- 'crates/*/tests/*' && continue
   open=0
   for step in $(echo "$clause" | sed -E 's/^[^(]*\(([^)]*)\).*/\1/' | tr -d ','); do
-    grep -qx "$step" target/contract-done.txt || open=1
+    grep -qx "$step" "$work/contract-done.txt" || open=1
   done
   [ "$open" -eq 1 ] && continue
   echo "check-contracts: $id is cited by no test, and every step that owed it is done"
   failed=1
-done < target/contract-clauses.txt
+done < "$work/contract-clauses.txt"
 
-sed -E 's/^- \*\*([A-Z]+-[0-9]+)\*\*.*/\1/' target/contract-clauses.txt | sort -u > target/contract-ids.txt
+sed -E 's/^- \*\*([A-Z]+-[0-9]+)\*\*.*/\1/' "$work/contract-clauses.txt" | sort -u > "$work/contract-ids.txt"
 
 # A facade that exists says which contract it answers to, where it is declared:
 # a doc line "Contract: docs/contracts/<name>.md" naming a contract that is written.
-sh scripts/check-facades.sh --list > target/contract-exports.txt
+sh scripts/check-facades.sh --list > "$work/contract-exports.txt"
 grep -v -e '^#' -e '^$' "$DIR/FACADES" | awk '$2 == "facade" { print $1, $3 }' | while read -r crate item; do
-  grep -qx "$crate $item" target/contract-exports.txt || continue
+  grep -qx "$crate $item" "$work/contract-exports.txt" || continue
   named="$(git grep -hI --untracked -B12 -E -e "(pub )?(trait|fn|struct|enum|type|const) $item([^A-Za-z0-9_]|\$)" -- "crates/$crate/src" \
     | grep -oE 'Contract: docs/contracts/[a-z-]+\.md' | sed 's/^Contract: //' | sort -u || :)" # wait-exempt: no-capability an absent annotation is reported just below
   if [ -z "$named" ]; then
     echo "check-contracts: $crate $item is a facade with no \"Contract: docs/contracts/<name>.md\" line above it"
-    echo fail >> target/contract-failed.txt
+    echo fail >> "$work/contract-failed.txt"
     continue
   fi
   for doc in $named; do
     [ -f "$doc" ] && continue
     echo "check-contracts: $crate $item names $doc, which is not written"
-    echo fail >> target/contract-failed.txt
+    echo fail >> "$work/contract-failed.txt"
   done
 done
 
 # A test that says which clauses it holds must name clauses that are written.
 git grep -hI --untracked -E -e '^[[:space:]]*// contract: ' -- 'crates/*/tests/*' \
-  | sed -E 's/^[[:space:]]*\/\/ contract: //' | tr ',' '\n' | tr -d ' ' | sort -u > target/contract-cited.txt || : # wait-exempt: no-capability no annotated test yet is the common case
-unknown="$(comm -23 target/contract-cited.txt target/contract-ids.txt)"
+  | sed -E 's/^[[:space:]]*\/\/ contract: //' | tr ',' '\n' | tr -d ' ' | sort -u > "$work/contract-cited.txt" || : # wait-exempt: no-capability no annotated test yet is the common case
+unknown="$(comm -23 "$work/contract-cited.txt" "$work/contract-ids.txt")"
 if [ -n "$unknown" ]; then
   echo "check-contracts: tests cite clauses no contract writes:"
   echo "$unknown"
@@ -97,26 +98,26 @@ fi
 # "// contract: RUN-3, RUN-4". A test with no clause to name is not a test here.
 # The files listed in LEGACY-TESTS predate the contracts; the list may only shrink.
 LEGACY="$DIR/LEGACY-TESTS"
-grep -v -e '^#' -e '^$' "$LEGACY" | sort -u > target/contract-legacy.txt
-: > target/contract-loose.txt
-: > target/contract-holding.txt
+grep -v -e '^#' -e '^$' "$LEGACY" | sort -u > "$work/contract-legacy.txt"
+: > "$work/contract-loose.txt"
+: > "$work/contract-holding.txt"
 for file in $(git ls-files -co --exclude-standard -- 'crates/*.rs'); do
   loose="$(awk '
     /^[[:space:]]*#\[test\]/ {
       if (above !~ /^[[:space:]]*\/\/ contract: [A-Z]+-[0-9]+(, [A-Z]+-[0-9]+)*$/) print FILENAME ":" FNR
     }
     { if ($0 !~ /^[[:space:]]*#\[/) above = $0 }' "$file")"
-  if [ -z "$loose" ]; then echo "$file" >> target/contract-holding.txt; continue; fi
-  grep -qx "$file" target/contract-legacy.txt && continue
-  echo "$loose" >> target/contract-loose.txt
+  if [ -z "$loose" ]; then echo "$file" >> "$work/contract-holding.txt"; continue; fi
+  grep -qx "$file" "$work/contract-legacy.txt" && continue
+  echo "$loose" >> "$work/contract-loose.txt"
 done
-if [ -s target/contract-loose.txt ]; then
+if [ -s "$work/contract-loose.txt" ]; then
   echo "check-contracts: tests that stand on no contract clause (write \"// contract: <ID>\" above each, or do not write the test):"
-  sed -n '1,10p' target/contract-loose.txt
+  sed -n '1,10p' "$work/contract-loose.txt"
   failed=1
 fi
-sort -u target/contract-holding.txt > target/contract-holding-sorted.txt
-stale="$(comm -12 target/contract-legacy.txt target/contract-holding-sorted.txt; for file in $(cat target/contract-legacy.txt); do [ -f "$file" ] || echo "$file"; done)"
+sort -u "$work/contract-holding.txt" > "$work/contract-holding-sorted.txt"
+stale="$(comm -12 "$work/contract-legacy.txt" "$work/contract-holding-sorted.txt"; for file in $(cat "$work/contract-legacy.txt"); do [ -f "$file" ] || echo "$file"; done)"
 if [ -n "$stale" ]; then
   echo "check-contracts: listed in $LEGACY but gone or now on contracts (remove the line):"
   echo "$stale"
@@ -128,8 +129,8 @@ if [ "$mode" = "--tests" ]; then
     echo "check-contracts: the build does not run this check with --tests, so a new entry on either list would not fail it"
     failed=1
   fi
-  if [ -s target/contract-legacy.txt ]; then
-    echo "check-contracts: $(grep -c . target/contract-legacy.txt) test files that predate the contracts are still listed in $LEGACY"
+  if [ -s "$work/contract-legacy.txt" ]; then
+    echo "check-contracts: $(grep -c . "$work/contract-legacy.txt") test files that predate the contracts are still listed in $LEGACY"
     failed=1
   fi
   if grep -q ' legacy ' "$DIR/FACADES"; then
@@ -138,6 +139,7 @@ if [ "$mode" = "--tests" ]; then
   fi
 fi
 
-[ -s target/contract-failed.txt ] && failed=1
-[ "$failed" -eq 0 ] && echo "check-contracts: green, $(grep -c . target/contract-clauses.txt) clauses"
+[ -s "$work/contract-failed.txt" ] && failed=1
+[ "$failed" -eq 0 ] && echo "check-contracts: green, $(grep -c . "$work/contract-clauses.txt") clauses"
+rm -rf "$work" # not in a trap: with one, sh ends a broken script with 0
 exit "$failed"

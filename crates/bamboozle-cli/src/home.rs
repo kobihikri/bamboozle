@@ -31,7 +31,7 @@ const FETCHED: [&str; 2] = [
 ];
 const BRING: [&str; 2] = [
     "your download",
-    "Download the file from that page into that folder, then press Enter.",
+    "Enter opens that page. Download the file there: it is taken as soon as it is in that folder, and kept.",
 ];
 /// What the details call the file, its page and its folder.
 const CALLED: [&str; 3] = ["File", "Page", "Folder"];
