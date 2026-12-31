@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "only_a_fetch_contacts_the_vendors_hosts",
+    "file": "crates/bamboozle-catalogue/src/bring.rs",
+    "from": "fn contacts(&self, _: &dyn Catalogue) -> Vec<String> {\n        Vec::new()",
+    "to": "fn contacts(&self, vendor: &dyn Catalogue) -> Vec<String> {\n        vendor.hosts()"
+  }
+]

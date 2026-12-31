@@ -85,7 +85,8 @@ fn shelves<'a>(ports: &Ports<'a>) -> Result<Vec<Shelf<'a>>, Refusal> {
 /// asks for them.
 fn package<'a>(ports: &Ports, vendor: &'a dyn Catalogue) -> Result<Shelf<'a>, Refusal> {
     let whose = ports.acquisition.whose(vendor);
-    ports.face.announce(&vendor.hosts(), &whose);
+    let contacted = ports.acquisition.contacts(vendor);
+    ports.face.announce(&contacted, &whose);
     let fetched = || ports.acquisition.package(vendor);
     let package = call(ports, Asked::Package, fetched)?;
     Ok((vendor, package))

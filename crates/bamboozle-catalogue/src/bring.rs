@@ -64,6 +64,9 @@ impl Acquisition for Bring {
         let source = path.display().to_string();
         Ok((Package { bytes, source }, moved))
     }
+    fn contacts(&self, _: &dyn Catalogue) -> Vec<String> {
+        Vec::new()
+    }
     fn whose(&self, vendor: &dyn Catalogue) -> String {
         said(vendor)
     }

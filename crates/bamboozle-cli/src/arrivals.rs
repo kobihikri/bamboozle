@@ -26,6 +26,9 @@ impl Acquisition for Arrivals {
     fn package(&self, vendor: &dyn Catalogue) -> Answer<Package> {
         self.way(vendor).package(vendor)
     }
+    fn contacts(&self, vendor: &dyn Catalogue) -> Vec<String> {
+        self.way(vendor).contacts(vendor)
+    }
     fn whose(&self, vendor: &dyn Catalogue) -> String {
         self.way(vendor).whose(vendor)
     }

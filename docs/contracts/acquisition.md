@@ -14,3 +14,4 @@ against a server on this machine.
 - **ACQ-7** (acquisition-says-whose-files) Both strategies answer the same sentence for `whose(vendor)`: the files are downloaded from the manufacturer's own site and belong to the manufacturer.
 - **ACQ-8** (acquisition-says-whose-files) A refused fetch names bring as the way on.
 - **ACQ-9** (acquisition-fetches, acquisition-brings) Each call reports the bytes it moved.
+- **ACQ-10** (plain-names-only-sites-it-contacts) `contacts(vendor)` answers the hosts that getting the vendor's package will contact: the vendor's own under fetch, none under bring.

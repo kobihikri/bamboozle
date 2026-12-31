@@ -8,6 +8,11 @@ use crate::port_catalogue::Catalogue;
 pub trait Acquisition {
     /// The vendor's package, with where it came from.
     fn package(&self, vendor: &dyn Catalogue) -> Answer<Package>;
+    /// The hosts that getting the vendor's package contacts: the vendor's
+    /// own, unless the strategy contacts none.
+    fn contacts(&self, vendor: &dyn Catalogue) -> Vec<String> {
+        vendor.hosts()
+    }
     /// The one sentence saying the files come from the manufacturer's own
     /// site and belong to the manufacturer.
     fn whose(&self, vendor: &dyn Catalogue) -> String;

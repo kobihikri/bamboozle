@@ -17,7 +17,7 @@ Each clause names, in brackets, the ledger step whose tests hold it.
 - **RUN-5** (run-visits-the-states) When the locator finds no Studio or a catalogue cannot read its package, the outcome's state is Failed with that port's reason, and a retry from the face looks again.
 - **RUN-6** (run-writes-only-after-review) The writer's apply is never called before the face has approved a plan naming that very change.
 - **RUN-7** (run-writes-only-after-review) An empty plan is never applied: the outcome is Done with nothing planned.
-- **RUN-8** (run-writes-only-after-review) Before any acquisition is asked for a vendor's files, the face was told that vendor's hosts and that the files are the manufacturer's own.
+- **RUN-8** (run-writes-only-after-review) Before any acquisition is asked for a vendor's files, the face was told the hosts getting them will contact and that the files are the manufacturer's own.
 - **RUN-9** (run-records-every-call) Every call the run makes to a port leaves exactly one record with the recorder, in call order, naming the port, the operation and the strategy.
 - **RUN-10** (run-records-every-call) A record carries the microseconds between two readings of the clock port and the bytes the call reported; a failed call is recorded as failed with its reason and zero bytes.
 - **RUN-11** (run-records-every-call) The face is shown each record as it is made, so progress and audit are the same facts.

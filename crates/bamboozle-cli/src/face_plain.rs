@@ -39,7 +39,9 @@ impl<'a> Plain<'a> {
 
 impl Face for Plain<'_> {
     fn announce(&self, hosts: &[String], whose: &str) {
-        (self.say)(&sentences::contacting(hosts));
+        if !hosts.is_empty() {
+            (self.say)(&sentences::contacting(hosts));
+        }
         (self.say)(whose);
     }
     fn choose(&self, offers: &[Offer], installed: &[String]) -> Option<Vec<Tick>> {

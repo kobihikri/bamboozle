@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "no_site_is_said_to_be_contacted_when_packages_are_read_from_a_folder",
+    "file": "crates/bamboozle-cli/src/face_plain.rs",
+    "from": "if !hosts.is_empty() {",
+    "to": "if hosts.is_empty() || !hosts.is_empty() {"
+  },
+  {
+    "fixture": "no_site_is_said_to_be_contacted_when_packages_are_read_from_a_folder",
+    "file": "crates/bamboozle-cli/src/arrivals.rs",
+    "from": "self.way(vendor).contacts(vendor)",
+    "to": "vendor.hosts()"
+  }
+]

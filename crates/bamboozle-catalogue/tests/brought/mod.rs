@@ -3,11 +3,11 @@
 
 use crate::served::{listening, untouched};
 use crate::{why, Vendor, PACKAGE, PACKAGE_NAME};
-use bamboozle_catalogue::Bring;
+use bamboozle_catalogue::{Bring, Fetch};
 use bamboozle_run::Acquisition;
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
 /// The name a browser gives a second download of the package.
 const COPY: &str = "stand-in-presets (1).zip";
@@ -84,4 +84,16 @@ fn bring_never_contacts_the_network() {
 
     assert!(found.is_ok() && missed.is_err(), "{found:?} {missed:?}");
     assert!(untouched(&site), "nothing was sent to the vendor's site");
+}
+
+// contract: ACQ-10
+#[test]
+fn only_a_fetch_contacts_the_vendors_hosts() {
+    let (page, hosts) = (PAGE.to_string(), vec![COPY.to_string()]);
+    let vendor = Vendor { page, hosts };
+
+    let brought = Bring::looking_in(PathBuf::new()).contacts(&vendor);
+    let fetched = Fetch::within(Duration::ZERO, u64::MIN).contacts(&vendor);
+
+    assert_eq!((brought, fetched), (Vec::new(), vendor.hosts));
 }

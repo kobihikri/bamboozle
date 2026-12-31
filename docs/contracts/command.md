@@ -23,3 +23,4 @@ a vendor source they prepared.
 - **CMD-15** (guided-screen-shows-its-manner) On the guided screen a dry run says so in every state, and where the locale names no UTF-8 (the first set of `LC_ALL`, `LC_CTYPE`, `LANG`) every mark is drawn in ASCII.
 - **CMD-16** (guided-choice-finds-by-typing) On the guided screen in a terminal, the keys typed after `/` reach the choice as the letters they type, a key that means something else when nothing is typed included: finding the one filament by three letters, ticking it and approving installs it.
 - **CMD-17** (guided-screen-shows-its-manner) With `NO_COLOR` set to anything but nothing, the guided screen sends the terminal no colour.
+- **CMD-18** (plain-names-only-sites-it-contacts) Plain mode says it will contact a site only when it will: where every package is read from a folder, no line says so.
