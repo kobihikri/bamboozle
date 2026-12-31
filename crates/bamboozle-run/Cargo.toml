@@ -6,6 +6,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+bamboozle-guard = { path = "../bamboozle-guard" }
 
 [lints]
 workspace = true

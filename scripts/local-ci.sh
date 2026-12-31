@@ -19,6 +19,9 @@ echo "local-ci: clippy"
 cargo clippy --workspace --all-targets --quiet -- -D warnings
 echo "local-ci: test"
 cargo test --workspace --quiet
+echo "local-ci: build guard"
+sh scripts/check-build-guard.sh test
+sh scripts/check-build-guard.sh export
 echo "local-ci: coverage"
 sh scripts/check-coverage.sh
 
