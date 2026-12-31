@@ -76,10 +76,23 @@ found() {
   key Escape 1
 }
 
+# added <maker's place>: what to do is adding filaments, and then whose they
+# are: the first maker, or the one a row below, whose file is brought.
+added() {
+  key Return 2.5
+  case "$1" in
+    first) key Return 5 ;;
+    second)
+      key Down 1.2
+      key Return 4
+      key Return 4 ;;
+  esac
+}
+
 # agreed: review, go ahead, and read the result.
 agreed() {
   key Return 3
-  key Return 4
+  key Return 6
 }
 
 # shown: Studio on that same home, its filament list open. Studio often
@@ -123,24 +136,28 @@ opened
 rolling "$CASE"
 case "$CASE" in
   polymaker)
-    ran bamboozle 5
+    ran bamboozle 3
+    added first
     found polyterra
     found polymax
     agreed ;;
   esun)
-    ran bamboozle 5
+    ran bamboozle 3
+    added second
     found petg-basic
     found pla-matte
     agreed ;;
   bring)
-    ran bamboozle 7
-    key q 2
-    key q 1
-    ran 'bamboozle --downloads ~/from-esun' 5
+    ran 'bamboozle --downloads ~/from-esun' 3
+    key Down 0.8
+    key Down 1.2
+    key Return 5
+    key Return 4
     found petg-basic
     agreed ;;
   dry-run)
-    ran 'bamboozle --dry-run' 5
+    ran 'bamboozle --dry-run' 3
+    added first
     found polyterra
     agreed ;;
 esac
