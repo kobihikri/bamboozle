@@ -100,8 +100,11 @@ for each filament, and the same lines stay as the result.
 
 | Maker | How its profiles arrive |
 |---|---|
-| Polymaker | `bamboozle` fetches them from Polymaker's preset site |
-| eSUN | you download eSUN's package from its site, and `bamboozle` reads it from your Downloads folder |
+| Polymaker | by themselves, from Polymaker's preset site; when it cannot be reached, from the last list `bamboozle` had or the copy that comes with it |
+| eSUN | `bamboozle` opens eSUN's page, you click Download once, and it takes the file from your Downloads folder and keeps it |
+
+A maker's page says how old its list is, and calls it a copy when it was not
+just fetched.
 
 Close Bambu Studio, then:
 
@@ -121,11 +124,15 @@ Find a filament, select it, press <kbd>r</kbd> to read what will be done, and
 
 #### Import from eSUN
 
-Download the **Bambu Lab** package from
-[eSUN's parameter page](https://www.esun3d.com/parameters-download) and leave
-it, as `Bambu_Lab.zip`, in your Downloads folder. Then open **Filaments**,
-**Import**, **eSUN**. The details beside eSUN say which file it reads, the page
-it comes from and the folder it looks in.
+Open **Filaments**, **Import**, **eSUN**. `bamboozle` opens
+[eSUN's parameter page](https://www.esun3d.com/parameters-download) in your
+browser. Download the **Bambu Lab** package there, `Bambu_Lab.zip`: as soon as
+it is in your Downloads folder its filaments are listed. The file is kept, so
+the next time there is nothing to download.
+
+The one click stays yours because eSUN's terms do not allow a program to fetch
+its files, or `bamboozle` to pass them on. The film below shows the file being
+there already.
 
 <p align="center">
   <img src="assets/demo-esun-import.webp" alt="In a terminal, bamboozle goes from Home through Filaments and Import to eSUN, and says which file to download. Two eSUN filaments are found by typing, selected and reviewed, and each is installed on a line of its own. Bambu Studio then lists both under Custom." width="100%">
@@ -205,7 +212,7 @@ kind Bambu Studio makes when you create one by hand:
 | | By hand | With bamboozle |
 |---|---|---|
 | Find the profiles | Open each maker's site, choose your slicer and your printer, find each filament | One list for each maker, for the printers you already have |
-| Get them | Download each one | Polymaker's are fetched when you agree to the review; eSUN's come in one package |
+| Get them | Download each one | Polymaker's are fetched when you agree to the review; eSUN's come in one package, downloaded once |
 | Put them in Studio | File → Import → Import Configs, for each file | Press <kbd>enter</kbd> |
 | Change your mind | Find each preset in Studio and delete it | Open Installed, select it, and agree |
 
@@ -217,7 +224,8 @@ with the materials the makers publish for exactly this purpose.
 **As the makers intended**
 
 - The profiles come **from the maker's own site** and belong to the maker.
-  Either `bamboozle` fetches them, or you download them and it reads the file.
+  `bamboozle` fetches them, or you download them and it reads the file. Only when
+  Polymaker's site cannot be reached does it use a copy, and it says so.
 - It saves a filament **where and how Bambu Studio keeps custom filaments**,
   in Studio's own folder and Studio's own format.
 - It writes **only while Bambu Studio is closed**, and asks you to close it
@@ -233,16 +241,18 @@ with the materials the makers publish for exactly this purpose.
 
 - No account, no sign-in, no telemetry, no analytics.
 - The only site it contacts is `presets.polymaker.com`, for the list and the
-  profiles you select. It sends nothing about you or your printers.
+  profiles you select. It sends nothing about you or your printers. eSUN's page
+  is opened in your own browser.
 - It reads the list of printers in Bambu Studio's settings, Studio's profile
   folders, and the package you downloaded. All of it stays on your computer.
 
 **Licences**
 
-- `bamboozle` is MIT-licensed and ships no maker's profiles.
-- Polymaker publishes its presets under the MIT licence. eSUN's terms do not
-  allow its files to be reproduced, so `bamboozle` neither carries nor fetches
-  them: you download them yourself.
+- `bamboozle` is MIT-licensed.
+- Polymaker publishes its presets under the MIT licence, and `bamboozle` carries
+  a dated copy of them with that licence. eSUN's terms do not allow its files to
+  be reproduced, so `bamboozle` neither carries nor fetches them: you download
+  them yourself.
 - `bamboozle` is an independent project, not affiliated with Bambu Lab,
   Polymaker or eSUN. See [NOTICE.md](NOTICE.md) for what comes from where.
 
