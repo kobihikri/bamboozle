@@ -5,6 +5,7 @@
 //! The contract this crate fills is `docs/DESIGN.md`; nothing is implemented
 //! before the ledger step that proves it.
 
+mod chosen_printers;
 mod collision;
 mod data_dir;
 mod generics;
@@ -26,6 +27,7 @@ mod system_tool;
 mod writer;
 mod writer_dry;
 
+pub use chosen_printers::ChosenPrinters;
 pub use data_dir::{
     studio_data_dir, APPDATA_VARIABLE, DATA_FOLDER, HOME_VARIABLE, LINUX, MACOS, WINDOWS,
     XDG_CONFIG_VARIABLE,

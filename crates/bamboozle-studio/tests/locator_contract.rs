@@ -10,6 +10,8 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+#[path = "locator_contract/chosen.rs"]
+mod chosen;
 mod scratch;
 use scratch::scratch;
 

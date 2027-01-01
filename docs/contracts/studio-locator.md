@@ -12,6 +12,16 @@ given a data folder laid out as that system lays it out.
 - **LOC-6** (locator-finds-studio) Each call reports the bytes it read.
 - **LOC-7** (locator-looks-where-told) Pointed at a folder, `find` and `printers` answer from that folder, and `is_running` answers no: no program is known to keep a folder that was named.
 
+**The printers a person chose.** `ChosenPrinters` is the locator over the
+installed one that also knows the printers Studio is not set up with. It is
+given the folder of the profiles Studio ships and the file the choice is kept
+in, which is the tool's own and stands outside Studio's folder.
+
+- **LOC-14** (every-printer-can-be-chosen) `every` answers the printers set up, which `set_up` answers alone, then every other Bambu Lab printer the Studio on this machine ships a profile for, each once, with every nozzle size that profile names, smallest first. A model whose profile does not read, or names no size, is left out.
+- **LOC-15** (every-printer-can-be-chosen) Its `printers` answers, of every printer, those chosen: until a person says otherwise the ones set up. A printer set up later is chosen from then on, unless it was left out by name.
+- **LOC-16** (every-printer-can-be-chosen) `turn` chooses a printer that was not chosen and leaves out one that was, and the next locator over the same file answers so. Where the choice cannot be kept it is refused with the reason, and nothing changed.
+- **LOC-17** (every-printer-can-be-chosen) What it answers to `find` and `is_running` is what the installed Studio answers, and nothing in Studio's folder is written.
+
 **What stands behind the locator.** `studio_data_dir` places Studio's data
 folder from a system's name and the variables that system sets. Whether
 Studio runs is the port `StudioProcess`; its strategies, `MacStudio` and

@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 /// Where Studio's own filament profiles sit under its system directory, and
 /// the file beside them that describes the set and states its version.
 const SYSTEM_FILAMENTS: &str = "BBL/filament";
-const PROFILE_SET: &str = "BBL.json";
+pub(crate) const PROFILE_SET: &str = "BBL.json";
 /// The version a profile set is given when its description states none.
 const UNSTATED: &str = "unstated";
 /// Why a preset's ancestry is refused.

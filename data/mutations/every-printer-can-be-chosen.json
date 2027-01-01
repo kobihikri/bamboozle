@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "every_printer_chosen_or_not_is_answered_once",
+    "file": "crates/bamboozle-studio/src/chosen_printers.rs",
+    "from": "!known.contains(&one.name)",
+    "to": "known.len() > usize::MIN"
+  },
+  {
+    "fixture": "a_printer_chosen_stays_chosen",
+    "file": "crates/bamboozle-studio/src/chosen_printers.rs",
+    "from": "of_it[usize::from(!was)]",
+    "to": "of_it[usize::from(was)]"
+  },
+  {
+    "fixture": "a_printer_chosen_by_hand_or_set_up_later_is_chosen",
+    "file": "crates/bamboozle-studio/src/chosen_printers.rs",
+    "from": "|| set_up && !says(said, (left_out, one))",
+    "to": ""
+  }
+]

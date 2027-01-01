@@ -63,6 +63,7 @@ bamboozle-cli facade Plain
 bamboozle-cli facade Flags
 bamboozle-cli facade Known
 bamboozle-studio facade InstalledStudio
+bamboozle-studio facade ChosenPrinters
 bamboozle-studio facade FolderWriter
 bamboozle-studio facade DryRun
 bamboozle-studio facade StudioGenerics

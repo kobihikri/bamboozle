@@ -7,7 +7,7 @@ use bamboozle_run::{Answer, Printer, Refusal, Studio, StudioLocator};
 
 use crate::data_dir::studio_data_dir;
 use crate::locate::{user_filament_dir, CONFIGURATION};
-use crate::printers::configured_printers;
+use crate::printers::{configured_printers, weight};
 use crate::process::StudioProcess;
 
 const NO_STUDIO: &str = "no Studio: Bambu Studio keeps no data folder at";
@@ -45,10 +45,6 @@ impl InstalledStudio {
 /// Studio's settings file in a data folder; one that is absent reads as empty.
 fn settings(data: &Path) -> Vec<u8> {
     fs::read(data.join(CONFIGURATION)).unwrap_or_default()
-}
-
-fn weight(bytes: &[u8]) -> u64 {
-    u64::try_from(bytes.len()).unwrap_or(u64::MAX)
 }
 
 /// The printers so far, with one more printer preset taken in: its nozzle
