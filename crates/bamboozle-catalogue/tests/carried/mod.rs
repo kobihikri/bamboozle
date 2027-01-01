@@ -66,3 +66,17 @@ fn a_carried_list_answers_nothing_it_does_not_hold() {
 
     assert!(refused.is_some() && refused == bring.package(&vendor).err());
 }
+
+// contract: ACQ-16
+#[test]
+fn a_carried_package_is_the_very_archive_carried() {
+    let (bring, _) = carrying("carry-whole", copy());
+    let held = CarriedCatalogue::whole(copy());
+    let carry = Carry::behind(Box::new(bring), (held, SystemTime::UNIX_EPOCH));
+
+    let made = carry
+        .package(&vendor(PAGE))
+        .map(|(package, _)| package.bytes);
+
+    assert!(made.is_ok_and(|bytes| bytes == copy()), "whole, as carried");
+}

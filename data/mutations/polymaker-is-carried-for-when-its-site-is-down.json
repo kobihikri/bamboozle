@@ -14,7 +14,7 @@
   {
     "fixture": "a_carried_copy_answers_when_the_site_is_down",
     "file": "crates/bamboozle-catalogue/src/carried.rs",
-    "from": "asked.or_else(|refused| self.carried(INDEX_FILE, refused))",
-    "to": "asked"
+    "from": "archive.map_or_else(|| self.carried(INDEX_FILE, refused), Ok)",
+    "to": "archive.ok_or(refused)"
   }
 ]

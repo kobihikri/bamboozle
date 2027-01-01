@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "a_carried_package_is_the_very_archive_carried",
+    "file": "crates/bamboozle-catalogue/src/carried.rs",
+    "from": "self.whole.then(",
+    "to": "self.before.is_some().then("
+  }
+]

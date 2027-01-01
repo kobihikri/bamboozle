@@ -17,16 +17,28 @@ pub struct CarriedCatalogue {
     /// Its files once unpacked, each with its path.
     held: OnceCell<Vec<(String, Vec<u8>)>>,
     before: Option<Box<dyn CatalogueSource>>,
+    /// Whether the archive is itself what is asked for, and not a file of it.
+    whole: bool,
 }
 
 impl CarriedCatalogue {
     /// The catalogue this archive holds; nothing is unpacked yet.
     pub fn of(archive: &'static [u8]) -> Self {
-        let (held, before) = (OnceCell::new(), None);
+        let (held, before, whole) = (OnceCell::new(), None, false);
         Self {
             archive,
             held,
             before,
+            whole,
+        }
+    }
+
+    /// The catalogue of a vendor whose package is this very archive.
+    pub fn whole(archive: &'static [u8]) -> Self {
+        let whole = true;
+        Self {
+            whole,
+            ..Self::of(archive)
         }
     }
 
@@ -52,7 +64,10 @@ impl CatalogueSource for CarriedCatalogue {
             .before
             .as_ref()
             .map_or_else(absent, |site| site.index());
-        asked.or_else(|refused| self.carried(INDEX_FILE, refused))
+        asked.or_else(|refused| {
+            let archive = self.whole.then(|| self.archive.to_vec());
+            archive.map_or_else(|| self.carried(INDEX_FILE, refused), Ok)
+        })
     }
 
     fn preset(&self, path: &str) -> Result<Vec<u8>, Refusal> {
