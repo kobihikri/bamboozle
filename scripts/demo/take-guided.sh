@@ -1,7 +1,7 @@
 #!/bin/sh
 # One film of the guided screen for one use case, recorded inside the
 # recorder machine from a home folder made for it:
-#   sh take-guided.sh <polymaker|esun|bring|dry-run>
+#   sh take-guided.sh <polymaker|sizes|remove|esun|bring|dry-run>
 # Leaves ~/film/out/<case>.mp4 (the terminal), and for the cases that end in
 # Bambu Studio ~/film/out/<case>-studio.mp4 (its filament list). Only the
 # frame the window stands in is recorded.
@@ -31,8 +31,16 @@ laid() {
     "$MADE/.config/BambuStudio/user/default/filament/base"
   case "$CASE" in
     bring) cp "$PACKAGE" "$MADE/from-esun/" ;;
-    *) cp "$PACKAGE" "$MADE/Downloads/" ;;
+    remove) installed ;;
   esac
+}
+
+# installed: two filaments that stand in Studio before the film begins. The
+# record of adding them is not the film's.
+installed() {
+  HOME="$MADE" "$STAGE/bamboozle" --plain --yes --nozzle 0.4 \
+    --add 'PolyTerra PLA' --add 'PolyLite PETG' > "$STAGE/installed.log"
+  rm -f "$MADE"/.config/bamboozle-audits/*.jsonl
 }
 
 rolling() { # <name>
@@ -66,34 +74,30 @@ say() { xdotool type --window "$WINDOW" --delay 70 "$1"; sleep 0.6; }
 key() { xdotool key --window "$WINDOW" "$1"; sleep "${2:-1}"; }
 ran() { say "$1"; key Return "${2:-4}"; }
 
-# found <text>: find by typing, then tick the first match and bring the
-# whole list back.
+# found <text>: find by typing; the matches stay, the cursor on the first.
 found() {
-  key slash 0.6
+  key slash 0.5
   say "$1"
   key Return 1
-  key space 1.2
-  key Escape 1
 }
 
-# opened_at <maker's place>: down from Home through Filaments and Import to a
-# maker's filaments: the first maker, or the one a row below, whose details
-# name the file that is brought.
+# opened_at <maker's place>: in from Home through Filaments and Import to a
+# maker's filaments: the first maker, or the one a row below.
 opened_at() {
-  key Return 2
-  key Return 2
+  key Right 1.2
+  key Right 1.5
   case "$1" in
-    first) key Return 5 ;;
+    first) key Right 3 ;;
     second)
-      key Down 4
-      key Return 4 ;;
+      key Down 1.5
+      key Right 3 ;;
   esac
 }
 
 # agreed: review, go ahead, and read the result.
 agreed() {
-  key r 4
-  key Return 6
+  key Return 2.5
+  key Return 4
 }
 
 # shown: Studio on that same home, its filament list open. Studio often
@@ -137,26 +141,46 @@ opened
 rolling "$CASE"
 case "$CASE" in
   polymaker)
-    ran bamboozle 3
+    ran bamboozle 2
     opened_at first
     found polyterra
-    found polymax
+    key space 1.5
+    agreed ;;
+  sizes)
+    ran bamboozle 2
+    opened_at first
+    found polyterra
+    key Right 2
+    key Down 0.8
+    key space 1
+    key Down 0.8
+    key space 1.5
+    key Left 2
+    agreed ;;
+  remove)
+    ran bamboozle 2
+    key Right 1.2
+    key Down 1
+    key Right 2
+    key space 1.5
     agreed ;;
   esun)
-    ran bamboozle 3
+    ran bamboozle 2
     opened_at second
-    found petg-basic
-    found pla-matte
+    found petg
+    key space 1.5
     agreed ;;
   bring)
-    ran 'bamboozle --downloads ~/from-esun' 3
+    ran 'bamboozle --downloads ~/from-esun' 2
     opened_at second
-    found petg-basic
+    found petg
+    key space 1.5
     agreed ;;
   dry-run)
-    ran 'bamboozle --dry-run' 3
+    ran 'bamboozle --dry-run' 2
     opened_at first
     found polyterra
+    key space 1.5
     agreed ;;
 esac
 cut
