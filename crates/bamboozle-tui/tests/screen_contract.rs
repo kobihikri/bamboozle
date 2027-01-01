@@ -20,6 +20,7 @@ const DEEP: usize = 8;
 const ONE_CELL: usize = 1;
 const MODERN: &str = "xterm-256color";
 const DRY: &str = "nothing is written";
+const NOT_YOURS: &str = "(not your own";
 /// The named colours the design rules out.
 const RULED_OUT: [Color; 3] = [Color::White, Color::Black, Color::DarkGray];
 
@@ -129,4 +130,25 @@ fn under_a_dry_run_the_first_row_says_so() {
     };
 
     assert_eq!([dry, Manner::default()].map(says), [true, false]);
+}
+
+// contract: SCR-22
+#[test]
+fn the_first_row_says_whose_studio_is_written_to() {
+    let elsewhere = Manner {
+        elsewhere: true,
+        ..Manner::default()
+    };
+    let dry = Manner {
+        dry_run: true,
+        ..elsewhere
+    };
+    let says = |manner| {
+        let first: String = text(manner).chars().take(usize::from(USUAL.0)).collect();
+        [NOT_YOURS, DRY].map(|words| first.contains(words))
+    };
+
+    assert_eq!(says(elsewhere), [true, false]);
+    assert_eq!(says(dry), [false, true]);
+    assert_eq!(says(Manner::default()), [false, false]);
 }

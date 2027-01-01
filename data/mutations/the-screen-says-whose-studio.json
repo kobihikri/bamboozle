@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "the_first_row_says_whose_studio_is_written_to",
+    "file": "crates/bamboozle-tui/src/chrome.rs",
+    "from": "(manner.elsewhere, ELSEWHERE)",
+    "to": "(manner.plain, ELSEWHERE)"
+  }
+]

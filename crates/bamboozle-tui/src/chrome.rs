@@ -8,6 +8,8 @@ use crate::manner::Manner;
 
 /// What the first row says after the wordmark under a dry run.
 const DRY_RUN: &str = "(dry run, nothing is written)";
+/// The same where the run writes to a folder that is not the person's own.
+const ELSEWHERE: &str = "(not your own Bambu Studio)";
 
 const WORDMARK: &str = "bamboozle";
 pub(crate) const SPACE: &str = " ";
@@ -30,10 +32,12 @@ pub(crate) fn tint(manner: Manner) -> Style {
     Style::new().fg(Color::Cyan)
 }
 
-/// The wordmark, which under a dry run says that nothing is written.
+/// The wordmark, and after it that nothing is written, or that it is written
+/// to another folder than the person's own.
 pub(crate) fn wordmark(manner: Manner) -> String {
-    if manner.dry_run {
-        return format!("{WORDMARK} {DRY_RUN}");
-    }
-    WORDMARK.to_string()
+    let said = [(manner.dry_run, DRY_RUN), (manner.elsewhere, ELSEWHERE)];
+    let said = said.iter().find(|(so, _)| *so);
+    said.map_or(WORDMARK.to_string(), |(_, what)| {
+        format!("{WORDMARK} {what}")
+    })
 }

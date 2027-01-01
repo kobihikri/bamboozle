@@ -26,7 +26,7 @@
   {
     "fixture": "under_a_dry_run_the_first_row_says_so",
     "file": "crates/bamboozle-tui/src/chrome.rs",
-    "from": "if manner.dry_run {",
-    "to": "if false {"
+    "from": "(manner.dry_run, DRY_RUN)",
+    "to": "(!manner.dry_run, DRY_RUN)"
   }
 ]
