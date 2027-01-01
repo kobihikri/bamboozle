@@ -8,6 +8,7 @@
 mod browser;
 mod collision;
 mod data_dir;
+mod generics;
 mod info;
 mod install;
 mod library;
@@ -31,6 +32,7 @@ pub use data_dir::{
     studio_data_dir, APPDATA_VARIABLE, DATA_FOLDER, HOME_VARIABLE, LINUX, MACOS, WINDOWS,
     XDG_CONFIG_VARIABLE,
 };
+pub use generics::StudioGenerics;
 pub use info::INFO_EXTENSION;
 pub use listed_studio::ListedStudio;
 pub use locate::CONFIGURATION;

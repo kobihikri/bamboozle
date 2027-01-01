@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "studio_tells_its_generic_presets_and_who_they_are_for",
+    "file": "crates/bamboozle-studio/src/library.rs",
+    "from": "name.starts_with(begins)",
+    "to": "!name.is_empty() | begins.is_empty()"
+  },
+  {
+    "fixture": "studio_tells_its_generic_presets_and_who_they_are_for",
+    "file": "crates/bamboozle-studio/src/library.rs",
+    "from": "self.load(&name).ok()?",
+    "to": "self.load(&name).or_else(|_| self.load(\"Generic PLA @base\")).ok()?"
+  }
+]

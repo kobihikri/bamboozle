@@ -64,6 +64,7 @@ bamboozle-cli facade Known
 bamboozle-studio facade InstalledStudio
 bamboozle-studio facade FolderWriter
 bamboozle-studio facade DryRun
+bamboozle-studio facade StudioGenerics
 bamboozle-studio facade AuditFile
 bamboozle-studio facade Browser
 bamboozle-tui facade Canvas

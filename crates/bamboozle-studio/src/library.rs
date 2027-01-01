@@ -6,7 +6,7 @@
 //! so resolving a chain is linear in its length.
 
 use bamboozle_preset::{json_text, preset_from_json, Preset, Refusal};
-use bamboozle_preset::{INCLUDE_KEY, INHERITS_KEY, PRESET_EXTENSION, VERSION_KEY};
+use bamboozle_preset::{INCLUDE_KEY, INHERITS_KEY, PRESET_EXTENSION, PRINTERS_KEY, VERSION_KEY};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -41,6 +41,19 @@ impl SystemProfileLibrary {
     /// The name of every system profile the set holds.
     pub fn names(&self) -> Vec<String> {
         self.files.keys().cloned().collect()
+    }
+
+    /// Every system profile whose name begins so, with the printers its file
+    /// lists; one that does not read is passed over.
+    pub fn listing(&self, begins: &str) -> Vec<(String, Vec<String>)> {
+        let named = self.names().into_iter();
+        let named = named.filter(|name| name.starts_with(begins));
+        let listed = named.filter_map(|name| {
+            let profile = self.load(&name).ok()?;
+            let printers = profile.value(PRINTERS_KEY).unwrap_or_default();
+            Some((name, printers.to_vec()))
+        });
+        listed.collect()
     }
 
     /// A preset's ancestry, nearest first, or the refusal of the profile it
