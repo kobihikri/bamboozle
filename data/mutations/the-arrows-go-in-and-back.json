@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "the_arrows_go_in_and_back_as_far_as_the_places_go",
+    "file": "crates/bamboozle-cli/src/asking.rs",
+    "from": "[GO_AHEAD, IN].contains(&key)",
+    "to": "[GO_AHEAD, GO_AHEAD].contains(&key)"
+  },
+  {
+    "fixture": "the_arrows_go_back_from_a_list_and_a_review_and_approve_nothing",
+    "file": "crates/bamboozle-cli/src/keys.rs",
+    "from": "[place, BACK][usize::from(place == OUT)]",
+    "to": "[place, place][usize::from(place == OUT)]"
+  },
+  {
+    "fixture": "the_keys_that_lead_on_are_named_before_every_other",
+    "file": "crates/bamboozle-cli/src/shelf.rs",
+    "from": "right sizes|/ find|arrows move|",
+    "to": "right sizes|arrows move|/ find|"
+  }
+]

@@ -34,7 +34,6 @@ const WHY: &str = "the face suite writer was refused";
 const WANTED: &str = "Satin";
 const NOZZLE: &str = "0.35 mm";
 const GO_AHEAD: &str = "enter";
-const AGAIN: &str = "r";
 const LEAVE: &str = "q";
 const BYTES: u64 = 2048;
 const MICROS: u128 = 5000;
@@ -172,7 +171,7 @@ fn plain_lines_never_wait_for_a_key() {
     let ticks = vec![ticked(FIRST)];
     let views = RefCell::new(Vec::new());
     let show = |view: &View| views.borrow_mut().push(view.clone());
-    let key = || AGAIN.to_string();
+    let key = || GO_AHEAD.to_string();
     let installed = [ADDED.to_string()];
     let without = Plain::new(asking(&[], false), &say);
     let with = Plain::new(asking(&[WANTED], true), &say);

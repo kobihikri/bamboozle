@@ -32,7 +32,7 @@
   {
     "fixture": "bring_never_contacts_the_network",
     "file": "crates/bamboozle-catalogue/src/bring.rs",
-    "from": "let found = newest(&self.folder, wanted);",
-    "to": "let found = newest(&self.folder, wanted); drop(std::net::TcpStream::connect(page.trim_start_matches(\"http://\").trim_end_matches('/')));"
+    "from": "let looked = self.folder.display();",
+    "to": "let looked = self.folder.display(); drop(std::net::TcpStream::connect(page.trim_start_matches(\"http://\").trim_end_matches('/')));"
   }
 ]

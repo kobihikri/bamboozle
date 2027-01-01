@@ -7,11 +7,11 @@ use crate::asking::shown;
 use crate::choice::Choice;
 use crate::face_guided::Guided;
 use crate::installed::{by_printer, read};
-use crate::keys::{AGAIN, BACK, DOWN, FIND, GO_AHEAD, LEAVE, TICK, UP};
+use crate::keys::{BACK, DOWN, FIND, GO_AHEAD, IN, LEAVE, TICK, UP};
 use crate::shelf::page;
 
 /// The keys that mean something while nothing is typed.
-const HEARD: [usize; 8] = [AGAIN, GO_AHEAD, LEAVE, TICK, DOWN, UP, FIND, BACK];
+const HEARD: [usize; 8] = [IN, GO_AHEAD, LEAVE, TICK, DOWN, UP, FIND, BACK];
 
 /// Lets the person select among the offers, or among what is installed when
 /// they came to remove, and answers what they selected, or that they went
@@ -21,10 +21,12 @@ pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> C
         let names = by_printer(installed);
         let here: Vec<Offer> = names.iter().map(|name| read(name)).collect();
         let (key, choice) = selecting(face, &here, &names);
-        ended(key, || Chosen::Gone(ticked(&names, &choice)))
+        ended(key, || Chosen::Gone(ticked(&names, &choice.settled())))
     } else {
         let (key, choice) = selecting(face, offers, installed);
-        ended(key, || Chosen::Ticks(ticks(offers, &choice.ticked)))
+        ended(key, || {
+            Chosen::Ticks(ticks(offers, &choice.settled().ticked))
+        })
     }
 }
 
@@ -32,7 +34,8 @@ pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> C
 /// that ended it with what was selected by then.
 fn selecting(face: &Guided, offers: &[Offer], installed: &[String]) -> (usize, Choice) {
     let there = offers.iter().map(|offer| sizes_held(offer, installed));
-    let mut choice = Choice::over(there.collect(), face.removing.get());
+    let begun = || Choice::over(there.collect(), face.removing.get());
+    let mut choice = face.kept.take().unwrap_or_else(begun);
     let known = (face.known)();
     let since = dated(&known, face.stood.borrow().trail.last());
     let key = loop {
@@ -43,6 +46,8 @@ fn selecting(face: &Guided, offers: &[Offer], installed: &[String]) -> (usize, C
             break key;
         }
     };
+    let kept = (key == GO_AHEAD).then(|| choice.clone());
+    face.kept.replace(kept);
     (key, choice)
 }
 
@@ -53,17 +58,25 @@ fn ticked(names: &[String], choice: &Choice) -> Vec<String> {
     ticked.map(|(_, name)| name.clone()).collect()
 }
 
-/// Hears one key and acts on it: a letter of a find, or a step. Answers the
-/// key when it ends the choice.
+/// Hears one key and acts on it: a letter of a find, or a step; the keys that
+/// move do so while typing too. Answers the key when it ends the choice.
 fn answered(face: &Guided, choice: &mut Choice, offers: &[Offer]) -> Option<usize> {
     let (place, letter) = heard(face, choice.typing());
-    if choice.typing() {
-        choice.typed(place, &letter);
-        let found = listed(offers, choice).first().copied();
-        choice.at = found.unwrap_or(choice.at);
+    let moves = [UP, DOWN].map(Some).contains(&place);
+    if choice.typing() && !moves {
+        spelled(choice, (place, &letter), offers);
         return None;
     }
     acted(choice, place?, offers)
+}
+
+/// Takes one key of what is looked for: while it is typed, the cursor is on
+/// the first that matches.
+fn spelled(choice: &mut Choice, (place, letter): (Option<usize>, &str), offers: &[Offer]) {
+    choice.typed(place, letter);
+    let found = listed(offers, choice).first().copied();
+    let found = found.filter(|_| choice.typing());
+    choice.at = found.unwrap_or(choice.at);
 }
 
 /// The next key that means something: any key while typing, and otherwise
@@ -80,7 +93,7 @@ fn heard(face: &Guided, typing: bool) -> (Option<usize>, String) {
 /// What the key that ended the choice makes of it.
 fn ended(key: usize, selected: impl FnOnce() -> Chosen) -> Chosen {
     match key {
-        AGAIN => selected(),
+        GO_AHEAD => selected(),
         BACK => Chosen::Back,
         _ => Chosen::Left,
     }
@@ -90,10 +103,14 @@ fn ended(key: usize, selected: impl FnOnce() -> Chosen) -> Chosen {
 /// ends the choice: reviewing, leaving, or going back from the filaments
 /// with no find to drop.
 fn acted(choice: &mut Choice, key: usize, offers: &[Offer]) -> Option<usize> {
-    let inside = choice.find.is_some() || choice.size.is_some();
+    let inside = choice.inside();
     let listed = listed(offers, choice);
     choice.acted(key, &listed);
-    let ends = [AGAIN, LEAVE].contains(&key) || (key == BACK && !inside);
+    let ends = match key {
+        GO_AHEAD => choice.meant(listed.contains(&choice.at)),
+        BACK => !inside,
+        _ => key == LEAVE,
+    };
     ends.then_some(key)
 }
 

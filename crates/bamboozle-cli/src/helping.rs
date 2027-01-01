@@ -5,7 +5,7 @@ use bamboozle_tui::{Item, Page};
 use crate::face_guided::Guided;
 
 const TITLE: &str = "Keys";
-const MEANS: &str = "What each key does on the page you came from.";
+const MEANS: &str = "What each key does on the page you came from. Right goes in and Left goes back, wherever there is a level to go to.";
 const RETURNS: &str = "any key goes back";
 /// What stands between a key and what it does.
 const GAP: char = ' ';

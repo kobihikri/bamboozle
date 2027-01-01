@@ -3,7 +3,7 @@
 
 use crate::face_guided::Guided;
 use crate::helping::help;
-use crate::keys::{HELP, KEYS};
+use crate::keys::{heard, place, HELP, KEYS};
 
 impl Guided<'_> {
     /// Keeps this key for what is asked next.
@@ -32,15 +32,18 @@ impl Guided<'_> {
     /// Reads one key: its place among the named keys, when it has one,
     /// and the key itself. While a name is typed every key is a letter.
     pub(crate) fn heard(&self, typing: bool) -> (Option<usize>, String) {
-        let key = if typing { self.waited() } else { self.next() };
-        (KEYS.split_whitespace().position(|name| name == key), key)
+        if typing {
+            let key = self.waited();
+            return (place(&key), key);
+        }
+        let key = self.next();
+        (heard(&key), key)
     }
 
     /// Reads keys until one of `known` is pressed, and answers which.
     pub(crate) fn pressed(&self, known: &[usize]) -> usize {
         loop {
-            let key = self.next();
-            let named = KEYS.split_whitespace().position(|name| name == key);
+            let named = heard(&self.next());
             if let Some(place) = named.filter(|place| known.contains(place)) {
                 return place;
             }

@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "each_face_asks_to_close_studio_and_to_try_again",
+    "file": "crates/bamboozle-cli/src/staging.rs",
+    "from": "&[GO_AHEAD, BACK, LEAVE, RECORDS]",
+    "to": "&[BACK, LEAVE, RECORDS]"
+  }
+]

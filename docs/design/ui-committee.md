@@ -246,13 +246,18 @@ PLA                           24  │ PolyTerra PLA
   □ PolyLite PLA                  │ Nozzle   ■ 0.4  □ 0.6  □ 0.8
   ● PolyMax PLA        installed  │ Status   selected, not installed
 ──────────────────────────────────┴─────────────────────────────────────────
-1 selected   space select   enter sizes   / find   r review   esc back
+1 selected   space select   enter review   right sizes   / find   esc back
 ```
 
 - **One frame, everywhere.** Context, path, list, details, keys: each always
   in the same place, so nothing has to be found again.
-- **One direction a key.** Enter goes one level down and Esc one level up; the
+- **One meaning a key**, as the owner ruled on 2027-01-01. Up and Down move,
+  Right goes one level in, Left and Esc go one level back, Space ticks, and
+  Enter does what the page is for: opens a place, goes on with what is ticked
+  (or the row under the cursor where nothing is), approves, tries again. The
   place and the selection are kept. Only `q` leaves.
+- **Nozzle sizes are a level of their own** below a filament. The filament's
+  box stands for them all: ticked, partly ticked or not.
 - **Bringing a file** belongs to the manufacturer that needs it, in its
   details, and is no action of its own. Removing belongs to Installed.
 - **Responsive.** Nested layouts from the frame's own size, by ratatui's

@@ -7,7 +7,7 @@ use bamboozle_tui::{Call, Stands, View, Work};
 
 use crate::choice::stepped;
 use crate::face_guided::Guided;
-use crate::keys::{AGAIN, BACK, DOWN, GO_AHEAD, LEAVE, RECORDS, UP};
+use crate::keys::{BACK, DOWN, GO_AHEAD, LEAVE, RECORDS, UP};
 use crate::progress;
 use crate::rooms::context;
 use crate::seen::{added, removed};
@@ -64,15 +64,15 @@ pub(crate) fn retry(face: &Guided, reason: &str) -> bool {
         view.state = [State::Failed, State::PartlyDone][usize::from(tried)];
         view.failed = why.into_iter().collect();
     });
-    let key = pressed(face, &[AGAIN, BACK, LEAVE, RECORDS]);
+    let key = pressed(face, &[GO_AHEAD, BACK, LEAVE, RECORDS]);
     face.view.borrow_mut().failed.clear();
-    if key != AGAIN {
+    if key != GO_AHEAD {
         face.keeps(key);
     } else if tried {
         progress::again(&mut face.view.borrow_mut().work);
         face.working();
     }
-    key == AGAIN
+    key == GO_AHEAD
 }
 
 /// Shows how the run ended until the person leaves or goes back, and its

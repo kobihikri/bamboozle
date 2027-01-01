@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "a_filament_stands_for_all_its_sizes",
+    "file": "crates/bamboozle-cli/src/choice.rs",
+    "from": "at.map_or(*ticked == full, |at| at == size)",
+    "to": "at.map_or(size == usize::MIN, |at| at == size)"
+  },
+  {
+    "fixture": "a_filament_stands_for_some_of_its_sizes_and_names_them",
+    "file": "crates/bamboozle-cli/src/choice.rs",
+    "from": "(true, true) => Mark::Partly,",
+    "to": "(true, true) => Mark::Ticked,"
+  },
+  {
+    "fixture": "a_filament_stands_for_some_of_its_sizes_and_names_them",
+    "file": "crates/bamboozle-cli/src/shelf.rs",
+    "from": "choice.removing || **ticked",
+    "to": "choice.removing || !**ticked"
+  }
+]

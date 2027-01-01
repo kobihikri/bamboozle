@@ -8,22 +8,25 @@ use bamboozle_cli::{Flags, Guided, Plain};
 use bamboozle_run::{Chosen, Face, Offer, Tick};
 use bamboozle_tui::View;
 
-use crate::{asking, offers, ticked, under, ADDED, AGAIN, FIRST, LEAVE, NOZZLE, SECOND};
+use crate::{asking, offers, ticked, under, ADDED, FIRST, LEAVE, NOZZLE, SECOND};
 
 /// Another family, or another printer, than the suite's offers name.
 const ELSEWHERE: &str = "Another face suite shelf";
 /// A key that means nothing here, then the keys of a person who goes down
 /// to the second family, ticks there and goes on; and how often that is
 /// drawn: at the start, and once for each key that changes it.
-const KEYS: &str = "tab down space r";
+const KEYS: &str = "tab down space enter";
 const DRAWN: usize = 3;
 /// A nozzle size that is not the first a filament comes in.
 const WIDE: &str = "0.65 mm";
 /// The keys of a person who ticks the second filament and goes back up.
-const MOVES: &str = "space down space up r";
-/// The keys of a person who ticks the first filament, takes the tick back
+const MOVES: &str = "space down space up enter";
+/// The keys of a person who ticks both filaments, takes the first tick back
 /// and goes on.
-const TAKEN_BACK: &str = "space space r";
+const TAKEN_BACK: &str = "space down space up space enter";
+/// The keys of a person who goes on from the size the second
+/// filament is installed at.
+const FROM_THE_SECOND: &str = "down right down enter";
 
 // contract: FACE-10
 #[test]
@@ -91,7 +94,8 @@ fn installed_elsewhere() -> (Vec<Offer>, Vec<String>, Vec<Tick>) {
 fn what_is_installed_stays_ticked_at_its_size_in_both_faces() {
     let (shelves, installed, kept) = installed_elsewhere();
     let (say, show) = (|_: &str| {}, |_: &View| {});
-    let key = || AGAIN.to_string();
+    let keys = RefCell::new(FROM_THE_SECOND.split_whitespace());
+    let key = || keys.borrow_mut().next().unwrap_or(LEAVE).to_string();
     let flags = Flags {
         printer: Some(LEAVE.to_string()),
         nozzle: Some(NOZZLE.to_string()),
@@ -165,5 +169,5 @@ fn a_tick_is_taken_back_by_the_key_that_set_it() {
 
     let chosen = Guided::new(&show, &key).choose(&offers(), &[]);
 
-    assert_eq!(chosen, Chosen::Ticks(Vec::new()));
+    assert_eq!(chosen, Chosen::Ticks(vec![ticked(SECOND)]));
 }

@@ -26,13 +26,13 @@
   {
     "fixture": "the_guided_face_moves_ticks_and_leaves_by_its_keys",
     "file": "crates/bamboozle-cli/src/choosing.rs",
-    "from": "AGAIN => selected(),",
-    "to": "AGAIN | LEAVE => selected(),"
+    "from": "GO_AHEAD => selected(),",
+    "to": "GO_AHEAD | LEAVE => selected(),"
   },
   {
     "fixture": "each_face_asks_to_close_studio_and_to_try_again",
     "file": "crates/bamboozle-cli/src/staging.rs",
-    "from": "    key == AGAIN\n}",
+    "from": "    key == GO_AHEAD\n}",
     "to": "    key == LEAVE\n}"
   },
   {

@@ -8,10 +8,12 @@ use bamboozle_cli::Guided;
 use bamboozle_run::{Chosen, Face, Record, State};
 use bamboozle_tui::View;
 
-use crate::{finished, offers, outcome, plan, AGAIN, FIRST, FOLDER, GO_AHEAD, LEAVE, WHY};
+use crate::{finished, offers, outcome, plan, FIRST, FOLDER, GO_AHEAD, LEAVE, WHY};
 
 /// The key that stops the work.
 pub(crate) const STOP: &str = "esc";
+/// The arrow that goes back where nothing is being written.
+const LEFT: &str = "left";
 /// The port that works, what it does to write a change and to check all.
 const WORK: &str = "writer apply verify";
 /// How many calls the work and what came before it make.
@@ -45,7 +47,7 @@ fn a_missing_package_is_shown_with_its_reason_while_choosing() {
 fn a_missing_package_of_an_earlier_look_is_not_shown_again() {
     let views = RefCell::new(Vec::new());
     let show = |view: &View| views.borrow_mut().push(view.clone());
-    let keys = RefCell::new(vec![LEAVE, AGAIN]);
+    let keys = RefCell::new(vec![LEAVE, GO_AHEAD]);
     let key = || keys.borrow_mut().pop().unwrap_or(LEAVE).to_string();
     let face = Guided::new(&show, &key);
 
@@ -108,10 +110,10 @@ fn esc_while_applying_stops_the_work_and_no_other_key_does() {
     };
 
     assert!(!stops(&[]), "no key is waiting");
-    assert!(!stops(&[AGAIN, GO_AHEAD]), "keys that mean nothing here");
-    assert!(stops(&[STOP, AGAIN]), "esc, after a key that means nothing");
+    assert!(!stops(&[LEFT, GO_AHEAD]), "keys that mean nothing here");
+    assert!(stops(&[STOP, LEFT]), "esc, after a key that means nothing");
     assert!(!Guided::new(&show, &key).stopped(), "none is ever heard");
     let kept = Guided::new(&show, &key).hearing(&now);
-    waiting.replace(vec![AGAIN]);
+    waiting.replace(vec![GO_AHEAD]);
     assert!(!kept.stopped() && kept.retry(WHY), "a key kept for later");
 }

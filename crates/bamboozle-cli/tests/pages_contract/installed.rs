@@ -15,7 +15,7 @@ const HERE: [&str; 3] = [
 const LISTED: &str =
     "Installed Suite One Acme Velvet Acme Chalk Installed Suite Two Gone Maker Shine";
 /// The keys that select the last and review.
-const REMOVE_THE_LAST: &str = "down down space r";
+const REMOVE_THE_LAST: &str = "down down space enter";
 /// The keys that move where nothing is and go back.
 const LOOK_AND_LEAVE: &str = "down esc";
 /// How many keys do something where nothing is listed: back, help, out.

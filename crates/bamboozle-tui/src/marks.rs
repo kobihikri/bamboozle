@@ -3,10 +3,10 @@ use ratatui::symbols::border::Set;
 
 /// One form of each mark, in the order the marks are listed and with a bar
 /// between them: every form one cell wide.
-const UNICODE: &str = "●|○|■|□|›|×|+|−|…|─|█|░|·";
+const UNICODE: &str = "●|○|■|□|›|×|+|−|…|─|█|░|·|▣";
 
 /// Their twins for a terminal that draws only ASCII.
-const ASCII: &str = "*|o|[x]|[ ]|>|x|+|-|...|-|#|.|-";
+const ASCII: &str = "*|o|[x]|[ ]|>|x|+|-|...|-|#|.|-|[-]";
 
 /// What parts two panes side by side, in each set.
 const DIVIDERS: [&str; 2] = ["│", "|"];

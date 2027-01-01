@@ -21,7 +21,7 @@ const WROTE: (&str, &str) = ("writer of the work suite", "write");
 /// closed, move down the result, open its records and leave.
 const KEYS: &str = "enter enter enter enter enter down d q";
 /// The keys that approve the plan and try again.
-const TRY_AGAIN: &str = "enter r";
+const TRY_AGAIN: &str = "enter enter";
 /// The operation that writes a change, and its port.
 pub(super) const WRITING: &str = "apply writer";
 /// The places from Home to the page the work was begun from.

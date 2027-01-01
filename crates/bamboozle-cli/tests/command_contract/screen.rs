@@ -29,9 +29,9 @@ const SHELL: [&str; 2] = ["/bin/sh", "-c"];
 pub(super) const WHOLE_RUN: &str = r#"stty cols 80 rows 24; "$@"; code=$?; stty -a; exit $code"#;
 /// The same, with the window made smaller a little after the program starts.
 const RESIZED_RUN: &str = r#"stty cols 80 rows 24; (sleep 2; stty cols 64 rows 18 </dev/tty) </dev/null >/dev/null 2>&1 & "$@"; code=$?; stty -a; exit $code"#;
-/// Open the first area, its first action and the first manufacturer, tick the first filament, go
-/// on, approve, and leave the result.
-const INSTALL: &str = "\r\r\r r\rq";
+/// Open the first area, its first action and the first manufacturer by the arrows, once back
+/// and in again, tick the first filament, go on, approve, and leave the result.
+const INSTALL: &str = "\u{1b}[C\u{1b}[C\u{1b}[D\u{1b}[C\u{1b}[C \r\rq";
 /// Leave Home, which ends the program.
 pub(super) const LEAVE: &str = "q";
 /// What the terminal is sent when the screen is wiped, and when it is left.

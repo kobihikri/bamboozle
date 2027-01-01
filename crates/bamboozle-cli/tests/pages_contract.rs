@@ -7,6 +7,8 @@ use bamboozle_cli::Guided;
 use bamboozle_run::{Brought, Chosen, Face, Maker};
 use bamboozle_tui::{Page, View};
 
+#[path = "pages_contract/arrows.rs"]
+mod arrows;
 #[path = "pages_contract/dated.rs"]
 mod dated;
 #[path = "pages_contract/filaments.rs"]
@@ -17,6 +19,8 @@ mod gathered;
 mod help;
 #[path = "pages_contract/installed.rs"]
 mod installed;
+#[path = "pages_contract/kept.rs"]
+mod kept;
 #[path = "pages_contract/known.rs"]
 mod known;
 #[path = "pages_contract/returns.rs"]

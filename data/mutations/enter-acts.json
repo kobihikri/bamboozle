@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "enter_acts_on_the_row_under_the_cursor_where_nothing_is_ticked",
+    "file": "crates/bamboozle-cli/src/choice.rs",
+    "from": "if self.selected() == usize::MIN {",
+    "to": "if self.selected() > usize::MIN {"
+  },
+  {
+    "fixture": "enter_acts_on_what_is_ticked_wherever_the_cursor_is",
+    "file": "crates/bamboozle-cli/src/choice.rs",
+    "from": "if self.selected() == usize::MIN {",
+    "to": "if self.selected() < usize::MAX {"
+  }
+]

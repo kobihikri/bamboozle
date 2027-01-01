@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "back_from_the_review_stands_what_was_ticked",
+    "file": "crates/bamboozle-cli/src/choosing.rs",
+    "from": "(key == GO_AHEAD).then(|| choice.clone())",
+    "to": "(key == LEAVE).then(|| choice.clone())"
+  },
+  {
+    "fixture": "back_from_the_review_stands_what_was_ticked",
+    "file": "crates/bamboozle-cli/src/choosing.rs",
+    "from": "(key == GO_AHEAD).then(|| choice.clone())",
+    "to": "(key == GO_AHEAD).then(|| choice.clone().settled())"
+  },
+  {
+    "fixture": "back_from_the_review_stands_what_was_ticked",
+    "file": "crates/bamboozle-cli/src/face_guided.rs",
+    "from": "if said != BACK {",
+    "to": "if said == BACK {"
+  }
+]

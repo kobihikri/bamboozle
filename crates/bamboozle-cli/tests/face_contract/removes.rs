@@ -10,11 +10,11 @@ use crate::{offers, ticked, ADDED, FIRST, HOST, LEAVE, SECOND};
 
 /// The keys of a person who imports, tries to untick what is installed, and
 /// ticks the filament after it.
-const ADD: &str = "enter enter enter space down space r";
-/// The keys of a person who removes and goes on with nothing ticked, and of
-/// one who ticks the first filament listed.
-const REMOVE_NONE: &str = "enter down enter r";
-const REMOVE_ONE: &str = "enter down enter space r";
+const ADD: &str = "enter enter enter space down space enter";
+/// The keys of a person who removes what the cursor is on with nothing ticked,
+/// and of one who ticks the first filament listed.
+const REMOVE_HERE: &str = "enter down enter enter";
+const REMOVE_ONE: &str = "enter down enter space enter";
 
 /// What the person's keys chose once the first offer is installed, and
 /// every view of the list.
@@ -60,12 +60,12 @@ fn adding_never_removes_what_is_installed() {
 // contract: FACE-23
 #[test]
 fn removing_lists_only_what_is_installed() {
-    let (kept, _) = chose(REMOVE_NONE);
+    let (here, _) = chose(REMOVE_HERE);
     let (removed, views) = chose(REMOVE_ONE);
 
     let opening = views.first().map(listed);
     assert_eq!(opening, Some(vec![(true, false)]), "none ticked");
-    assert_eq!(kept, Chosen::Gone(Vec::new()));
+    assert_eq!(here, removed, "the one under the cursor");
     assert_eq!(removed, Chosen::Gone(vec![ADDED.to_string()]));
     assert!(!views.iter().any(of_the_maker));
 }

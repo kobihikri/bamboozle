@@ -7,6 +7,7 @@ use bamboozle_run::{Chosen, Face, Maker, Offer, Outcome, Plan, Record, State, Ve
 use bamboozle_tui::{Call, Manner, Page, View};
 
 use crate::asking;
+use crate::choice::Choice;
 use crate::choosing;
 use crate::keys::{BACK, GO_AHEAD, KEYS, LEAVE};
 use crate::known::Known;
@@ -27,6 +28,8 @@ pub struct Guided<'a> {
     pub(crate) view: RefCell<View>,
     /// Whether filaments are to be removed, not added.
     pub(crate) removing: Cell<bool>,
+    /// What was selected when the review began, for the way back from it.
+    pub(crate) kept: RefCell<Option<Choice>>,
     /// Where among the places the person stands.
     pub(crate) stood: RefCell<Stood>,
     /// Every call shown, those the work leaves out of the view included.
@@ -47,6 +50,7 @@ impl<'a> Guided<'a> {
         Guided {
             view,
             removing: Cell::default(),
+            kept: RefCell::default(),
             stood: RefCell::default(),
             calls,
             later: RefCell::default(),
@@ -122,6 +126,9 @@ impl Face for Guided<'_> {
     }
     fn review(&self, plan: &Plan, folder: &Path) -> Verdict {
         let said = staging::review(self, plan, folder);
+        if said != BACK {
+            self.kept.take();
+        }
         if said == GO_AHEAD {
             self.working();
         }

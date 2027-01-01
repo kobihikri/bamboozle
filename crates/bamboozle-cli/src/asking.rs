@@ -7,13 +7,13 @@ use bamboozle_tui::{Item, Page};
 use crate::errand::Errand;
 use crate::face_guided::Guided;
 use crate::home::home;
-use crate::keys::{named, BACK, DOWN, GO_AHEAD, LEAVE, UP};
+use crate::keys::{named, BACK, DOWN, GO_AHEAD, IN, LEAVE, UP};
 use crate::known::Known;
 use crate::place::Place;
 use crate::rooms::context;
 use crate::stood::Stood;
 
-const HEARD: [usize; 5] = [GO_AHEAD, BACK, LEAVE, DOWN, UP];
+const HEARD: [usize; 6] = [GO_AHEAD, IN, BACK, LEAVE, DOWN, UP];
 /// The keys a page names, each where it does something.
 const NAMED: &str = "arrows move|enter open|esc back|q quit";
 
@@ -71,7 +71,8 @@ fn about(face: &Guided, errand: &Errand) {
 fn stepped(home: &Place, stood: &mut Stood, key: usize) -> Option<Errand> {
     let here = reached(home, stood);
     let last = here.holds.len().saturating_sub(usize::from(true));
-    let under = here.holds.get(stood.at).filter(|_| key == GO_AHEAD);
+    let goes = [GO_AHEAD, IN].contains(&key);
+    let under = here.holds.get(stood.at).filter(|_| goes);
     match key {
         UP => stood.at = stood.at.saturating_sub(usize::from(true)),
         DOWN => stood.at = last.min(stood.at + usize::from(true)),

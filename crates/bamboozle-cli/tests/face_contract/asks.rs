@@ -7,7 +7,7 @@ use bamboozle_cli::{Guided, Plain};
 use bamboozle_run::{Face, Maker, State};
 use bamboozle_tui::{Manner, View};
 
-use crate::{asking, outcome, sentences, AGAIN, FIRST, GO_AHEAD, HOST, LEAVE, SECOND, WHY};
+use crate::{asking, outcome, sentences, FIRST, GO_AHEAD, HOST, LEAVE, SECOND, WHY};
 
 /// How many states the face is asked to show.
 const SHOWN: usize = 2;
@@ -18,13 +18,13 @@ const RECORDS_AND_BACK: &str = "d tab d q";
 /// What the records say was not touched.
 const SPARED: &str = "every other preset";
 
-// contract: FACE-8, FACE-9
+// contract: FACE-8, FACE-9, FACE-26
 #[test]
 fn each_face_asks_to_close_studio_and_to_try_again() {
     let (lines, views) = (RefCell::new(Vec::new()), RefCell::new(Vec::new()));
     let say = |line: &str| lines.borrow_mut().push(line.to_string());
     let show = |view: &View| views.borrow_mut().push(view.clone());
-    let keys = RefCell::new(VecDeque::from([GO_AHEAD, AGAIN]));
+    let keys = RefCell::new(VecDeque::from([GO_AHEAD, GO_AHEAD]));
     let key = || keys.borrow_mut().pop_front().unwrap_or(LEAVE).to_string();
     let flags = asking(&[], true);
     let (plain, guided) = (Plain::new(flags, &say), Guided::new(&show, &key));

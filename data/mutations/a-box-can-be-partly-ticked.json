@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "each_mark_has_a_unicode_form_of_width_one_and_an_ascii_twin",
+    "file": "crates/bamboozle-tui/src/marks.rs",
+    "from": "·|▣\";",
+    "to": "·\";"
+  }
+]

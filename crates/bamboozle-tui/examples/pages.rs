@@ -21,7 +21,7 @@ const TOLD: [(&str, &str); 4] = [
     ("Nozzles", "■ 0.4  □ 0.6  □ 0.8"),
     ("Status", "selected, to be added"),
 ];
-const HEARD: &str = "space select|r review|enter sizes|/ look for|esc up|? keys|q out";
+const HEARD: &str = "space select|enter review|right sizes|/ look for|esc up|? keys|q out";
 const BETWEEN: char = '|';
 
 fn item(row: &str) -> Item {

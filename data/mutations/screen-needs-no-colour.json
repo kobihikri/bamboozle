@@ -2,8 +2,8 @@
   {
     "fixture": "each_mark_has_a_unicode_form_of_width_one_and_an_ascii_twin",
     "file": "crates/bamboozle-tui/src/marks.rs",
-    "from": "const ASCII: &str = \"*|o|[x]|[ ]|>|x|+|-|...|-|#|.|-\";",
-    "to": "const ASCII: &str = \"*|o|[x]|[ ]|>|x|+|-|…|-|#|.|-\";"
+    "from": "const ASCII: &str = \"*|o|[x]|[ ]|>|x|+|-|...|-|#|.|-|[-]\";",
+    "to": "const ASCII: &str = \"*|o|[x]|[ ]|>|x|+|-|…|-|#|.|-|[-]\";"
   },
   {
     "fixture": "the_ascii_set_is_chosen_by_the_environment",

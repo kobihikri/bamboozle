@@ -15,18 +15,19 @@ use crossterm::{cursor, queue, terminal};
 
 /// Each key acted on, and the name the screen's footer gives each, in the
 /// same order.
-const KEYS: [KeyCode; 9] = [
+const KEYS: [KeyCode; 10] = [
     KeyCode::Up,
     KeyCode::Down,
     KeyCode::Char(' '),
-    KeyCode::Char('r'),
     KeyCode::Char('q'),
     KeyCode::Esc,
     KeyCode::Enter,
     KeyCode::Char('d'),
     KeyCode::Backspace,
+    KeyCode::Right,
+    KeyCode::Left,
 ];
-const NAMES: &str = "up down space r q esc enter d backspace";
+const NAMES: &str = "up down space q esc enter d backspace right left";
 /// The key that interrupts when held with Control, and what it is heard
 /// as: raw mode keeps the terminal from raising the interrupt itself.
 const INTERRUPT: KeyCode = KeyCode::Char('c');

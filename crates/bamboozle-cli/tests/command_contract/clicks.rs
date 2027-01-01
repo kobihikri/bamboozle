@@ -13,25 +13,27 @@ use super::laid::{studio, vendor, PACKAGE};
 use super::screen::{asking, in_terminal, typed, BROWSER, ONCE, WHOLE_RUN};
 use super::vendors::second;
 use super::{files, flag, program, scratch};
-use super::{ADD, CATALOGUE_DIR, DOWNLOADS, PLAIN, STUDIO_DIR, YES};
+use super::{ADD, CATALOGUE_DIR, DOWNLOADS, PLAIN, STUDIO_DIR, WRITTEN, YES};
 
 /// A stand-in for a browser, which notes that it was asked for a page.
 const NOTES: &str = "#!/bin/sh\necho \"$1\" >> OPENED\n";
 const RUNNABLE: u32 = 0o755;
 /// Down to the second manufacturer and into it, its first filament, the
 /// review, the approval, and out.
-const INSTALLS: &str = "\r\r\u{1b}[B\r r\rq";
+const INSTALLS: &str = "\r\r\u{1b}[B\r \r\rq";
 /// What every preset made of open data says of itself.
 const GATHERED: &str = "Generated from the Open";
 /// The folders looked in, run by run: one that is not there, the one the
 /// manufacturer's own file was saved to, and the first again.
 const LOOKED_IN: &str = "none saved none";
 
-/// The files written for the second manufacturer, as text.
+/// The presets written for the second manufacturer, as text. What stands beside
+/// each says when it was written, and so differs from run to run.
 fn written(studio: &Path) -> Vec<String> {
     let (maker, _) = second().split_once(' ').unwrap_or_default();
     let made = files(studio).into_iter();
-    let made = made.filter(|(name, _)| name.starts_with(maker));
+    let kind = |name: &str| Path::new(name).extension().map(ToOwned::to_owned);
+    let made = made.filter(|(name, _)| name.starts_with(maker) && kind(name) == kind(WRITTEN));
     made.map(|(_, held)| String::from_utf8_lossy(&held).into_owned())
         .collect()
 }

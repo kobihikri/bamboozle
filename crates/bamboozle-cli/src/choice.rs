@@ -1,6 +1,8 @@
 //! What a person has selected so far on the guided screen.
 
-use crate::keys::{BACK, DOWN, ERASE, FIND, GO_AHEAD, TICK, UP};
+use bamboozle_run::Mark;
+
+use crate::keys::{BACK, DOWN, ERASE, FIND, GO_AHEAD, IN, TICK, UP};
 
 const ONE: usize = 1;
 
@@ -8,6 +10,7 @@ const ONE: usize = 1;
 /// whether what is ticked is removed; the filament the cursor is on, and the size when
 /// its sizes are open; what is looked for when anything is, and whether it
 /// is still being typed.
+#[derive(Clone)]
 pub(crate) struct Choice {
     pub(crate) held: Vec<Vec<bool>>,
     pub(crate) removing: bool,
@@ -45,11 +48,41 @@ impl Choice {
         self.ticked[place].contains(&true)
     }
 
+    /// How this filament is ticked: at every size, at some, or at none.
+    pub(crate) fn mark(&self, place: usize) -> Mark {
+        let sizes = &self.ticked[place];
+        match (sizes.contains(&true), sizes.contains(&false)) {
+            (true, true) => Mark::Partly,
+            (true, false) => Mark::Ticked,
+            _ => Mark::Unticked,
+        }
+    }
+
     /// How many filaments the person selected themselves.
     pub(crate) fn selected(&self) -> usize {
         let both = self.held.iter().zip(&self.ticked);
         let turned = both.filter(|(held, ticked)| held != ticked);
         turned.count()
+    }
+
+    /// Whether there is something to go on with: what is selected, or the row
+    /// under the cursor where one stands there.
+    pub(crate) fn meant(&self, stands: bool) -> bool {
+        stands || self.selected() > usize::MIN
+    }
+
+    /// What the person goes on with: the row under the cursor is meant where
+    /// nothing is selected.
+    pub(crate) fn settled(mut self) -> Choice {
+        if self.selected() == usize::MIN {
+            self.turned();
+        }
+        self
+    }
+
+    /// Whether going back stays in this choice: from a size, or from a find.
+    pub(crate) fn inside(&self) -> bool {
+        self.find.is_some() || self.size.is_some()
     }
 
     /// Whether the keys pressed now are letters of what is looked for.
@@ -76,7 +109,7 @@ impl Choice {
         match key {
             BACK => self.back(),
             FIND => self.finds(),
-            GO_AHEAD => self.opened(listed.contains(&self.at)),
+            IN => self.opened(listed.contains(&self.at)),
             _ => self.stayed(key, listed),
         }
     }
@@ -112,16 +145,15 @@ impl Choice {
         self.size = self.size.or(first);
     }
 
-    /// Ticks or unticks the size under the cursor, or a filament: at its
-    /// first size when it has no tick, and otherwise off every size. While
-    /// adding, the tick of what is installed stays.
+    /// Ticks or unticks the size under the cursor, or a filament: at every
+    /// size, or off every one where all are ticked. While adding, the tick of
+    /// what is installed stays.
     fn turned(&mut self) {
-        let (held, some) = (&self.held[self.at], self.ticks(self.at));
-        let at = self.size;
+        let (held, at) = (&self.held[self.at], self.size);
+        let full = !self.ticked[self.at].contains(&false);
         let sizes = self.ticked[self.at].iter_mut().zip(held).enumerate();
         for (size, (ticked, held)) in sizes {
-            let whole = [size == usize::MIN, *ticked][usize::from(some)];
-            let meant = at.map_or(whole, |at| at == size);
+            let meant = at.map_or(*ticked == full, |at| at == size);
             *ticked ^= meant && !held;
         }
     }

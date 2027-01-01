@@ -14,7 +14,7 @@
   {
     "fixture": "letters_typed_after_the_find_key_reach_the_screen_as_letters",
     "file": "crates/bamboozle-cli/src/keys.rs",
-    "from": "up d / backspace\";",
-    "to": "up d ! backspace\";"
+    "from": "up d / backspace right left\";",
+    "to": "up d ! backspace right left\";"
   }
 ]
