@@ -119,7 +119,7 @@ Find a filament, tick it, press <kbd>enter</kbd> to read what will be done, and
 <kbd>enter</kbd> again to do it.
 
 <p align="center">
-  <img src="assets/demo-filament-import.webp" alt="In a terminal, bamboozle opens on Home and goes down through Filaments and Import to Polymaker. Two of its filaments are found by typing, selected and reviewed, and each is installed on a line of its own. Bambu Studio then lists both under Custom." width="100%">
+  <img src="assets/demo-filament-import.webp" alt="In a terminal, bamboozle goes from Home through Filaments and Import to Polymaker. PolyTerra PLA is found by typing, ticked and reviewed, and installed for each nozzle size. Bambu Studio then lists it under Custom." width="100%">
 </p>
 
 #### Choose nozzle sizes
@@ -134,6 +134,10 @@ them on Bambu Studio's generic preset for that nozzle. On a nozzle finer than th
 maker published for, the flow limit is the generic preset's. Such a size is marked
 **adapted**: it is a starting point, which the maker did not tune. Filaments with
 fibres or particles are not offered for a finer nozzle, which they could clog.
+
+<p align="center">
+  <img src="assets/demo-nozzle-sizes.webp" alt="PolyTerra PLA is opened into its four nozzle sizes, three of them marked adapted. 0.4 and 0.6 mm are ticked, reviewed and installed." width="100%">
+</p>
 
 #### Import from eSUN
 
@@ -152,10 +156,18 @@ printer. It is a correct starting point, not a tuned profile.
 `Bambu_Lab.zip`, from
 [eSUN's parameter page](https://www.esun3d.com/parameters-download).
 `bamboozle` finds it in your Downloads folder, uses it from then on and keeps it.
-The film below shows that way.
 
 <p align="center">
-  <img src="assets/demo-esun-import.webp" alt="In a terminal, bamboozle goes from Home through Filaments and Import to eSUN, and says which file to download. Two eSUN filaments are found by typing, selected and reviewed, and each is installed on a line of its own. Bambu Studio then lists both under Custom." width="100%">
+  <img src="assets/demo-esun-import.webp" alt="In a terminal, bamboozle goes from Home through Filaments and Import to eSUN. eSUN PETG Matte is found by typing, ticked and reviewed, and installed for each nozzle size. Bambu Studio then lists it under Custom." width="100%">
+</p>
+
+#### Take filaments out again
+
+Open **Filaments**, **Installed**, tick the ones to take out, and agree. It lists
+only what `bamboozle` added; filaments you made yourself are not there.
+
+<p align="center">
+  <img src="assets/demo-remove-filaments.webp" alt="Installed lists two filaments. One is ticked, reviewed and removed, and the other stays." width="100%">
 </p>
 
 #### Bring a file you downloaded
@@ -169,7 +181,7 @@ bamboozle --downloads ~/from-esun
 ```
 
 <p align="center">
-  <img src="assets/demo-bring-a-file.webp" alt="Beside eSUN, bamboozle names eSUN's package, its page and the folder given on the command line, then lists eSUN's filaments from it and installs one." width="100%">
+  <img src="assets/demo-bring-a-file.webp" alt="Beside eSUN, bamboozle names eSUN's package, its page and the folder given on the command line, then lists eSUN's filaments from it and installs one for each nozzle size." width="100%">
 </p>
 
 #### See what it would do
@@ -182,11 +194,11 @@ bamboozle --dry-run
 ```
 
 <p align="center">
-  <img src="assets/demo-dry-run.webp" alt="The same steps under a heading that says dry run, nothing is written. The result says one filament would be done." width="100%">
+  <img src="assets/demo-dry-run.webp" alt="The same steps under a heading that says dry run, nothing is written. The result says what would be done." width="100%">
 </p>
 
 <p align="center"><sub>
-All four films were recorded at their real speed on Ubuntu 24.04 with Bambu
+All six films were recorded at their real speed on Ubuntu 24.04 with Bambu
 Studio 02.09.02.65, set up for a Bambu Lab H2C and not signed in. Studio's own
 start-up is cut. The record each filmed run wrote is in
 <a href="docs/demo">docs/demo</a>.
@@ -207,9 +219,6 @@ start-up is cut. The record each filmed run wrote is in
 | <kbd>q</kbd> | leave |
 
 The last row of every page names the keys that do something there.
-
-To take filaments out again, open **Filaments**, **Installed**, and select the
-ones to remove. It lists only what `bamboozle` added.
 
 Open Bambu Studio again. The filaments you selected are in its filament list
 under **Custom**.

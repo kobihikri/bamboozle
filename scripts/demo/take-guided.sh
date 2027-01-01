@@ -39,7 +39,7 @@ laid() {
 # record of adding them is not the film's.
 installed() {
   HOME="$MADE" "$STAGE/bamboozle" --plain --yes --nozzle 0.4 \
-    --add 'PolyTerra PLA' --add 'PolyLite PETG' > "$STAGE/installed.log"
+    --add 'PolyTerra PLA' --add 'PolyMax PETG' > "$STAGE/installed.log"
   rm -f "$MADE"/.config/bamboozle-audits/*.jsonl
 }
 
