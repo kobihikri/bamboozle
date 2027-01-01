@@ -1,141 +1,117 @@
-//! A manufacturer whose site refuses programs, in a pseudo-terminal: its page
-//! is opened, the file is taken when it lands, and it is kept. The browser is
-//! a stand-in that saves the file as a browser does.
+//! A manufacturer whose own site refuses programs, on a machine that reaches
+//! no site at all: its filaments are there all the same, and no page is
+//! opened. Where the person has the manufacturer's own file, that is read.
 #![cfg(unix)]
 
 use std::fs::{self, Permissions};
-use std::io::{self, Write};
+use std::io;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::mpsc::Receiver;
 
-use super::laid::PACKAGE;
-use super::screen::{asking, in_terminal, reading, typed, until};
-use super::screen::{BROWSER, LOCALE, ONCE, ONLY_ASCII, PATIENCE, UNTICKED, WHOLE_RUN};
-use super::{files, scratch};
+use super::laid::{studio, vendor, PACKAGE};
+use super::screen::{asking, in_terminal, typed, BROWSER, ONCE, WHOLE_RUN};
+use super::vendors::second;
+use super::{files, flag, program, scratch};
+use super::{ADD, CATALOGUE_DIR, DOWNLOADS, PLAIN, STUDIO_DIR, YES};
 
-/// The stand-ins for a browser, named in the variable for it: one
-/// notes the page and saves the file, under another name until it is whole;
-/// one saves nothing.
-const SAVES: &str = "#!/bin/sh\necho \"$1\" >> OPENED\ncp FILE PLACE.part && mv PLACE.part PLACE\n";
-const SAVES_NOTHING: &str = "#!/bin/sh\n";
+/// A stand-in for a browser, which notes that it was asked for a page.
+const NOTES: &str = "#!/bin/sh\necho \"$1\" >> OPENED\n";
 const RUNNABLE: u32 = 0o755;
-/// Down to the second manufacturer and into it; then its first filament,
-/// the review, the approval, and out.
-const OPENS: &str = "\r\r\u{1b}[B\r";
-const INSTALLS: &str = " r\rq";
-/// What the page of a wait calls its key, and the key that leaves.
-const WAITING: &str = "waiting";
-const LEAVES: &str = "q";
-/// What the name of a file made of the second manufacturer's begins with.
-const MAKER: &str = "eSUN";
+/// Down to the second manufacturer and into it, its first filament, the
+/// review, the approval, and out.
+const INSTALLS: &str = "\r\r\u{1b}[B\r r\rq";
+/// What every preset made of open data says of itself.
+const GATHERED: &str = "Generated from the Open";
+/// The folders looked in, run by run: one that is not there, the one the
+/// manufacturer's own file was saved to, and the first again.
+const LOOKED_IN: &str = "none saved none";
 
-/// A machine: its browser, the folder that saves to, and the pages it opened.
-struct Machine {
-    around: PathBuf,
-    browser: PathBuf,
-    downloads: PathBuf,
-    opened: PathBuf,
+/// The files written for the second manufacturer, as text.
+fn written(studio: &Path) -> Vec<String> {
+    let (maker, _) = second().split_once(' ').unwrap_or_default();
+    let made = files(studio).into_iter();
+    let made = made.filter(|(name, _)| name.starts_with(maker));
+    made.map(|(_, held)| String::from_utf8_lossy(&held).into_owned())
+        .collect()
 }
 
-fn machine(case: &str, saves: &str) -> io::Result<Machine> {
-    let (around, file) = (scratch(case)?, fs::canonicalize(PACKAGE)?);
-    let [browser, downloads, opened] = ["browser", "saved", "opened"].map(|name| around.join(name));
-    let place = downloads.join(file.file_name().unwrap_or_default());
-    let named = [("OPENED", &opened), ("FILE", &file), ("PLACE", &place)];
-    let saves = named.iter().fold(saves.to_string(), |text, (name, at)| {
-        text.replace(name, &at.to_string_lossy())
-    });
-    let laid = fs::create_dir_all(&downloads).and_then(|()| fs::write(&browser, saves));
+fn gathered(made: &[String]) -> bool {
+    made.iter().any(|text| text.contains(GATHERED))
+}
+
+/// A browser that notes each page it is asked for, and where it notes it.
+fn browser(around: &Path) -> io::Result<(PathBuf, PathBuf)> {
+    let [browser, opened] = ["browser", "opened"].map(|name| around.join(name));
+    let notes = NOTES.replace("OPENED", &opened.to_string_lossy());
     let runs = Permissions::from_mode(RUNNABLE);
+    let laid = fs::write(&browser, notes);
     let laid = laid.and_then(|()| fs::set_permissions(&browser, runs));
-    laid.map(|()| Machine {
-        around,
-        browser,
-        downloads,
-        opened,
-    })
+    laid.map(|()| (browser, opened))
 }
 
-/// The program on that machine, looking where its browser saves, and the
-/// Studio folder it writes in.
-fn command(machine: &Machine) -> io::Result<(PathBuf, Command)> {
-    let (studio, mut words) = asking(&machine.around)?;
+/// The program on a machine with no download: its Studio folder, where its
+/// browser notes the pages it was asked for, and the command.
+fn machine(case: &str) -> io::Result<(PathBuf, PathBuf, Command)> {
+    let around = scratch(case)?;
+    let (studio, mut words) = asking(&around)?;
+    let (browser, opened) = browser(&around)?;
     words.pop();
-    words.push(machine.downloads.clone().into());
+    words.push(around.into());
     let mut command = in_terminal(WHOLE_RUN, &words);
-    command.env(LOCALE, ONLY_ASCII);
-    command.env(BROWSER, &machine.browser);
-    Ok((studio, command))
-}
-
-/// Keeps what arrives until it says this, or nothing arrives for long.
-fn heard(arriving: &Receiver<Vec<u8>>, seen: &mut Vec<u8>, said: &str) {
-    while !String::from_utf8_lossy(seen).contains(said) {
-        match arriving.recv_timeout(PATIENCE) {
-            Ok(piece) => seen.extend(piece),
-            Err(_) => break,
-        }
-    }
-}
-
-/// Opens the second manufacturer, and types the rest once this is shown.
-fn opened(mut command: Command, (shown, rest): (&str, &str)) -> io::Result<String> {
-    let mut child = command.spawn()?;
-    let (arriving, mut seen) = (reading(child.stdout.take()), Vec::new());
-    let mut keyboard = child.stdin.take();
-    let mut press = |keys: &str| {
-        let keyboard = keyboard.as_mut();
-        keyboard.map(|to| to.write_all(keys.as_bytes()))
-    };
-    until(&arriving, &mut seen, ONCE);
-    let began = press(OPENS);
-    heard(&arriving, &mut seen, shown);
-    let went_on = press(rest);
-    until(&arriving, &mut seen, usize::MAX);
-    drop(child.kill());
-    let sent: io::Result<()> = [began, went_on].into_iter().flatten().collect();
-    sent.and(child.wait())
-        .map(|_| String::from_utf8_lossy(&seen).into_owned())
-}
-
-/// Whether a filament of the second manufacturer is in this folder.
-fn installed(studio: &Path) -> bool {
-    let written = files(studio);
-    written.iter().any(|(name, _)| name.starts_with(MAKER))
+    command.env(BROWSER, browser);
+    Ok((studio, opened, command))
 }
 
 // contract: CMD-19
 #[test]
-fn esun_needs_one_click_and_never_another() -> io::Result<()> {
-    let machine = machine("guided-one-click", SAVES)?;
+fn esun_arrives_with_no_page_opened() -> io::Result<()> {
+    let (studio, opened, command) = machine("esun-by-itself")?;
 
-    let (studio, first) = command(&machine)?;
-    let drew = opened(first, (UNTICKED, INSTALLS));
-    let clicked = installed(&studio);
-    let gone = [&machine.downloads, &studio].map(fs::remove_dir_all);
-    let (studio, second) = command(&machine)?;
-    let again = typed(second, ONCE, &[OPENS, INSTALLS].concat());
+    let (ended, drew) = typed(command, ONCE, INSTALLS)?;
 
-    assert!(clicked, "installed from the file that landed: {drew:?}");
-    assert!(gone.iter().all(Result::is_ok), "then all is gone: {gone:?}");
-    assert!(installed(&studio), "and once more, unasked: {again:?}");
-    let pages = fs::read_to_string(&machine.opened).unwrap_or_default();
-    assert_eq!(pages.lines().count(), ONCE, "opened once: {pages}");
+    let made = written(&studio);
+    assert!(gathered(&made), "installed from open data: {drew}");
+    assert!(ended & !opened.exists(), "and nobody was sent to a page");
     Ok(())
 }
 
+/// Adds the second manufacturer's filament to a new Studio folder with these
+/// downloads, and answers what was written.
+fn added(around: &Path, downloads: &Path) -> io::Result<Vec<String>> {
+    let (studio, vendor) = (studio(around)?, vendor(around, &[])?);
+    let mut command = program();
+    command.arg(flag(PLAIN)).arg(flag(STUDIO_DIR)).arg(&studio);
+    command.arg(flag(CATALOGUE_DIR)).arg(&vendor);
+    command.arg(flag(DOWNLOADS)).arg(downloads);
+    command.args([flag(ADD), second(), flag(YES)]).output()?;
+    let made = written(&studio);
+    fs::remove_dir_all(&studio).map(|()| made)
+}
+
+/// A machine where the manufacturer's own file was saved to one folder, and
+/// every folder looked in, in the order of the runs.
+fn saved(case: &str) -> io::Result<(PathBuf, Vec<PathBuf>)> {
+    let around = scratch(case)?;
+    let folders = LOOKED_IN.split(' ').map(|name| around.join(name));
+    let folders: Vec<PathBuf> = folders.collect();
+    let saved = folders.get(ONCE).cloned().unwrap_or_default();
+    let place = saved.join(Path::new(PACKAGE).file_name().unwrap_or_default());
+    let laid = fs::create_dir_all(&saved).and_then(|()| fs::copy(PACKAGE, place));
+    laid.map(|_| (around, folders))
+}
+
 // contract: CMD-19
 #[test]
-fn esun_needs_one_click_or_the_person_leaves() -> io::Result<()> {
-    let machine = machine("guided-no-click", SAVES_NOTHING)?;
+fn esun_arrives_from_its_own_file_where_there_is_one() -> io::Result<()> {
+    let (around, folders) = saved("esun-own-file")?;
 
-    let (studio, command) = command(&machine)?;
-    let before = files(&studio);
-    let drew = opened(command, (WAITING, LEAVES))?;
+    let runs = folders.iter().map(|downloads| added(&around, downloads));
+    let runs: Vec<Vec<String>> = runs.collect::<io::Result<_>>()?;
 
-    assert!(drew.contains(WAITING), "the wait is shown: {drew}");
-    assert_eq!(files(&studio), before, "and leaving it changes nothing");
+    let open: Vec<bool> = runs.iter().map(|made| gathered(made)).collect();
+    assert!(runs.iter().all(|made| !made.is_empty()), "each installed");
+    assert_eq!(open, [true, false, false], "its own, once there is a file");
+    assert_eq!(runs.last(), runs.get(ONCE), "and that file was kept");
     Ok(())
 }

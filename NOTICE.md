@@ -15,9 +15,34 @@ The program carries a copy of Polymaker's list and Bambu Studio profiles
 Polymaker's, published at `Polymaker3D/Polymaker-Preset` under the MIT licence,
 which is inside the copy. When you are online the tool asks their site first.
 
-It does **not** contain eSUN's profiles, whose terms do not allow it. You
-download that file from eSUN's own site and the tool reads it and keeps it on
-your computer.
+The program carries a copy of the eSUN filaments of the
+[Open Filament Database](https://openfilamentdatabase.org)
+(`data/esun/esun_3d.zip`), for when its site cannot be reached. When you are
+online the tool asks that site first. The data is under this licence:
+
+> Copyright © 2025 SimplyPrint ApS and the Open Filament Database contributors
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights to
+> use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+> of the Software, and to permit persons to whom the Software is furnished to do
+> so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
+It does **not** contain eSUN's own profiles, whose terms do not allow it. If you
+download that file from eSUN's site, the tool reads it and keeps it on your
+computer.
 
 The program also carries a few short lists of Bambu Studio setting names
 (`data/studio/*.txt`), written down from reading Bambu Studio's published

@@ -14,7 +14,7 @@ const HELD: &str = "H2C eSUN PLA-Basic Filament";
 const BETWEEN: char = ' ';
 
 /// The second vendor's filament, as the person asks for it.
-fn second() -> &'static str {
+pub(super) fn second() -> &'static str {
     let (_, rest) = HELD.split_once(BETWEEN).unwrap_or_default();
     let (filament, _) = rest.rsplit_once(BETWEEN).unwrap_or_default();
     filament

@@ -1,17 +1,16 @@
-//! How each vendor's package arrives: brought by the person for the vendors
-//! named so, fetched from the vendor's own site for every other.
+//! How each vendor's package arrives: a way of its own for the one vendor
+//! that has more than one, fetched from the vendor's own site for every other.
 
 use std::path::PathBuf;
 use std::time::SystemTime;
 
-use bamboozle_catalogue::{Bring, Carry, Keep};
+use bamboozle_catalogue::{Bring, Carry};
 use bamboozle_run::{Acquisition, Answer, Catalogue, Package};
 
 /// The acquisition the command is composed with.
 pub struct Arrivals {
-    /// Each vendor whose package the person brings, with where it is looked
-    /// for; once found it is kept.
-    pub brought: Vec<(String, Keep)>,
+    /// The vendor whose package arrives by a way of its own, and that way.
+    pub own: (String, Box<dyn Acquisition>),
     /// A vendor whose files stand in a folder the command was given: there is
     /// nothing for the person to bring.
     pub given: Option<(String, Bring)>,
@@ -24,11 +23,11 @@ impl Arrivals {
     /// The way this vendor's package arrives.
     fn way(&self, vendor: &dyn Catalogue) -> &dyn Acquisition {
         let maker = vendor.vendor();
-        let mut brought = self.brought.iter().filter(|(named, _)| named == maker);
+        let (named, own) = &self.own;
+        let own = (named == maker).then_some(own.as_ref());
         let mut given = self.given.iter().filter(|(named, _)| named == maker);
-        let brought = brought.next().map(|(_, keep)| keep as &dyn Acquisition);
         let given = given.next().map(|(_, bring)| bring as &dyn Acquisition);
-        brought.or(given).unwrap_or(&self.fetch)
+        own.or(given).unwrap_or(&self.fetch)
     }
 }
 

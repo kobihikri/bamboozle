@@ -13,6 +13,7 @@ use std::thread;
 use std::time::Duration;
 
 use super::dry::{DRY_RUN, MARKED};
+use super::offline::{NOWHERE, THROUGH};
 use super::{files, flag, name, program, scratch, studio, vendor};
 use super::{BETWEEN_WORDS, CATALOGUE_DIR, DOWNLOADS, STUDIO_DIR, WRITTEN};
 
@@ -33,8 +34,7 @@ const RESIZED_RUN: &str = r#"stty cols 80 rows 24; (sleep 2; stty cols 64 rows 1
 const INSTALL: &str = "\r\r\r r\rq";
 /// Leave Home, which ends the program.
 pub(super) const LEAVE: &str = "q";
-/// What the terminal is sent when the screen is wiped to be drawn whole,
-/// and when the screen is left.
+/// What the terminal is sent when the screen is wiped, and when it is left.
 const WIPED: &str = "\u{1b}[2J";
 const LEFT_THE_SCREEN: &str = "\u{1b}[?1049l";
 const COOKED: &str = "icanon";
@@ -69,8 +69,8 @@ pub(super) fn asking(around: &Path) -> io::Result<(PathBuf, Vec<OsString>)> {
 }
 
 /// A shell line run in a terminal of its own, with these words as its
-/// arguments: asked of `script` as macOS takes it, or as Linux does.
-/// No page is ever opened in a browser of this machine.
+/// arguments: asked of `script` as macOS takes it, or as Linux does. No
+/// page is opened in a browser of this machine, and no site is reached.
 pub(super) fn in_terminal(line: &str, words: &[OsString]) -> Command {
     let ([quiet, nowhere], [shell, run]) = (NO_FILE, SHELL);
     let mut command = Command::new(TERMINAL);
@@ -88,7 +88,7 @@ pub(super) fn in_terminal(line: &str, words: &[OsString]) -> Command {
         command.args(["-qec", &whole, nowhere]);
     }
     command.stdin(Stdio::piped()).stdout(Stdio::piped());
-    command.env(BROWSER, NO_BROWSER);
+    command.env(BROWSER, NO_BROWSER).env(THROUGH, NOWHERE);
     command
 }
 

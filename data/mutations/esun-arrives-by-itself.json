@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "esun_arrives_with_no_page_opened",
+    "file": "crates/bamboozle-cli/src/chosen.rs",
+    "from": "CarriedCatalogue::whole(OPEN_DATA)",
+    "to": "CarriedCatalogue::of(OPEN_DATA)"
+  },
+  {
+    "fixture": "esun_arrives_from_its_own_file_where_there_is_one",
+    "file": "crates/bamboozle-cli/src/chosen.rs",
+    "from": "if standing && own.package(&Esun).is_ok_and(whole) {",
+    "to": "if standing && own.package(&Esun).is_ok_and(whole) && packages.is_file() {"
+  }
+]

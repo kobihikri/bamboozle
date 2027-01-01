@@ -16,7 +16,7 @@ fn seconds(moment: SystemTime) -> u64 {
 
 /// Each manufacturer whose list was retrieved, with when.
 fn lists(chosen: &Chosen) -> Vec<(String, u64)> {
-    let makers: &[&dyn Catalogue] = &[&chosen.polymaker, &chosen.esun];
+    let makers: &[&dyn Catalogue] = &[&chosen.polymaker, chosen.esun.as_ref()];
     let had = |maker: &&dyn Catalogue| {
         let when = chosen.arrivals.retrieved(*maker);
         when.map(|when| (maker.vendor().to_string(), seconds(when)))

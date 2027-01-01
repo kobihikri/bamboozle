@@ -6,11 +6,11 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use bamboozle_catalogue::{Bring, CarriedCatalogue, Carry, Esun};
-use bamboozle_catalogue::{Fetch, Keep, Polymaker, SiteCatalogue};
+use bamboozle_catalogue::{Fetch, Keep, OpenEsun, Polymaker, SiteCatalogue};
 use bamboozle_preset::{CatalogueSource, FolderCatalogue};
-use bamboozle_run::{Catalogue, PresetWriter, Recorder};
+use bamboozle_run::{Acquisition, Catalogue, Package, PresetWriter, Recorder};
 use bamboozle_studio::{studio_data_dir, AuditFile, DryRun, FolderWriter};
-use bamboozle_studio::{InstalledStudio, ListedStudio, HOME_VARIABLE, LINUX};
+use bamboozle_studio::{InstalledStudio, ListedStudio, StudioGenerics, HOME_VARIABLE, LINUX};
 
 use crate::arguments::{Arguments, CATALOGUE_DIR, DOWNLOADS, DRY_RUN, STUDIO_DIR};
 use crate::arrivals::Arrivals;
@@ -27,6 +27,9 @@ const PRESET_SITE: &str = "https://presets.polymaker.com";
 /// it was retrieved, in seconds since 1970.
 const CARRIED: &[u8] = include_bytes!("../../../data/polymaker/presets.zip");
 const RETRIEVED: &str = include_str!("../../../data/polymaker/retrieved.txt");
+/// The same of the second vendor's filaments, as open data has them.
+const OPEN_DATA: &[u8] = include_bytes!("../../../data/esun/esun_3d.zip");
+const GATHERED: &str = include_str!("../../../data/esun/retrieved.txt");
 /// How long a fetch may take, and how many bytes it may bring.
 const PATIENCE: Duration = Duration::from_secs(30);
 const LIMIT: u64 = 32 * 1024 * 1024;
@@ -39,7 +42,7 @@ const SAVED_TO: &str = "Downloads";
 pub struct Chosen {
     pub locator: InstalledStudio,
     pub polymaker: Polymaker,
-    pub esun: Esun,
+    pub esun: Box<dyn Catalogue>,
     pub arrivals: Arrivals,
     pub writer: Box<dyn PresetWriter>,
     pub recorder: AuditFile,
@@ -91,38 +94,60 @@ fn polymaker(folder: Option<&String>) -> Polymaker {
     Polymaker::reading(source)
 }
 
-/// The folder a browser saves to for the person running the command.
-fn saved_to() -> PathBuf {
+/// The folder a browser saves to for the person running the command, unless
+/// the arguments name another.
+fn downloads(asked: &Arguments) -> PathBuf {
     let home = HOMES.iter().find_map(|variable| set(variable));
-    PathBuf::from(home.unwrap_or_default()).join(SAVED_TO)
+    let saved_to = || PathBuf::from(home.unwrap_or_default()).join(SAVED_TO);
+    let given = asked.all(DOWNLOADS).pop().map(PathBuf::from);
+    given.unwrap_or_else(saved_to)
 }
 
-/// The fetch of a package, which is kept here; the list carried stands behind
-/// both.
-fn fetch(packages: &Path) -> Carry {
+/// The folder, beside this audit's, what arrived is kept in.
+fn packages(audit: &Path) -> PathBuf {
+    let users = audit.parent().and_then(Path::parent).unwrap_or(audit);
+    users.join(PACKAGES)
+}
+
+/// The fetch of a package, which is kept here; the copy carried, retrieved
+/// then, stands behind both.
+fn fetch(packages: &Path, (copy, retrieved): (CarriedCatalogue, &str)) -> Carry {
     let fetch = Box::new(Fetch::within(PATIENCE, LIMIT));
     let keep = Keep::of(fetch, packages.to_path_buf());
-    let since = RETRIEVED.trim().parse().map(Duration::from_secs);
+    let since = retrieved.trim().parse().map(Duration::from_secs);
     let when = UNIX_EPOCH + since.unwrap_or_default();
-    Carry::behind(Box::new(keep), (CarriedCatalogue::of(CARRIED), when))
+    Carry::behind(Box::new(keep), (copy, when))
 }
 
-/// The second vendor's package is brought from the downloads; the first
-/// vendor's is read from its folder when one is given, fetched otherwise.
-fn arrivals(asked: &Arguments, makers: (&str, &str), audit: &Path) -> Arrivals {
-    let (first, second) = makers;
-    let downloads = asked.all(DOWNLOADS).pop().map(PathBuf::from);
-    let downloads = downloads.unwrap_or_else(saved_to);
-    let folder = asked.all(CATALOGUE_DIR).pop().map(PathBuf::from);
-    let users = audit.parent().and_then(Path::parent).unwrap_or(audit);
-    let packages = users.join(PACKAGES);
+/// The second vendor and the way its package arrives: its own file where the
+/// person downloaded it, now or before; open data otherwise. Where no Studio
+/// stands no download is looked for.
+fn esun(
+    downloads: PathBuf,
+    (system, packages): (&Path, &Path),
+) -> (Box<dyn Catalogue>, Box<dyn Acquisition>) {
     let bring = Box::new(Bring::looking_in(downloads));
-    let keep = Keep::of(bring, packages.clone());
-    Arrivals {
-        brought: vec![(second.to_string(), keep)],
-        given: folder.map(|folder| (first.to_string(), Bring::looking_in(folder))),
-        fetch: fetch(&packages),
+    let own = Keep::of(bring, packages.to_path_buf());
+    let whole = |(package, _): (Package, u64)| Esun.offers(&package, &[]).is_ok();
+    let standing = system.is_dir();
+    if standing && own.package(&Esun).is_ok_and(whole) {
+        return (Box::new(Esun), Box::new(own));
     }
+    let open = OpenEsun::over(Box::new(StudioGenerics::under(system)));
+    let copy = (CarriedCatalogue::whole(OPEN_DATA), GATHERED);
+    (Box::new(open), Box::new(fetch(packages, copy)))
+}
+
+/// The second vendor's package arrives its own way; the first vendor's is
+/// read from its folder when one is given, fetched otherwise.
+fn arrivals(
+    folder: Option<&String>,
+    (first, own): (&str, (String, Box<dyn Acquisition>)),
+    packages: &Path,
+) -> Arrivals {
+    let given = folder.map(|folder| (first.to_string(), Bring::looking_in(PathBuf::from(folder))));
+    let fetch = fetch(packages, (CarriedCatalogue::of(CARRIED), RETRIEVED));
+    Arrivals { own, given, fetch }
 }
 
 /// The writer over Studio's folder, or its dry run.
@@ -140,10 +165,12 @@ pub fn chosen(asked: &Arguments) -> Chosen {
     let own = || studio_data_dir(env::consts::OS, &set).unwrap_or_default();
     let data = named.clone().unwrap_or_else(own);
     let folder = asked.all(CATALOGUE_DIR).pop();
-    let (polymaker, esun) = (polymaker(folder.as_ref()), Esun);
+    let polymaker = polymaker(folder.as_ref());
     let recorder = recorder(named.as_deref(), &data.join(NOTED));
-    let makers = (polymaker.vendor(), esun.vendor());
-    let arrivals = arrivals(asked, makers, &recorder.path());
+    let packages = packages(&recorder.path());
+    let (esun, way) = esun(downloads(asked), (&data.join(SHIPPED), &packages));
+    let own = (esun.vendor().to_string(), way);
+    let arrivals = arrivals(folder.as_ref(), (polymaker.vendor(), own), &packages);
     Chosen {
         locator: locator(named.as_deref()),
         arrivals,

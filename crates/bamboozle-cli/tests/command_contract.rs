@@ -42,9 +42,12 @@ fn name() -> &'static str {
     package.split(BETWEEN_WORDS).next().unwrap_or_default()
 }
 
-/// The built program, where cargo says it put it.
+/// The built program, where cargo says it put it, on a machine
+/// that reaches no site: no test contacts one.
 fn program() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_bamboozle"))
+    let mut command = Command::new(env!("CARGO_BIN_EXE_bamboozle"));
+    command.env(THROUGH, NOWHERE);
+    command
 }
 
 /// An empty folder for one case.
@@ -83,6 +86,7 @@ mod offline;
 #[path = "command_contract/vendors.rs"]
 mod vendors;
 use laid::{studio, vendor};
+use offline::{NOWHERE, THROUGH};
 
 type Held = (String, Vec<u8>);
 

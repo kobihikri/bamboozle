@@ -134,7 +134,7 @@ fn plainly(asked: &Arguments, chosen: &Chosen) -> Outcome {
 /// Runs on the strategies chosen, each call recorded under its name.
 fn ran(face: &dyn Face, (dry, acquisition): (bool, &dyn Acquisition), chosen: &Chosen) -> Outcome {
     let strategies = composed(dry);
-    let catalogues: &[&dyn Catalogue] = &[&chosen.polymaker, &chosen.esun];
+    let catalogues: &[&dyn Catalogue] = &[&chosen.polymaker, chosen.esun.as_ref()];
     let ports = Ports {
         strategies: &strategies,
         locator: &chosen.locator,
