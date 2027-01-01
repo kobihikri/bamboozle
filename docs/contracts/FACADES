@@ -24,7 +24,6 @@ bamboozle-catalogue facade Fetch
 bamboozle-catalogue facade Bring
 bamboozle-catalogue facade Keep
 bamboozle-catalogue facade Carry
-bamboozle-catalogue facade Awaited
 bamboozle-catalogue facade Esun
 bamboozle-catalogue facade OpenEsun
 bamboozle-preset facade packed
@@ -67,7 +66,6 @@ bamboozle-studio facade FolderWriter
 bamboozle-studio facade DryRun
 bamboozle-studio facade StudioGenerics
 bamboozle-studio facade AuditFile
-bamboozle-studio facade Browser
 bamboozle-tui facade Canvas
 bamboozle-studio facade StudioProcess
 bamboozle-studio facade SystemTool

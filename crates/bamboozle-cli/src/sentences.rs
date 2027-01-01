@@ -50,11 +50,6 @@ pub(crate) fn contacting(hosts: &[String]) -> String {
     format!("I will contact {}.", hosts.join(", "))
 }
 
-/// Which file is waited for, and where the person downloads it.
-pub(crate) fn awaiting(file: &str, page: &str) -> String {
-    format!("Download {file} from {page}, which opens in your browser. It is taken as soon as it arrives.")
-}
-
 /// One change of a plan.
 pub(crate) fn change(change: &Change) -> String {
     match change {

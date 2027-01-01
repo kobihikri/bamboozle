@@ -1,16 +1,9 @@
 //! How the guided face hears the person: one key at a time, those kept from
 //! the time of the work first.
 
-use bamboozle_run::Face;
-use bamboozle_tui::Page;
-
 use crate::face_guided::Guided;
 use crate::helping::help;
-use crate::keys::{HELP, KEYS, LEAVE};
-use crate::sentences;
-
-/// What the page of a wait calls the key that ends it.
-const STOPS: &str = "esc stop waiting";
+use crate::keys::{HELP, KEYS};
 
 impl Guided<'_> {
     /// Keeps this key for what is asked next.
@@ -52,25 +45,5 @@ impl Guided<'_> {
                 return place;
             }
         }
-    }
-
-    /// Shows that this file is waited for, the page it is had from and the
-    /// key that ends the wait.
-    pub fn awaiting(&self, file: &str, page: &str) {
-        let page = Page {
-            empty: sentences::awaiting(file, page),
-            keys: vec![STOPS.to_string()],
-            ..self.view.borrow().page.clone()
-        };
-        self.turned(&page);
-    }
-
-    /// Whether the person still waits: Esc ends the wait, and so does the
-    /// key to leave, which what is asked next hears too.
-    pub fn waits(&self) -> bool {
-        let stopped = self.stopped();
-        let leave = KEYS.split_whitespace().nth(LEAVE);
-        let leaves = |key: &String| Some(key.as_str()) == leave;
-        !stopped && !self.later.borrow().iter().any(leaves)
     }
 }

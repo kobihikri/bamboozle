@@ -2,15 +2,13 @@
 //! called.
 
 use std::cell::RefCell;
-use std::env;
 use std::io::{self, Write};
 use std::process::ExitCode;
 use std::time::Instant;
 
-use bamboozle_catalogue::Awaited;
 use bamboozle_cli::{Guided, Plain};
 use bamboozle_run::{run, Acquisition, Catalogue, Clock, Face, Outcome, Ports, Task};
-use bamboozle_studio::{Browser, DryRun};
+use bamboozle_studio::DryRun;
 use bamboozle_tui::{Manner, Marks, View};
 
 use crate::arguments::{help, Arguments, DRY_RUN, HELP};
@@ -89,27 +87,16 @@ fn on_screen(asked: &Arguments, screen: &Screen) -> Outcome {
     let face = Guided::new(&show, &key).hearing(&now).knowing(&known);
     let face = face.shown_as(manner(asked));
     loop {
-        let outcome = awaiting(&face, (screen, dry), &strategies.borrow());
+        let outcome = {
+            let chosen = strategies.borrow();
+            ran(&face, (dry, &chosen.arrivals), &chosen)
+        };
         face.result(&outcome);
         if !face.went_back() {
             return outcome;
         }
         strategies.replace(chosen(asked));
     }
-}
-
-/// Runs on the guided screen, where a file only the person can download is
-/// waited for with its page open in their browser. A page nothing opened is
-/// named on the screen all the same.
-fn awaiting(face: &Guided, (screen, dry): (&Screen, bool), chosen: &Chosen) -> Outcome {
-    let browser = Browser::on(env::consts::OS, set("BROWSER"));
-    let open = |page: &str| {
-        let _opened = browser.open(page);
-        face.awaiting(chosen.esun.package_name(), page);
-    };
-    let go_on = || screen.pause() && face.waits();
-    let arrivals = Awaited::over(&chosen.arrivals, &open, &go_on);
-    ran(face, (dry, &arrivals), chosen)
 }
 
 /// Composes the plain face, runs, shows the result, and answers how it

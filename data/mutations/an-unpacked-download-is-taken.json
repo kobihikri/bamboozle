@@ -10,11 +10,5 @@
     "file": "crates/bamboozle-catalogue/src/opened.rs",
     "from": "after.iter().all(number)",
     "to": "after.iter().all(|word| number(word) || !word.is_empty())"
-  },
-  {
-    "fixture": "a_missing_download_is_awaited_and_taken_when_it_is_whole",
-    "file": "crates/bamboozle-catalogue/src/awaited.rs",
-    "from": "found.is_some() && found == before",
-    "to": "found.is_some() || found == before"
   }
 ]
