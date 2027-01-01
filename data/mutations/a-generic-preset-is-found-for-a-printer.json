@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_generic_preset_is_found_for_the_printer_and_its_nozzle",
+    "file": "crates/bamboozle-run/src/port_generics.rs",
+    "from": "printers.iter().any(|listed| listed == printer)",
+    "to": "!printers.is_empty() && !printer.is_empty()"
+  },
+  {
+    "fixture": "a_generic_preset_is_found_under_a_shorter_name_or_not_at_all",
+    "file": "crates/bamboozle-run/src/port_generics.rs",
+    "from": "(usize::MIN..words.len()).rev()",
+    "to": "(usize::MIN..words.len()).rev().take(usize::from(true))"
+  }
+]
