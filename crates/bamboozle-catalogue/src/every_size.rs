@@ -3,12 +3,12 @@
 //! others its nearest preset is fitted to the generic one Studio ships for
 //! the size. For each offer, one pass over the printer's sizes.
 
-use bamboozle_preset::{preset_from_json, preset_to_json, Preset as Stored};
+use bamboozle_preset::{preset_to_json, Preset as Stored};
 use bamboozle_preset::{INHERITS_KEY, PRINTERS_KEY};
 use bamboozle_run::{Answer, Catalogue};
 use bamboozle_run::{Generics, Licence, Offer, Package, Preset, Printer, Refusal};
 
-use crate::preset_form::{made, refusal, sized};
+use crate::preset_form::{made, read, refusal, sized};
 
 /// Two words: what a generic preset's name begins with, before the family,
 /// and how fast plastic may flow, what a fine nozzle allows far less of.
@@ -69,8 +69,7 @@ fn without(stored: &Stored, left: &str) -> Stored {
 /// The file of a preset without one setting, standing on this parent and for
 /// this printer alone.
 fn refitted(near: &Preset, left: &str, (parent, at): (&str, &str)) -> Result<String, Refusal> {
-    let stored = preset_from_json(near.body.as_bytes());
-    let stored = stored.map_err(|cause| refusal(cause.to_string()))?;
+    let stored = read(&near.name, near.body.as_bytes())?;
     let fitted = without(&stored, left).with(PRINTERS_KEY, vec![at.to_string()]);
     Ok(preset_to_json(&fitted.with_text(INHERITS_KEY, parent)))
 }
@@ -126,14 +125,14 @@ impl EverySize {
     fn fitted(&self, package: &Package, wanted: (&Offer, &str)) -> Answer<Preset> {
         let (offer, size) = wanted;
         let at = sized(&(offer.printer.clone(), size.to_string()));
-        let (near, read) = self
+        let (near, bytes) = self
             .vendor
             .preset(package, (offer, &nearest(offer, size)))?;
         let parent = self.standing((offer, &near.inherits), &at)?;
         let left = WORDS.split(' ').next_back().filter(|_| finer(offer, size));
         let fitted = refitted(&near, left.unwrap_or_default(), (&parent, &at))?;
         let made = made((&self.named(wanted), &at), fitted.as_bytes());
-        made.map(|made| (made, read))
+        made.map(|made| (made, bytes))
     }
 }
 

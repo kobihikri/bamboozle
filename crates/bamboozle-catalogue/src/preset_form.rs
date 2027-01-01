@@ -77,20 +77,22 @@ fn listing(preset: Stored, printer: &str) -> Stored {
     preset.with(PRINTERS_KEY, listed)
 }
 
+/// The preset a file holds, or the refusal naming it.
+pub(crate) fn read(name: &str, stored: &[u8]) -> Result<Stored, Refusal> {
+    preset_from_json(stored).map_err(|cause| refusal(format!("{name}: {cause}")))
+}
+
 /// A stored preset under the name it is installed by, for the printer
 /// asked, inheriting what the file inherits.
 pub(crate) fn made(named: (&str, &str), stored: &[u8]) -> Result<Preset, Refusal> {
     let (name, printer) = named;
-    let whole = preset_from_json(stored).map(|preset| {
+    read(name, stored).map(|preset| {
         let inherits = preset.text(INHERITS_KEY).unwrap_or_default().to_string();
         let fitted = listing(preset, printer).with_text(NAME_KEY, name);
-        (inherits, preset_to_json(&fitted))
-    });
-    let kept = whole.map_err(|cause| refusal(format!("{name}: {cause}")));
-    let name = name.to_string();
-    kept.map(|(inherits, body)| Preset {
-        name,
-        inherits,
-        body,
+        Preset {
+            name: name.to_string(),
+            inherits,
+            body: preset_to_json(&fitted),
+        }
     })
 }
