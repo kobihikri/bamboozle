@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "an_adapted_size_says_so",
+    "file": "crates/bamboozle-cli/src/shelved.rs",
+    "from": "filter(|adapted| *adapted == nozzle)",
+    "to": "filter(|adapted| *adapted != nozzle)"
+  },
+  {
+    "fixture": "an_adapted_size_is_not_spoken_of_where_all_were_published",
+    "file": "crates/bamboozle-cli/src/shelf.rs",
+    "from": "(!sizes.is_empty()).then(",
+    "to": "true.then("
+  }
+]

@@ -24,6 +24,7 @@ pub(crate) fn read(name: &str) -> Offer {
         printer: printer.to_string(),
         material: material.trim_end().to_string(),
         family: printer.to_string(),
+        adapted: Vec::new(),
         nozzles: vec![size.to_string()],
     }
 }

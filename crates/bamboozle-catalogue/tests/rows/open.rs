@@ -27,7 +27,7 @@ eSUN 3D Torn (OFD).json=
 eSUN 3D ABS+ (OFD).json=Generic ABS @System";
 
 /// The generic presets of that Studio.
-struct Shipped(Vec<(String, Vec<String>)>);
+pub struct Shipped(pub Vec<(String, Vec<String>)>);
 
 impl Generics for Shipped {
     fn held(&self) -> &[(String, Vec<String>)] {

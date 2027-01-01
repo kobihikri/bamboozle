@@ -107,6 +107,7 @@ fn offers() -> Vec<Offer> {
         printer: "Face Suite Printer".to_string(),
         material: material.to_string(),
         family: "Face suite family".to_string(),
+        adapted: Vec::new(),
         nozzles: vec![NOZZLE.to_string()],
     };
     vec![offer(WANTED), offer("Gloss")]

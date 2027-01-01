@@ -1,22 +1,32 @@
 //! A manufacturer's filaments as a page, and one filament's nozzle sizes as
 //! the page below it.
 
+use std::iter;
+
 use bamboozle_run::{Mark, Offer};
 use bamboozle_tui::{Item, Page};
 
 use crate::choice::Choice;
 use crate::face_guided::Guided;
+use crate::headed::headed;
 use crate::keys::named;
-use crate::rooms::{BETWEEN, NOZZLES, SIZE};
+use crate::rooms::{BETWEEN, SIZE};
+use crate::shelved::{size, Shelved};
 
+const ONE: usize = 1;
 const INSTALLED: &str = "installed";
 const NOT_INSTALLED: &str = "not installed";
 /// The mark of a size, by whether it is ticked.
 const TICKS: [Mark; 2] = [Mark::Unticked, Mark::Ticked];
-/// What each line of the details names, besides the nozzle sizes.
+/// What each line of the details names.
 const PRINTER: &str = "Made for";
 const STATUS: &str = "Now";
 const MISSING: &str = "Missing";
+/// What is said of sizes the manufacturer did not publish: on a row, and
+/// before and after the sizes in the details.
+const ADAPTED: &str = "adapted";
+const NOT_PUBLISHED: &str = "Adapted";
+const WHO: &str = "bamboozle adapted these from the manufacturer's nearest size";
 /// The keys of the filaments and of the sizes, each where it does something.
 const KEYS: &str = "space select|enter review|right sizes|/ find|arrows move|esc back|q quit";
 /// What stands in place of the filaments when none shows: while adding,
@@ -26,16 +36,14 @@ const NONE_INSTALLED: &str = "Nothing is installed yet. Import filaments, then r
 const NO_MATCH: &str = "No filament has these letters in its name.";
 
 /// The page where the person is: the filaments listed, or one's sizes.
-pub(crate) fn page(face: &Guided, offers: &[Offer], at: (&Choice, &[usize])) -> Page {
+pub(crate) fn page(face: &Guided, shelf: &[Shelved], at: (&Choice, &[usize])) -> Page {
     let (choice, listed) = at;
-    let under = offers
-        .get(choice.at)
-        .filter(|_| listed.contains(&choice.at));
+    let under = shelf.get(choice.at).filter(|_| listed.contains(&choice.at));
     let missing = face.view.borrow().failed.clone();
     let missing = missing
         .into_iter()
         .map(|(_, why)| (MISSING.to_string(), why));
-    let told = under.into_iter().flat_map(|offer| told(offer, choice));
+    let told = under.into_iter().flat_map(|one| told(one, choice));
     let page = Page {
         path: face.stood.borrow().trail.clone(),
         details: told.chain(missing).collect(),
@@ -44,56 +52,50 @@ pub(crate) fn page(face: &Guided, offers: &[Offer], at: (&Choice, &[usize])) -> 
         ..Page::default()
     };
     match (under, choice.size) {
-        (Some(offer), Some(size)) => sizes(page, offer, (choice, size)),
-        _ => filaments(page, offers, at),
+        (Some(one), Some(size)) => sizes(page, one, (choice, size)),
+        _ => filaments(page, shelf, at),
     }
 }
 
 /// The filaments listed, each family above its own.
-fn filaments(page: Page, offers: &[Offer], (choice, listed): (&Choice, &[usize])) -> Page {
-    let mut rows: Vec<(Option<usize>, Item)> = Vec::new();
-    let mut family = None;
-    for place in listed {
-        let offer = &offers[*place];
-        if family.replace(&offer.family) != Some(&offer.family) {
-            rows.push((None, heading(&offer.family)));
-        }
+fn filaments(page: Page, shelf: &[Shelved], (choice, listed): (&Choice, &[usize])) -> Page {
+    let row = |place: &usize| {
+        let one = &shelf[*place];
         let marks = (choice.mark(*place), choice.holds(*place));
-        let row = row(offer.material.clone(), marks);
-        rows.push((Some(*place), noted(row, offer, (choice, *place))));
-    }
-    let cursor = rows.iter().position(|(place, _)| *place == Some(choice.at));
+        let row = row(one.material.clone(), marks);
+        (one.family.as_str(), noted(row, one, (choice, *place)))
+    };
+    let at = listed.iter().position(|place| *place == choice.at);
+    let (items, cursor) = headed(listed.iter().map(row), at.unwrap_or_default());
     let none = [NONE, NONE_INSTALLED][usize::from(choice.removing)];
     let empty = choice.find.as_ref().map_or(none, |_| NO_MATCH);
     Page {
-        items: rows.into_iter().map(|(_, item)| item).collect(),
-        cursor: cursor.unwrap_or_default(),
+        items,
+        cursor,
         empty: empty.to_string(),
         ..page
     }
 }
 
-/// The nozzle sizes of one filament.
-fn sizes(page: Page, offer: &Offer, (choice, cursor): (&Choice, usize)) -> Page {
+/// The nozzle sizes of one filament, each printer above its own where there
+/// are several.
+fn sizes(page: Page, one: &Shelved, (choice, at): (&Choice, usize)) -> Page {
     let marks = choice.ticked[choice.at].iter().zip(&choice.held[choice.at]);
-    let sizes = offer.nozzles.iter().zip(marks);
-    let items =
-        sizes.map(|(size, (ticked, held))| row(sized(size), (TICKS[usize::from(*ticked)], *held)));
+    let several = one.printers().len() > ONE;
+    let rows = one.slots.iter().zip(marks);
+    let rows = rows.map(|((_, offer), (ticked, held))| {
+        let marks = (TICKS[usize::from(*ticked)], *held);
+        let above = ["", offer.printer.as_str()][usize::from(several)];
+        (above, told_of(row(sized(size(offer)), marks), offer))
+    });
+    let (items, cursor) = headed(rows, at);
     let mut path = page.path;
-    path.push(offer.material.clone());
+    path.push(one.material.clone());
     Page {
         path,
-        items: items.collect(),
+        items,
         cursor,
         ..page
-    }
-}
-
-fn heading(family: &str) -> Item {
-    Item {
-        name: family.to_string(),
-        heading: true,
-        ..Item::default()
     }
 }
 
@@ -109,15 +111,24 @@ fn row(name: String, (mark, held): (Mark, bool)) -> Item {
 
 /// A row says which nozzle sizes the person ticked; while removing, which one
 /// it is of.
-fn noted(row: Item, offer: &Offer, (choice, place): (&Choice, usize)) -> Item {
+fn noted(row: Item, one: &Shelved, (choice, place): (&Choice, usize)) -> Item {
     let (held, ticked) = (&choice.held[place], &choice.ticked[place]);
-    let sizes = offer.nozzles.iter().zip(ticked);
-    let sizes = sizes.filter(|(_, ticked)| choice.removing || **ticked);
-    let sizes: Vec<&str> = sizes.map(|(size, _)| size.as_str()).collect();
+    let sizes = one.sizes(|slot| choice.removing || ticked[slot]);
     let says = choice.removing || held != ticked;
-    let note = says.then(|| sized(&sizes.join(BETWEEN)));
+    let note = says.then(|| sized(&sizes));
     Item {
         note: note.unwrap_or(row.note),
+        ..row
+    }
+}
+
+/// A size's row says whether it was adapted, besides what it says already.
+fn told_of(row: Item, offer: &Offer) -> Item {
+    let adapted = (!offer.adapted.is_empty()).then(|| ADAPTED.to_string());
+    let says = adapted.into_iter().chain(Some(row.note));
+    let says: Vec<String> = says.filter(|one| !one.is_empty()).collect();
+    Item {
+        note: says.join(BETWEEN),
         ..row
     }
 }
@@ -127,16 +138,18 @@ fn sized(size: &str) -> String {
 }
 
 /// What the details say of the filament under the cursor.
-fn told(offer: &Offer, choice: &Choice) -> Vec<(String, String)> {
+fn told(one: &Shelved, choice: &Choice) -> Vec<(String, String)> {
     let held = usize::from(choice.removing || choice.holds(choice.at));
-    let lines = [
-        ("", offer.material.clone()),
-        (PRINTER, offer.printer.clone()),
-        (NOZZLES, sized(&offer.nozzles.join(BETWEEN))),
-        (STATUS, [NOT_INSTALLED, INSTALLED][held].to_string()),
-    ];
-    let line = |(name, what): (&str, String)| (name.to_string(), what);
-    lines.map(line).to_vec()
+    let printers = one.printers().into_iter().map(|printer| {
+        let sizes = one.sizes(|slot| one.slots[slot].1.printer == printer);
+        (PRINTER, format!("{printer}: {}", sized(&sizes)))
+    });
+    let named = iter::once(("", one.material.clone()));
+    let stands = iter::once((STATUS, [NOT_INSTALLED, INSTALLED][held].to_string()));
+    let sizes = one.sizes(|slot| !one.slots[slot].1.adapted.is_empty());
+    let adapted = (!sizes.is_empty()).then(|| (NOT_PUBLISHED, format!("{}: {WHO}", sized(&sizes))));
+    let lines = named.chain(printers).chain(stands).chain(adapted);
+    lines.map(|(name, what)| (name.to_string(), what)).collect()
 }
 
 /// What is looked for, or how many are selected.

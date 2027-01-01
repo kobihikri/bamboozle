@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "each_nozzle_size_is_offered_and_installed",
+    "file": "crates/bamboozle-cli/src/chosen.rs",
+    "from": "every_size(Box::new(polymaker(folder.as_ref())), &system)",
+    "to": "Box::new(polymaker(folder.as_ref()))"
+  },
+  {
+    "fixture": "each_nozzle_size_is_offered_and_installed",
+    "file": "crates/bamboozle-cli/src/chosen.rs",
+    "from": "        esun: every_size(esun, &system),",
+    "to": "        esun,"
+  },
+  {
+    "fixture": "each_nozzle_size_left_open_is_one_the_vendor_published",
+    "file": "crates/bamboozle-cli/src/choosing.rs",
+    "from": "offer.published().next().map(String::from)",
+    "to": "offer.nozzles.first().cloned()"
+  }
+]

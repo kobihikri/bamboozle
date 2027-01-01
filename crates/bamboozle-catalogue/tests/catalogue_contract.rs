@@ -11,6 +11,8 @@ mod families;
 #[path = "catalogue_contract/open.rs"]
 mod open;
 mod rows;
+#[path = "catalogue_contract/sizes.rs"]
+mod sizes;
 use rows::{rows, Row};
 
 /// A printer no vendor serves, and packages no vendor publishes.

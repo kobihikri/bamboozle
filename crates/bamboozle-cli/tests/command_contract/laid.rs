@@ -28,15 +28,21 @@ fn copied(from: &Path, to: &Path) -> io::Result<()> {
     entries.try_for_each(placed)
 }
 
-/// A Studio folder with the one machine set up.
+/// A Studio folder with the one machine set up at one size.
 pub fn studio(around: &Path) -> io::Result<PathBuf> {
+    let size = SIZE.split_whitespace().next().unwrap_or_default();
+    sized(around, size)
+}
+
+/// A Studio folder with the one machine set up at these sizes.
+pub(super) fn sized(around: &Path, sizes: &str) -> io::Result<PathBuf> {
     let (studio, (_, machine)) = (around.join("studio-folder"), named());
     let library = STUDIO_PROFILES
         .rsplit(BETWEEN_WORDS)
         .next()
         .unwrap_or_default();
     copied(&kept(STUDIO_PROFILES), &studio.join(library))?;
-    let machines = format!(r#"{{"models":[{{"model":"{machine}","nozzle_diameter":"0.4"}}]}}"#);
+    let machines = format!(r#"{{"models":[{{"model":"{machine}","nozzle_diameter":"{sizes}"}}]}}"#);
     fs::write(studio.join("BambuStudio.conf"), machines)?;
     Ok(studio)
 }

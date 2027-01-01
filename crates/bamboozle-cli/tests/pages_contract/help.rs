@@ -23,6 +23,7 @@ const MATERIAL: &str = "Help Suite What?";
 fn offers() -> Vec<Offer> {
     let offer = Offer {
         material: MATERIAL.to_string(),
+        adapted: Vec::new(),
         nozzles: vec![NAMED.to_string()],
         printer: String::new(),
         family: String::new(),

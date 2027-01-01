@@ -16,7 +16,7 @@ fn seconds(moment: SystemTime) -> u64 {
 
 /// Every manufacturer.
 fn makers(chosen: &Chosen) -> Vec<&dyn Catalogue> {
-    vec![&chosen.polymaker, chosen.esun.as_ref()]
+    vec![chosen.polymaker.as_ref(), chosen.esun.as_ref()]
 }
 
 /// Each manufacturer whose files somebody else published, with who did.

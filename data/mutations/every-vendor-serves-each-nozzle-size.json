@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "each_size_of_the_printer_is_offered_whoever_the_vendor",
+    "file": "crates/bamboozle-catalogue/src/every_size.rs",
+    "from": "offer.nozzles.contains(size) || adapted.contains(size)",
+    "to": "offer.nozzles.contains(size)"
+  },
+  {
+    "fixture": "a_filled_filament_is_not_offered_at_a_finer_size",
+    "file": "crates/bamboozle-catalogue/src/every_size.rs",
+    "from": "finer(offer, size) && filled(&offer.material)",
+    "to": "filled(&offer.printer)"
+  },
+  {
+    "fixture": "an_adapted_preset_keeps_the_vendors_values_on_the_generic_of_its_size",
+    "file": "crates/bamboozle-catalogue/src/every_size.rs",
+    "from": ".filter(|_| finer(offer, size));",
+    "to": ".filter(|_| finer(offer, \"9\"));"
+  },
+  {
+    "fixture": "a_published_size_is_made_as_the_vendor_makes_it",
+    "file": "crates/bamboozle-catalogue/src/every_size.rs",
+    "from": "false => self.vendor.preset(package, wanted)",
+    "to": "false => self.fitted(package, wanted)"
+  }
+]

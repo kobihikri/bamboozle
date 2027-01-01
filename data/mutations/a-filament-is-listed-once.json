@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_filament_for_several_printers_is_listed_once",
+    "file": "crates/bamboozle-cli/src/choosing.rs",
+    "from": "let shelf = shelved(offers, false);",
+    "to": "let shelf = shelved(offers, true);"
+  },
+  {
+    "fixture": "a_filament_for_several_printers_names_them_only_where_there_are_several",
+    "file": "crates/bamboozle-cli/src/shelf.rs",
+    "from": "one.printers().len() > ONE",
+    "to": "one.printers().len() >= ONE"
+  }
+]

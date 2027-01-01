@@ -29,6 +29,7 @@ pub(crate) fn two_offers() -> Script {
         printer: "Stand-in Printer".to_string(),
         material: material.to_string(),
         family: "Stand-in family".to_string(),
+        adapted: Vec::new(),
         nozzles: vec![USUAL_NOZZLE.to_string()],
     };
     Script {

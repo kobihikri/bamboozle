@@ -25,6 +25,7 @@ fn two_offers() -> (Script, Vec<String>) {
         printer: "Stand-in Machine".to_string(),
         material: material.to_string(),
         family: "Stand-in kind".to_string(),
+        adapted: Vec::new(),
         nozzles: vec![WIDE_NOZZLE.to_string()],
     };
     let offers = vec![offer("Tough"), offer("Clear")];

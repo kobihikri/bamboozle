@@ -9,6 +9,7 @@ use crate::face_guided::Guided;
 use crate::installed::{by_printer, read};
 use crate::keys::{BACK, DOWN, FIND, GO_AHEAD, IN, LEAVE, TICK, UP};
 use crate::shelf::page;
+use crate::shelved::{shelved, size, Shelved};
 
 /// The keys that mean something while nothing is typed.
 const HEARD: [usize; 8] = [IN, GO_AHEAD, LEAVE, TICK, DOWN, UP, FIND, BACK];
@@ -20,29 +21,30 @@ pub(crate) fn choose(face: &Guided, offers: &[Offer], installed: &[String]) -> C
     if face.removing.get() {
         let names = by_printer(installed);
         let here: Vec<Offer> = names.iter().map(|name| read(name)).collect();
-        let (key, choice) = selecting(face, &here, &names);
+        let (key, choice) = selecting(face, &shelved(&here, true), &names);
         ended(key, || Chosen::Gone(ticked(&names, &choice.settled())))
     } else {
-        let (key, choice) = selecting(face, offers, installed);
+        let shelf = shelved(offers, false);
+        let (key, choice) = selecting(face, &shelf, installed);
         ended(key, || {
-            Chosen::Ticks(ticks(offers, &choice.settled().ticked))
+            Chosen::Ticks(ticks(&shelf, &choice.settled().ticked))
         })
     }
 }
 
 /// Shows these, moves and selects by the person's keys, and answers the key
 /// that ended it with what was selected by then.
-fn selecting(face: &Guided, offers: &[Offer], installed: &[String]) -> (usize, Choice) {
-    let there = offers.iter().map(|offer| sizes_held(offer, installed));
+fn selecting(face: &Guided, shelf: &[Shelved], installed: &[String]) -> (usize, Choice) {
+    let there = shelf.iter().map(|one| one.held(installed));
     let begun = || Choice::over(there.collect(), face.removing.get());
     let mut choice = face.kept.take().unwrap_or_else(begun);
     let known = (face.known)();
     let since = dated(&known, face.stood.borrow().trail.last());
     let key = loop {
-        let mut page = page(face, offers, (&choice, &listed(offers, &choice)));
+        let mut page = page(face, shelf, (&choice, &listed(shelf, &choice)));
         page.details.extend(since.clone());
         shown(face, (State::Choosing, page), &known);
-        if let Some(key) = answered(face, &mut choice, offers) {
+        if let Some(key) = answered(face, &mut choice, shelf) {
             break key;
         }
     };
@@ -60,21 +62,21 @@ fn ticked(names: &[String], choice: &Choice) -> Vec<String> {
 
 /// Hears one key and acts on it: a letter of a find, or a step; the keys that
 /// move do so while typing too. Answers the key when it ends the choice.
-fn answered(face: &Guided, choice: &mut Choice, offers: &[Offer]) -> Option<usize> {
+fn answered(face: &Guided, choice: &mut Choice, shelf: &[Shelved]) -> Option<usize> {
     let (place, letter) = heard(face, choice.typing());
     let moves = [UP, DOWN].map(Some).contains(&place);
     if choice.typing() && !moves {
-        spelled(choice, (place, &letter), offers);
+        spelled(choice, (place, &letter), shelf);
         return None;
     }
-    acted(choice, place?, offers)
+    acted(choice, place?, shelf)
 }
 
 /// Takes one key of what is looked for: while it is typed, the cursor is on
 /// the first that matches.
-fn spelled(choice: &mut Choice, (place, letter): (Option<usize>, &str), offers: &[Offer]) {
+fn spelled(choice: &mut Choice, (place, letter): (Option<usize>, &str), shelf: &[Shelved]) {
     choice.typed(place, letter);
-    let found = listed(offers, choice).first().copied();
+    let found = listed(shelf, choice).first().copied();
     let found = found.filter(|_| choice.typing());
     choice.at = found.unwrap_or(choice.at);
 }
@@ -102,9 +104,9 @@ fn ended(key: usize, selected: impl FnOnce() -> Chosen) -> Chosen {
 /// Acts on a key pressed while nothing is typed, and answers the key when it
 /// ends the choice: reviewing, leaving, or going back from the filaments
 /// with no find to drop.
-fn acted(choice: &mut Choice, key: usize, offers: &[Offer]) -> Option<usize> {
+fn acted(choice: &mut Choice, key: usize, shelf: &[Shelved]) -> Option<usize> {
     let inside = choice.inside();
-    let listed = listed(offers, choice);
+    let listed = listed(shelf, choice);
     choice.acted(key, &listed);
     let ends = match key {
         GO_AHEAD => choice.meant(listed.contains(&choice.at)),
@@ -114,18 +116,18 @@ fn acted(choice: &mut Choice, key: usize, offers: &[Offer]) -> Option<usize> {
     ends.then_some(key)
 }
 
-/// The offers that show: all of them, or those whose material holds what is
+/// The filaments that show: all of them, or those whose material holds what is
 /// looked for, whatever its case; those of one family together, the families
 /// in the order they are first offered.
-fn listed(offers: &[Offer], choice: &Choice) -> Vec<usize> {
+fn listed(shelf: &[Shelved], choice: &Choice) -> Vec<usize> {
     let typed = choice.find.clone().unwrap_or_default().to_lowercase();
-    let matches = |offer: &Offer| offer.material.to_lowercase().contains(&typed);
-    let places = offers.iter().enumerate();
-    let matching = places.filter(|(_, offer)| matches(offer));
+    let matches = |one: &Shelved| one.material.to_lowercase().contains(&typed);
+    let places = shelf.iter().enumerate();
+    let matching = places.filter(|(_, one)| matches(one));
     let mut listed: Vec<usize> = matching.map(|(place, _)| place).collect();
     let family = |place: &usize| {
-        let kin = |offer: &Offer| offer.family == offers[*place].family;
-        offers.iter().position(kin)
+        let kin = |one: &Shelved| one.family == shelf[*place].family;
+        shelf.iter().position(kin)
     };
     listed.sort_by_cached_key(family);
     listed
@@ -144,23 +146,22 @@ pub(crate) fn held(offer: &Offer, installed: &[String]) -> Option<String> {
     held.next().map(|(size, _)| size.clone())
 }
 
-/// The tick of an offer at this nozzle size, or at the first it comes in.
+/// The tick of an offer at this nozzle size, or at the first its
+/// vendor published.
 pub(crate) fn tick(place: usize, offer: &Offer, size: Option<String>) -> Tick {
-    let nozzle = size.or(offer.nozzles.first().cloned());
+    let nozzle = size.or_else(|| offer.published().next().map(String::from));
     Tick {
         offer: place,
         nozzle: nozzle.unwrap_or_default(),
     }
 }
 
-/// One tick for each nozzle size wanted of each offer.
-fn ticks(offers: &[Offer], wanted: &[Vec<bool>]) -> Vec<Tick> {
-    let places = offers.iter().zip(wanted).enumerate();
-    let of = |(place, (offer, wanted)): (usize, (&Offer, &Vec<bool>))| {
-        let sizes = offer.nozzles.iter().zip(wanted);
-        let sizes = sizes.filter(|(_, wanted)| **wanted);
-        let ticks = sizes.map(|(size, _)| tick(place, offer, Some(size.clone())));
-        ticks.collect::<Vec<Tick>>()
-    };
-    places.flat_map(of).collect()
+/// One tick for each nozzle size wanted of each filament.
+fn ticks(shelf: &[Shelved], wanted: &[Vec<bool>]) -> Vec<Tick> {
+    let slots = shelf.iter().flat_map(|one| &one.slots);
+    let slots = slots.zip(wanted.iter().flatten());
+    let wanted = slots.filter(|(_, wanted)| **wanted);
+    let ticks =
+        wanted.map(|((place, offer), _)| tick(*place, offer, Some(size(offer).to_string())));
+    ticks.collect()
 }

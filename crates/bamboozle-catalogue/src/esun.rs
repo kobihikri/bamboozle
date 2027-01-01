@@ -39,6 +39,7 @@ fn note(offers: &mut Vec<Offer>, kept: &Kept, printer: &Printer) {
         printer: printer.name.clone(),
         material: kept.material.clone(),
         family: family(&kept.material),
+        adapted: Vec::new(),
         nozzles: sizes(kept, printer),
     };
     let wanted = !held && !fresh.nozzles.is_empty();

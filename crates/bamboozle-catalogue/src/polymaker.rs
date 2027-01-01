@@ -70,6 +70,7 @@ fn note(offers: &mut Vec<Offer>, material: &str, at: &(String, String)) {
         printer: printer.clone(),
         material: material.to_string(),
         family: family(material),
+        adapted: Vec::new(),
         nozzles: Vec::new(),
     };
     let held = offers.iter().any(is);

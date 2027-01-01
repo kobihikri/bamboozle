@@ -53,6 +53,7 @@ pub(super) fn offers() -> Vec<Offer> {
         printer: MACHINE.to_string(),
         material: material.to_string(),
         family: family.to_string(),
+        adapted: Vec::new(),
         nozzles: [NARROW, WIDE].map(String::from).to_vec(),
     };
     SHELF.map(offer).to_vec()

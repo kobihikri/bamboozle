@@ -83,6 +83,8 @@ mod exits;
 mod laid;
 #[path = "command_contract/offline.rs"]
 mod offline;
+#[path = "command_contract/sizes.rs"]
+mod sizes;
 #[path = "command_contract/vendors.rs"]
 mod vendors;
 use laid::{studio, vendor};

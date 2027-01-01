@@ -5,7 +5,7 @@ use std::env;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use bamboozle_catalogue::{Bring, CarriedCatalogue, Carry, Esun};
+use bamboozle_catalogue::{Bring, CarriedCatalogue, Carry, Esun, EverySize};
 use bamboozle_catalogue::{Fetch, Keep, OpenEsun, Polymaker, SiteCatalogue};
 use bamboozle_preset::{CatalogueSource, FolderCatalogue};
 use bamboozle_run::{Acquisition, Catalogue, Package, PresetWriter, Recorder};
@@ -41,7 +41,7 @@ const SAVED_TO: &str = "Downloads";
 /// Every strategy of one run.
 pub struct Chosen {
     pub locator: InstalledStudio,
-    pub polymaker: Polymaker,
+    pub polymaker: Box<dyn Catalogue>,
     pub esun: Box<dyn Catalogue>,
     pub arrivals: Arrivals,
     pub writer: Box<dyn PresetWriter>,
@@ -79,6 +79,12 @@ fn recorder(named: Option<&Path>, noted: &Path) -> AuditFile {
         None => AuditFile::on(env::consts::OS, &set, begun),
     };
     audit.noting(noted)
+}
+
+/// A vendor at every nozzle size this Studio ships a generic preset for.
+fn every_size(vendor: Box<dyn Catalogue>, system: &Path) -> Box<dyn Catalogue> {
+    let generics = Box::new(StudioGenerics::under(system));
+    Box::new(EverySize::of(vendor, generics))
 }
 
 /// The first vendor, its files read from the folder named or from its site,
@@ -165,17 +171,18 @@ pub fn chosen(asked: &Arguments) -> Chosen {
     let own = || studio_data_dir(env::consts::OS, &set).unwrap_or_default();
     let data = named.clone().unwrap_or_else(own);
     let folder = asked.all(CATALOGUE_DIR).pop();
-    let polymaker = polymaker(folder.as_ref());
+    let system = data.join(SHIPPED);
+    let polymaker = every_size(Box::new(polymaker(folder.as_ref())), &system);
     let recorder = recorder(named.as_deref(), &data.join(NOTED));
     let packages = packages(&recorder.path());
-    let (esun, way) = esun(downloads(asked), (&data.join(SHIPPED), &packages));
+    let (esun, way) = esun(downloads(asked), (&system, &packages));
     let own = (esun.vendor().to_string(), way);
     let arrivals = arrivals(folder.as_ref(), (polymaker.vendor(), own), &packages);
     Chosen {
         locator: locator(named.as_deref()),
         arrivals,
         polymaker,
-        esun,
+        esun: every_size(esun, &system),
         writer: writer(&data, asked.has(DRY_RUN)),
         recorder,
     }

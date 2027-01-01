@@ -78,8 +78,8 @@ printer. `bamboozle` lists the ones made for the printers you own, and
 installs the ones you select as **custom filaments** in Bambu Studio, each
 carrying the maker's own values.
 
-It opens on **Home** and goes one level down with each <kbd>enter</kbd>, one
-level up with each <kbd>esc</kbd>. The second row always says where you are:
+It opens on **Home**. <kbd>→</kbd> goes one level in and <kbd>←</kbd> one level
+back. The second row always says where you are:
 
 ```
 Home › Filaments › Import › Polymaker
@@ -94,9 +94,9 @@ Home › Filaments › Import › Polymaker
 | **Printers** | the printers set up in Bambu Studio |
 | **History** | what earlier runs did |
 
-Select what you want and press <kbd>r</kbd> to review it. **Nothing is written
-before you agree there.** The work then shows one bar for all of it and a line
-for each filament, and the same lines stay as the result.
+Tick what you want with <kbd>space</kbd> and press <kbd>enter</kbd> to review it.
+**Nothing is written before you agree there.** The work then shows one bar for
+all of it and a line for each filament, and the same lines stay as the result.
 
 | Maker | How its profiles arrive |
 |---|---|
@@ -115,12 +115,25 @@ bamboozle
 #### Import from Polymaker
 
 Nothing to download first. Open **Filaments**, **Import**, then **Polymaker**.
-Find a filament, select it, press <kbd>r</kbd> to read what will be done, and
-<kbd>enter</kbd> to do it.
+Find a filament, tick it, press <kbd>enter</kbd> to read what will be done, and
+<kbd>enter</kbd> again to do it.
 
 <p align="center">
   <img src="assets/demo-filament-import.webp" alt="In a terminal, bamboozle opens on Home and goes down through Filaments and Import to Polymaker. Two of its filaments are found by typing, selected and reviewed, and each is installed on a line of its own. Bambu Studio then lists both under Custom." width="100%">
 </p>
+
+#### Choose nozzle sizes
+
+A filament is listed once, for all your printers. Ticking it takes every nozzle
+size your printers have. To take only some, press <kbd>→</kbd> on it: its sizes
+are listed there, under each printer when you have several.
+
+Makers often publish one size alone, usually 0.4 mm. For your other sizes
+`bamboozle` adapts the maker's nearest one: it keeps the maker's values and puts
+them on Bambu Studio's generic preset for that nozzle. On a nozzle finer than the
+maker published for, the flow limit is the generic preset's. Such a size is marked
+**adapted**: it is a starting point, which the maker did not tune. Filaments with
+fibres or particles are not offered for a finer nozzle, which they could clog.
 
 #### Import from eSUN
 
@@ -184,11 +197,11 @@ start-up is cut. The record each filmed run wrote is in
 | Key | Does |
 |---|---|
 | <kbd>↑</kbd> <kbd>↓</kbd> | move in the list |
-| <kbd>enter</kbd> | go one level down; in the review, start the work |
-| <kbd>esc</kbd> | go one level up; during the work, stop after the change in progress |
-| <kbd>space</kbd> | select or unselect the row under the cursor |
+| <kbd>→</kbd> <kbd>←</kbd> | go one level in, or one level back |
+| <kbd>space</kbd> | tick the row under the cursor, or take its tick away |
+| <kbd>enter</kbd> | act: open the area, review what is ticked, start the work; when something failed, try again |
+| <kbd>esc</kbd> | go one level back; during the work, stop after the change in progress |
 | <kbd>/</kbd> | find by typing; <kbd>enter</kbd> keeps the matches, <kbd>esc</kbd> brings the whole list back |
-| <kbd>r</kbd> | review what you selected; when something failed, try again |
 | <kbd>d</kbd> | at the result, show every step that was taken |
 | <kbd>?</kbd> | list the keys of the page you are on |
 | <kbd>q</kbd> | leave |

@@ -1,6 +1,7 @@
 //! The rows of the vendor suite: one vendor each, with a package shaped like
 //! that vendor's own and what the vendor should answer from it.
 
+use bamboozle_catalogue::EverySize;
 use bamboozle_run::{Catalogue, Offer, Package, Printer};
 
 pub mod esun;
@@ -27,7 +28,22 @@ pub struct Row {
 
 /// Every vendor the tool knows.
 pub fn rows() -> Vec<Row> {
-    vec![polymaker::row(), open::row(), esun::row()]
+    vec![
+        polymaker::row(),
+        open::row(),
+        plain(polymaker::row()),
+        esun::row(),
+    ]
+}
+
+/// A vendor's row under the strategy that adds nozzle sizes, where Studio
+/// ships no generic preset: everything stays as the vendor has it.
+fn plain(row: Row) -> Row {
+    let none = Box::new(open::Shipped(Vec::new()));
+    Row {
+        catalogue: Box::new(EverySize::of(row.catalogue, none)),
+        ..row
+    }
 }
 
 /// How many bytes these are.
@@ -42,6 +58,7 @@ fn offers(printer: &Printer, family: &str, filaments: &[(&str, usize)]) -> Vec<O
         printer: printer.name.clone(),
         material: material.to_string(),
         family: family.to_string(),
+        adapted: Vec::new(),
         nozzles: printer.nozzles.iter().take(*published).cloned().collect(),
     };
     filaments.iter().map(offer).collect()

@@ -14,7 +14,7 @@
   {
     "fixture": "a_filament_stands_for_some_of_its_sizes_and_names_them",
     "file": "crates/bamboozle-cli/src/shelf.rs",
-    "from": "choice.removing || **ticked",
-    "to": "choice.removing || !**ticked"
+    "from": "choice.removing || ticked[slot]",
+    "to": "choice.removing || !ticked[slot]"
   }
 ]

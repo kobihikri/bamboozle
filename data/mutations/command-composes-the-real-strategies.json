@@ -2,8 +2,8 @@
   {
     "fixture": "the_command_runs_both_vendors_end_to_end_on_a_studio_folder",
     "file": "crates/bamboozle-cli/src/compose.rs",
-    "from": "let catalogues: &[&dyn Catalogue] = &[&chosen.polymaker, chosen.esun.as_ref()];",
-    "to": "let catalogues: &[&dyn Catalogue] = &[&chosen.polymaker];"
+    "from": "let catalogues: &[&dyn Catalogue] = &[chosen.polymaker.as_ref(), chosen.esun.as_ref()];",
+    "to": "let catalogues: &[&dyn Catalogue] = &[chosen.polymaker.as_ref()];"
   },
   {
     "fixture": "the_command_runs_both_vendors_end_to_end_on_a_studio_folder",

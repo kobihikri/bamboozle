@@ -46,6 +46,7 @@ impl OpenEsun {
             printer: printer.name.clone(),
             material: filament.material.clone(),
             family: family(&filament.parent),
+            adapted: Vec::new(),
             nozzles: printer.nozzles.iter().filter(stands).cloned().collect(),
         }
     }
