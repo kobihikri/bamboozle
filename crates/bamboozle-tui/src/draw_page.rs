@@ -8,7 +8,7 @@ use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::widgets::{Block, Borders, ListState, Paragraph};
 use ratatui::Frame;
 
-use crate::chrome::{right, tint, wordmark};
+use crate::chrome::{apart, known, tint, wordmark};
 use crate::page::Page;
 use crate::page_details::{details, tall};
 use crate::page_keys::keys;
@@ -33,7 +33,7 @@ pub fn draw_page(page: &Page, list: &mut ListState, frame: &mut Frame) {
     let [context, path, body, foot] = rows.areas(frame.area());
     let name = Paragraph::new(wordmark(page.manner)).style(tint(page.manner));
     frame.render_widget(name, context);
-    frame.render_widget(right(page.context.clone()), context);
+    frame.render_widget(known(page, context.width), context);
     frame.render_widget(way(page, path.width), path);
     let ruled = ruled(page, Borders::TOP | Borders::BOTTOM);
     let inner = ruled.inner(body);
@@ -66,7 +66,7 @@ fn ruled(page: &Page, edges: Borders) -> Block<'static> {
 /// place and its last ones goes, and a mark says so.
 fn way(page: &Page, wide: u16) -> Paragraph<'static> {
     let marks = page.manner.marks;
-    let between = format!(" {} ", marks.mark(Mark::Here));
+    let between = apart(marks.mark(Mark::Here));
     let gap = [marks.mark(Mark::Working).to_string()];
     let first = page.path.iter().take(FIRST);
     let without = |gone: usize| {

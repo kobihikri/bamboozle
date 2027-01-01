@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "the_first_row_has_room_for_what_it_says",
+    "file": "crates/bamboozle-tui/src/chrome.rs",
+    "from": "let room = usize::from(wide).saturating_sub(taken);",
+    "to": "let room = usize::from(wide).max(taken);"
+  }
+]

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use bamboozle_tui::Page;
+use bamboozle_tui::{Manner, Page};
 
 use crate::{drawn, place, shelf, DIVIDER, HERE, PATH_ROW, TITLE};
 
@@ -15,6 +15,11 @@ const HUGE: (u16, u16) = (240, 70);
 /// The end of the keys, which stays whatever the room.
 const KEPT: &str = "esc back  ? help  q quit";
 const DEEPER: &str = "Acme Extraordinarily Long Winded Velvet";
+/// What is known where many printers are chosen, how it begins, and what
+/// stands for the printers that went.
+const CROWD: &str = "Studio closed · Acme Press · Acme Large Press · Acme Larger Press";
+const BEGINS: &str = "Studio closed ·";
+const MORE: char = '…';
 const HALVES: usize = 2;
 /// How far from the middle the divider of an even split may stand.
 const NEAR: usize = 1;
@@ -79,4 +84,36 @@ fn a_window_too_small_for_a_page_asks_for_a_larger_one() {
 
     let asks = |text: &String| text.contains("larger") && !text.contains(HERE);
     assert!(asked.iter().all(asks));
+}
+
+/// The first row of a page that writes to another folder than the person's
+/// own, this being known, in a window of this size.
+fn first_row(known: &str, size: (u16, u16)) -> String {
+    let manner = Manner {
+        elsewhere: true,
+        ..Manner::default()
+    };
+    let context = known.to_string();
+    let page = Page {
+        context,
+        manner,
+        ..shelf()
+    };
+    drawn(&page, size).into_iter().next().unwrap_or_default()
+}
+
+// contract: PAG-30
+#[test]
+fn the_first_row_has_room_for_what_it_says() {
+    let whole = first_row(CROWD, HUGE);
+    let parts = words(&[whole]);
+
+    for size in [WIDE, EVEN, NARROW, SHORT] {
+        let (name, row) = (first_row("", size), first_row(CROWD, size));
+        let known = row.strip_prefix(&format!("{name}  "));
+        let known = known.unwrap_or_default().trim_start();
+        assert!(known.starts_with(BEGINS), "{size:?}: {row}");
+        assert!(words(&[known.to_string()]).is_subset(&parts), "{row}");
+        assert_eq!(known.ends_with(MORE), size != WIDE, "at {size:?}");
+    }
 }

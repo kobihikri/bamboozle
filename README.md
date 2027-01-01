@@ -74,7 +74,7 @@ Each use case is one tedious job, done for you. More use cases will follow.
 ### Import vendor filament profiles
 
 Filament makers publish a tuned profile for each of their filaments and each
-printer. `bamboozle` lists the ones made for the printers you own, and
+printer. `bamboozle` lists the ones made for the printers you choose, and
 installs the ones you select as **custom filaments** in Bambu Studio, each
 carrying the maker's own values.
 
@@ -91,7 +91,7 @@ Home › Filaments › Import › Polymaker
 | **Filaments** | Import new ones, or see what is Installed |
 | **Import** | the makers; then a maker's filaments; then a filament's nozzle sizes |
 | **Installed** | what `bamboozle` added, and where you remove it |
-| **Printers** | the printers set up in Bambu Studio |
+| **Printers** | every Bambu Lab printer, and which ones you want filaments for |
 | **History** | what earlier runs did |
 
 Tick what you want with <kbd>space</kbd> and press <kbd>enter</kbd> to review it.
@@ -112,6 +112,16 @@ Close Bambu Studio, then:
 bamboozle
 ```
 
+#### Choose your printers
+
+The printers set up in Bambu Studio are ticked from the start, so most people
+have nothing to do here. **Printers** lists every other Bambu Lab printer too.
+Tick one with <kbd>space</kbd> and filaments are offered for it from then on;
+take a tick away and they no longer are. `bamboozle` remembers the choice.
+
+Bambu Studio shows a filament only for printers it is set up with. What you
+install for another one appears there once you add that printer in Studio.
+
 #### Import from Polymaker
 
 Nothing to download first. Open **Filaments**, **Import**, then **Polymaker**.
@@ -124,9 +134,10 @@ Find a filament, tick it, press <kbd>enter</kbd> to read what will be done, and
 
 #### Choose nozzle sizes
 
-A filament is listed once, for all your printers. Ticking it takes every nozzle
-size your printers have. To take only some, press <kbd>→</kbd> on it: its sizes
-are listed there, under each printer when you have several.
+A filament is listed once, for all the printers you chose, and its row says how
+many nozzle sizes it comes in. Ticking it takes every size. To take only some,
+press <kbd>→</kbd> on it: its sizes are listed there, under each printer when
+you have several.
 
 Makers often publish one size alone, usually 0.4 mm. For your other sizes
 `bamboozle` adapts the maker's nearest one: it keeps the maker's values and puts
@@ -301,7 +312,7 @@ bamboozle --plain --add "PolyTerra PLA" --nozzle 0.4 --yes
 | `--plain` | plain lines in place of the guided screen |
 | `--add <filament>` | in plain lines, install this filament; may be given more than once |
 | `--remove <filament>` | in plain lines, remove this filament; may be given more than once |
-| `--printer <printer>` | in plain lines, act only on filaments for this printer |
+| `--printer <printer>` | in plain lines, act only on filaments for this printer, which may be any Bambu Lab printer |
 | `--nozzle <size>` | in plain lines, install for this nozzle size |
 | `--yes` | in plain lines, go ahead; without it the plan is printed and nothing is written |
 | `--dry-run` | go through every step and write nothing to Studio's folder |

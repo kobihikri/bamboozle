@@ -35,3 +35,4 @@ screen that follows.
 - **PAG-27** (printers-lists-every-one) The first row names the printers chosen while they are few, and counts them when they are more than three.
 - **PAG-28** (space-chooses-a-printer) Space on a printer chooses it, or leaves it out when it was chosen, and the page shows so at once, the cursor where it was. A choice that could not be kept leaves the page as it was and says why. Space is named there, and does nothing where there is no printer.
 - **PAG-29** (a-row-counts-its-sizes) Before anything is ticked a filament's row says how many nozzle sizes it can be had in, or names the size where there is one; of one already installed it says that instead.
+- **PAG-30** (the-first-row-has-room) On the first row the name, and what it says of the run, always stands whole and apart from what is known. Where there is no room for all of that, whole printers go from its end and a mark says so; what Studio is stays.
