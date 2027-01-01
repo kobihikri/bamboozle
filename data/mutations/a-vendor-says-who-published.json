@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "a_vendor_publishes_its_own_files_unless_it_says_otherwise",
+    "file": "crates/bamboozle-run/src/port_catalogue.rs",
+    "from": "        self.vendor()\n",
+    "to": "        self.package_name()\n"
+  }
+]

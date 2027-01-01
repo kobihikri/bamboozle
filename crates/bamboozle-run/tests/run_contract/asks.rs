@@ -1,6 +1,6 @@
 //! What the run asks before it looks: clauses RUN-22 and RUN-23.
 
-use bamboozle_run::{Brought, Maker, State, Task};
+use bamboozle_run::{Brought, Catalogue, Maker, State, Task};
 
 use crate::states::SECOND;
 use crate::support::script::{Script, FIND, FOLDER};
@@ -81,4 +81,10 @@ fn a_vendor_asked_about_comes_with_the_file_the_person_brings() {
     world.run(&Task::default());
 
     assert_eq!(*world.makers.borrow(), [Maker { name, brought }]);
+}
+
+// contract: CAT-13
+#[test]
+fn a_vendor_publishes_its_own_files_unless_it_says_otherwise() {
+    assert_eq!(Script::default().publisher(), VENDOR);
 }

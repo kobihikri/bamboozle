@@ -10,6 +10,10 @@ use crate::printer::Printer;
 pub trait Catalogue {
     /// The vendor's name as the user reads it.
     fn vendor(&self) -> &str;
+    /// Who published the files: the vendor, unless somebody else gathered them.
+    fn publisher(&self) -> &str {
+        self.vendor()
+    }
     /// Every host the vendor's files come from.
     fn hosts(&self) -> Vec<String>;
     /// The vendor's terms and where they are stated.
