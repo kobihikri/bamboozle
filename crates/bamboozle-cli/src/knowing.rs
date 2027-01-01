@@ -14,9 +14,22 @@ fn seconds(moment: SystemTime) -> u64 {
     since.map_or(u64::MIN, |since| since.as_secs())
 }
 
+/// Every manufacturer.
+fn makers(chosen: &Chosen) -> Vec<&dyn Catalogue> {
+    vec![&chosen.polymaker, chosen.esun.as_ref()]
+}
+
+/// Each manufacturer whose files somebody else published, with who did.
+fn gathered(chosen: &Chosen) -> Vec<(String, String)> {
+    let makers = makers(chosen).into_iter();
+    let others = makers.filter(|maker| maker.publisher() != maker.vendor());
+    let named = others.map(|maker| (maker.vendor().to_string(), maker.publisher().to_string()));
+    named.collect()
+}
+
 /// Each manufacturer whose list was retrieved, with when.
 fn lists(chosen: &Chosen) -> Vec<(String, u64)> {
-    let makers: &[&dyn Catalogue] = &[&chosen.polymaker, chosen.esun.as_ref()];
+    let makers = makers(chosen);
     let had = |maker: &&dyn Catalogue| {
         let when = chosen.arrivals.retrieved(*maker);
         when.map(|when| (maker.vendor().to_string(), seconds(when)))
@@ -38,6 +51,7 @@ pub fn known(chosen: &Chosen) -> Known {
         installed: installed.unwrap_or_default().0,
         runs: past.0,
         lists: lists(chosen),
+        gathered: gathered(chosen),
         now: seconds(SystemTime::now()),
     }
 }

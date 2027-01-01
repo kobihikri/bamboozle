@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "a_page_says_who_published_what_is_not_the_manufacturers",
+    "file": "crates/bamboozle-cli/src/home.rs",
+    "from": "*name == maker.name",
+    "to": "!name.is_empty() | maker.name.is_empty()"
+  }
+]

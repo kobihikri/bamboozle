@@ -24,3 +24,4 @@ screen that follows.
 - **PAG-16** (each-family-is-listed-once) A family stands in the list once, with every filament of it below, whatever order the manufacturer names them in; the families come in the order they are first named, and the cursor moves down the rows as they stand.
 - **PAG-17** (a-list-says-when-it-was-retrieved) The details on a manufacturer's page say when its list was retrieved; one that is not of this moment is called a copy, with how old it is.
 - **PAG-19** (the-result-says-whose-studio) Where the run wrote to another Studio folder than the person's own, the result says that their own Bambu Studio was not changed.
+- **PAG-18** (a-page-says-who-published) The details of a manufacturer whose files somebody else published name who did, and say that they are not the manufacturer's own tuned profiles. Of every other manufacturer nothing of the kind is said.

@@ -31,15 +31,20 @@ const FETCHED: [&str; 2] = [
 ];
 const BRING: [&str; 2] = [
     "your download",
-    "Enter opens that page. Download the file there: it is taken as soon as it is in that folder, and kept.",
+    "The manufacturer's own file, which you downloaded. It is kept, and a newer one in that folder is taken instead.",
 ];
+/// What the details call who published the files when it was not the
+/// manufacturer, and what such files are.
+const FROM: &str = "From";
+const GATHERED: &str = "bamboozle gets the files by itself. They are not the maker's own tuned profiles: they set its temperatures on Bambu Studio's generic presets. Download the maker's own file and it is used instead.";
 /// What the details call the file, its page and its folder.
 const CALLED: [&str; 3] = ["File", "Page", "Folder"];
 
 /// Home, holding every place there is for these manufacturers and what is
 /// known.
 pub(crate) fn home(makers: &[Maker], known: &Known) -> Place {
-    let import = makers.iter().enumerate().map(manufacturer).collect();
+    let import = makers.iter().enumerate();
+    let import = import.map(|maker| manufacturer(maker, known)).collect();
     let nobody = Errand {
         makers: Vec::new(),
         removing: true,
@@ -71,10 +76,14 @@ fn room(words: [&str; WORDS], (holds, empty): (Vec<Place>, String)) -> Place {
 }
 
 /// A manufacturer: how its files arrive, and which one a person brings.
-fn manufacturer((at, maker): (usize, &Maker)) -> Place {
+fn manufacturer((at, maker): (usize, &Maker), known: &Known) -> Place {
     let [note, means] = [FETCHED, BRING][usize::from(maker.brought.is_some())];
+    let mut gathered = known.gathered.iter();
+    let gathered = gathered.find(|(name, _)| *name == maker.name);
+    let means = gathered.map_or(means, |_| GATHERED);
     let mut place = Place::named(&maker.name, means);
-    let file = maker.brought.iter().flat_map(asked_for);
+    let from = gathered.map(|(_, who)| (FROM.to_string(), who.clone()));
+    let file = maker.brought.iter().flat_map(asked_for).chain(from);
     place.told.splice(usize::MIN..usize::MIN, file);
     Place {
         note: note.to_string(),

@@ -15,6 +15,8 @@ pub struct Known {
     /// Each manufacturer whose list was retrieved, with when, in seconds
     /// since 1970.
     pub lists: Vec<(String, u64)>,
+    /// Each manufacturer whose files somebody else published, with who did.
+    pub gathered: Vec<(String, String)>,
     /// This moment, in seconds since 1970.
     pub now: u64,
 }
