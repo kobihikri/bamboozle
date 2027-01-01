@@ -52,7 +52,7 @@ pub(crate) fn set(name: &str) -> Option<String> {
 
 /// The Studio folder the arguments name, unless it is the one this system
 /// keeps: that one is asked of the system, and so is whether Studio runs.
-fn named(asked: &Arguments) -> Option<PathBuf> {
+pub(crate) fn named(asked: &Arguments) -> Option<PathBuf> {
     let own = studio_data_dir(env::consts::OS, &set);
     let given = asked.all(STUDIO_DIR).pop().map(PathBuf::from);
     given.filter(|given| own.as_ref() != Some(given))

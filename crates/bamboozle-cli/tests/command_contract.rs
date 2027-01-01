@@ -173,3 +173,5 @@ mod finding;
 mod returning;
 #[path = "command_contract/screen.rs"]
 mod screen;
+#[path = "command_contract/whose.rs"]
+mod whose;

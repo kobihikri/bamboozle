@@ -26,6 +26,8 @@ const ENDED: &[(State, &str)] = &[
     (State::Failed, "This did not work."),
 ];
 const DRY: &str = "This was a dry run, so nothing was written.";
+const ELSEWHERE: &str =
+    "bamboozle was given another Studio folder: your own Bambu Studio was not changed.";
 const BAR: usize = 20;
 const KILO: u64 = 1024;
 
@@ -78,13 +80,21 @@ pub(crate) fn sized(bytes: u64) -> String {
     format!("{count} {unit}")
 }
 
+/// What a run left alone by the manner of it: everything, or the person's own
+/// Studio.
+fn spared(manner: Manner) -> Option<&'static str> {
+    let said = [(manner.dry_run, DRY), (manner.elsewhere, ELSEWHERE)];
+    let said = said.into_iter().find(|(so, _)| *so);
+    said.map(|(_, what)| what)
+}
+
 /// What the details say: the change in this row, then how the run ended and
 /// where its audit is, once it has; and with the records, what it spared.
 pub(crate) fn details(view: &View, row: Option<usize>) -> Vec<(String, String)> {
     let work = row.and_then(|row| view.work.get(row));
     let change = work.map(|work| change(work, view.manner));
     let how = ENDED.iter().find(|(state, _)| *state == view.state);
-    let dry = how.filter(|_| view.manner.dry_run).map(|_| DRY);
+    let dry = how.and_then(|_| spared(view.manner));
     let beside = view.failed.iter().map(|(name, why)| (name.as_str(), why));
     let mut told = change.unwrap_or_default();
     told.extend(how.map(|(_, how)| line(("", how))));

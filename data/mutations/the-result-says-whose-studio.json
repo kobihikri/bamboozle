@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "the_result_says_whose_studio_was_left_alone",
+    "file": "crates/bamboozle-cli/src/told.rs",
+    "from": "(manner.elsewhere, ELSEWHERE)",
+    "to": "(manner.plain, ELSEWHERE)"
+  },
+  {
+    "fixture": "the_result_says_whose_studio_from_the_first_page_on",
+    "file": "crates/bamboozle-cli/src/compose.rs",
+    "from": "elsewhere: named(run).is_some()",
+    "to": "elsewhere: named(run).is_none()"
+  }
+]

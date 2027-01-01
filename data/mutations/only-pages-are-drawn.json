@@ -14,8 +14,8 @@
   {
     "fixture": "the_result_of_a_dry_run_says_nothing_was_written",
     "file": "crates/bamboozle-cli/src/told.rs",
-    "from": "how.filter(|_| view.manner.dry_run)",
-    "to": "how.filter(|_| !view.manner.dry_run)"
+    "from": "(manner.dry_run, DRY)",
+    "to": "(!manner.dry_run, DRY)"
   },
   {
     "fixture": "both_faces_say_the_same_sentences_for_the_same_run",

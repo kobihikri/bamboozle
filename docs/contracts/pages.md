@@ -23,3 +23,4 @@ screen that follows.
 - **PAG-15** (only-pages-are-drawn) Under a dry run the first row of every page says that nothing is written, and the result says that nothing was.
 - **PAG-16** (each-family-is-listed-once) A family stands in the list once, with every filament of it below, whatever order the manufacturer names them in; the families come in the order they are first named, and the cursor moves down the rows as they stand.
 - **PAG-17** (a-list-says-when-it-was-retrieved) The details on a manufacturer's page say when its list was retrieved; one that is not of this moment is called a copy, with how old it is.
+- **PAG-19** (the-result-says-whose-studio) Where the run wrote to another Studio folder than the person's own, the result says that their own Bambu Studio was not changed.

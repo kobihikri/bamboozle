@@ -1,4 +1,5 @@
-//! What the work and its result tell in words and figures: PAG-14, PAG-15.
+//! What the work and its result tell in words and figures: PAG-14, PAG-15
+//! and PAG-19.
 
 use std::path::Path;
 
@@ -18,6 +19,7 @@ const PLANNED: &str = "remove 2";
 const ENDED: [&str; 2] = ["1 done", "1 failed"];
 const STOP: &str = "esc stop";
 const UNWRITTEN: &str = "nothing was written";
+const UNCHANGED: &str = "your own Bambu Studio was not changed";
 
 /// The pages of a run that writes one of two changes, from the review on.
 fn worked() -> Vec<Page> {
@@ -56,12 +58,8 @@ fn the_last_row_tells_how_far_the_work_is() {
     assert!(ENDED.iter().all(|count| result.status.contains(count)));
 }
 
-/// Whether the result of a run all done says that nothing was written.
-fn unwritten(dry_run: bool) -> bool {
-    let manner = Manner {
-        dry_run,
-        ..Manner::default()
-    };
+/// Whether the result of a run all done, shown in this manner, says so.
+fn says(manner: Manner, words: &str) -> bool {
     let done = Outcome {
         ended: State::Done,
         failed: Vec::new(),
@@ -71,11 +69,31 @@ fn unwritten(dry_run: bool) -> bool {
     let shown = |face: Guided| face.shown_as(manner).result(&done);
     let (_, pages) = pressing(LEAVE, shown);
     let mut told = pages.iter().flat_map(|page| page.details.iter());
-    told.any(|(_, what)| what.contains(UNWRITTEN))
+    told.any(|(_, what)| what.contains(words))
 }
 
 // contract: PAG-15
 #[test]
 fn the_result_of_a_dry_run_says_nothing_was_written() {
-    assert_eq!([true, false].map(unwritten), [true, false]);
+    let dry = Manner {
+        dry_run: true,
+        ..Manner::default()
+    };
+
+    let said = [dry, Manner::default()].map(|manner| says(manner, UNWRITTEN));
+
+    assert_eq!(said, [true, false]);
+}
+
+// contract: PAG-19
+#[test]
+fn the_result_says_whose_studio_was_left_alone() {
+    let elsewhere = Manner {
+        elsewhere: true,
+        ..Manner::default()
+    };
+
+    let said = [elsewhere, Manner::default()].map(|manner| says(manner, UNCHANGED));
+
+    assert_eq!(said, [true, false]);
 }

@@ -14,7 +14,7 @@ use bamboozle_studio::{Browser, DryRun};
 use bamboozle_tui::{Manner, Marks, View};
 
 use crate::arguments::{help, Arguments, DRY_RUN, HELP};
-use crate::chosen::{chosen, set, Chosen};
+use crate::chosen::{chosen, named, set, Chosen};
 use crate::exit::code;
 use crate::knowing::known;
 use crate::shown::asked;
@@ -66,12 +66,14 @@ fn told(asked: &Arguments) -> Outcome {
 }
 
 /// How the screen is drawn here: in the marks this terminal has, and saying
-/// that nothing is written when it is a dry run.
-fn manner(dry: bool) -> Manner {
+/// that nothing is written when it is a dry run, or that it is written to
+/// another folder than the person's own.
+fn manner(run: &Arguments) -> Manner {
     let (ascii, terminal) = asked(&set);
     Manner {
         marks: Marks::chosen(ascii.as_deref(), terminal.as_deref()),
-        dry_run: dry,
+        dry_run: run.has(DRY_RUN),
+        elsewhere: named(run).is_some(),
         ..Manner::default()
     }
 }
@@ -85,7 +87,7 @@ fn on_screen(asked: &Arguments, screen: &Screen) -> Outcome {
     let now = || screen.waiting();
     let known = || known(&strategies.borrow());
     let face = Guided::new(&show, &key).hearing(&now).knowing(&known);
-    let face = face.shown_as(manner(dry));
+    let face = face.shown_as(manner(asked));
     loop {
         let outcome = awaiting(&face, (screen, dry), &strategies.borrow());
         face.result(&outcome);
