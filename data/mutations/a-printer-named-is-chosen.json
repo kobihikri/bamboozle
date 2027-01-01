@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "a_printer_named_is_chosen_for_one_run",
+    "file": "crates/bamboozle-studio/src/chosen_printers.rs",
+    "from": "self.named.contains(&one.name) || chosen(",
+    "to": "self.named.contains(&one.name) && chosen("
+  }
+]

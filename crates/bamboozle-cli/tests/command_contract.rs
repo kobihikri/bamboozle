@@ -175,6 +175,8 @@ mod clicks;
 mod colour;
 #[path = "command_contract/finding.rs"]
 mod finding;
+#[path = "command_contract/lacking.rs"]
+mod lacking;
 #[path = "command_contract/returning.rs"]
 mod returning;
 #[path = "command_contract/screen.rs"]

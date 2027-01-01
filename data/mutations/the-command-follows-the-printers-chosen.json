@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "a_printer_studio_lacks_is_chosen_on_the_screen",
+    "file": "crates/bamboozle-cli/src/compose.rs",
+    "from": "face.turning(&turn).shown_as(",
+    "to": "face.shown_as("
+  },
+  {
+    "fixture": "a_printer_studio_lacks_is_named_by_a_flag",
+    "file": "crates/bamboozle-cli/src/chosen.rs",
+    "from": ".also(asked.all(PRINTER))",
+    "to": ".also(asked.all(DOWNLOADS))"
+  }
+]

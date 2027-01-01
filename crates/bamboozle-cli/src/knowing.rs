@@ -4,7 +4,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use bamboozle_cli::Known;
-use bamboozle_run::{Acquisition, Catalogue, Recorder, StudioLocator};
+use bamboozle_run::{Acquisition, Catalogue, Recorder, Studio, StudioLocator};
 
 use crate::chosen::Chosen;
 
@@ -37,6 +37,24 @@ fn lists(chosen: &Chosen) -> Vec<(String, u64)> {
     makers.iter().filter_map(had).collect()
 }
 
+/// Every printer, and the names of those set up in this Studio.
+fn models(chosen: &Chosen, studio: &Studio) -> Known {
+    let [every, set_up] = [chosen.locator.every(studio), chosen.locator.set_up(studio)];
+    let [every, set_up] = [every, set_up].map(|answer| answer.unwrap_or_default().0);
+    Known {
+        every,
+        set_up: set_up.into_iter().map(|one| one.name).collect(),
+        ..Known::default()
+    }
+}
+
+/// Chooses this printer or leaves it out, and answers why it could not.
+pub fn turned(chosen: &Chosen, name: &str) -> Option<String> {
+    let found = chosen.locator.find();
+    let turned = found.and_then(|(studio, _)| chosen.locator.turn(&studio, name));
+    turned.err().map(|refused| refused.reason)
+}
+
 /// Everything known at this moment.
 pub fn known(chosen: &Chosen) -> Known {
     let studio = chosen.locator.find().ok().map(|(studio, _)| studio);
@@ -53,6 +71,8 @@ pub fn known(chosen: &Chosen) -> Known {
         lists: lists(chosen),
         gathered: gathered(chosen),
         now: seconds(SystemTime::now()),
-        ..Known::default()
+        ..asked
+            .map(|studio| models(chosen, studio))
+            .unwrap_or_default()
     }
 }

@@ -137,6 +137,20 @@ fn a_printer_chosen_that_cannot_be_kept_is_refused() -> io::Result<()> {
     Ok(())
 }
 
+// contract: LOC-18
+#[test]
+fn a_printer_named_is_chosen_for_one_run() -> io::Result<()> {
+    let around = laid("locator-a-printer-named")?;
+    let asked = [THIRD, SHIPPED].map(String::from).to_vec();
+
+    let told = over(&around, KEPT).also(asked).printers(&studio(&around));
+
+    let (told, _) = told.ok().unwrap_or_default();
+    assert_eq!(names(&told), [UP, THIRD]);
+    assert_eq!(chosen(&around), UP);
+    Ok(())
+}
+
 // contract: LOC-17
 #[test]
 fn with_printers_chosen_studio_is_found_as_it_is() -> io::Result<()> {

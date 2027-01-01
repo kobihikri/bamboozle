@@ -10,17 +10,20 @@ use bamboozle_catalogue::{Fetch, Keep, OpenEsun, Polymaker, SiteCatalogue};
 use bamboozle_preset::{CatalogueSource, FolderCatalogue};
 use bamboozle_run::{Acquisition, Catalogue, Package, PresetWriter, Recorder};
 use bamboozle_studio::{studio_data_dir, AuditFile, DryRun, FolderWriter};
-use bamboozle_studio::{InstalledStudio, ListedStudio, StudioGenerics, HOME_VARIABLE, LINUX};
+use bamboozle_studio::{ChosenPrinters, InstalledStudio, ListedStudio};
+use bamboozle_studio::{StudioGenerics, HOME_VARIABLE, LINUX};
 
-use crate::arguments::{Arguments, CATALOGUE_DIR, DOWNLOADS, DRY_RUN, STUDIO_DIR};
+use crate::arguments::{Arguments, CATALOGUE_DIR, DOWNLOADS, DRY_RUN, PRINTER, STUDIO_DIR};
 use crate::arrivals::Arrivals;
 
 /// Where Studio keeps the presets it ships with, and the file the tool
 /// notes its own installs in, both inside Studio's folder.
 const SHIPPED: &str = "system";
 const NOTED: &str = "bamboozle/installed.txt";
-/// The folder beside the audits what arrived is kept in.
+/// The folder beside the audits what arrived is kept in, and the file there
+/// the choice of printers is kept in.
 const PACKAGES: &str = "bamboozle-packages";
+const CHOICE: &str = "bamboozle-printers.txt";
 /// The site the first vendor's preset files are read from.
 const PRESET_SITE: &str = "https://presets.polymaker.com";
 /// The copy of that vendor's list and profiles the program carries, and when
@@ -40,7 +43,7 @@ const SAVED_TO: &str = "Downloads";
 
 /// Every strategy of one run.
 pub struct Chosen {
-    pub locator: InstalledStudio,
+    pub locator: ChosenPrinters,
     pub polymaker: Box<dyn Catalogue>,
     pub esun: Box<dyn Catalogue>,
     pub arrivals: Arrivals,
@@ -61,10 +64,13 @@ pub(crate) fn named(asked: &Arguments) -> Option<PathBuf> {
     given.filter(|given| own.as_ref() != Some(given))
 }
 
-fn locator(named: Option<&Path>) -> InstalledStudio {
+/// Studio, and the printers chosen: its shipped profiles and the file of the
+/// choice are where these say.
+fn locator(named: Option<&Path>, (shipped, choice): (&Path, &Path)) -> ChosenPrinters {
     let system = env::consts::OS;
     let own = || InstalledStudio::on(system, &set, ListedStudio::on(system));
-    named.map_or_else(own, InstalledStudio::at)
+    let studio = named.map_or_else(own, InstalledStudio::at);
+    ChosenPrinters::keeping(studio, shipped, choice)
 }
 
 /// The audit of this run: beside the folder named, or where this system
@@ -109,10 +115,10 @@ fn downloads(asked: &Arguments) -> PathBuf {
     given.unwrap_or_else(saved_to)
 }
 
-/// The folder, beside this audit's, what arrived is kept in.
-fn packages(audit: &Path) -> PathBuf {
+/// What is kept under this name beside the folder of this audit.
+fn beside(audit: &Path, name: &str) -> PathBuf {
     let users = audit.parent().and_then(Path::parent).unwrap_or(audit);
-    users.join(PACKAGES)
+    users.join(name)
 }
 
 /// The fetch of a package, which is kept here; the copy carried, retrieved
@@ -174,12 +180,12 @@ pub fn chosen(asked: &Arguments) -> Chosen {
     let system = data.join(SHIPPED);
     let polymaker = every_size(Box::new(polymaker(folder.as_ref())), &system);
     let recorder = recorder(named.as_deref(), &data.join(NOTED));
-    let packages = packages(&recorder.path());
+    let [packages, choice] = [PACKAGES, CHOICE].map(|name| beside(&recorder.path(), name));
     let (esun, way) = esun(downloads(asked), (&system, &packages));
     let own = (esun.vendor().to_string(), way);
     let arrivals = arrivals(folder.as_ref(), (polymaker.vendor(), own), &packages);
     Chosen {
-        locator: locator(named.as_deref()),
+        locator: locator(named.as_deref(), (&system, &choice)).also(asked.all(PRINTER)),
         arrivals,
         polymaker,
         esun: every_size(esun, &system),

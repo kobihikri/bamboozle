@@ -14,7 +14,7 @@ use bamboozle_tui::{Manner, Marks, View};
 use crate::arguments::{help, Arguments, DRY_RUN, HELP};
 use crate::chosen::{chosen, named, set, Chosen};
 use crate::exit::code;
-use crate::knowing::known;
+use crate::knowing::{known, turned};
 use crate::shown::asked;
 use crate::terminal::{interactive, Screen};
 
@@ -82,10 +82,10 @@ fn on_screen(asked: &Arguments, screen: &Screen) -> Outcome {
     let (show, key) = (|view: &View| screen.show(view), || screen.key());
     let dry = asked.has(DRY_RUN);
     let strategies = RefCell::new(chosen(asked));
-    let now = || screen.waiting();
-    let known = || known(&strategies.borrow());
+    let (now, known) = (|| screen.waiting(), || known(&strategies.borrow()));
+    let turn = |name: &str| turned(&strategies.borrow(), name);
     let face = Guided::new(&show, &key).hearing(&now).knowing(&known);
-    let face = face.shown_as(manner(asked));
+    let face = face.turning(&turn).shown_as(manner(asked));
     loop {
         let outcome = {
             let chosen = strategies.borrow();

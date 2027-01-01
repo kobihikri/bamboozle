@@ -20,6 +20,7 @@ in, which is the tool's own and stands outside Studio's folder.
 - **LOC-14** (every-printer-can-be-chosen) `every` answers the printers set up, which `set_up` answers alone, then every other Bambu Lab printer the Studio on this machine ships a profile for, each once, with every nozzle size that profile names, smallest first. A model whose profile does not read, or names no size, is left out.
 - **LOC-15** (every-printer-can-be-chosen) Its `printers` answers, of every printer, those chosen: until a person says otherwise the ones set up. A printer set up later is chosen from then on, unless it was left out by name.
 - **LOC-16** (every-printer-can-be-chosen) `turn` chooses a printer that was not chosen and leaves out one that was, and the next locator over the same file answers so. Where the choice cannot be kept it is refused with the reason, and nothing changed.
+- **LOC-18** (a-printer-named-is-chosen) Told `also` of printers by name, it answers them among those chosen for as long as it lives, whatever the file says; the file is left as it was, and a name no printer has adds none.
 - **LOC-17** (every-printer-can-be-chosen) What it answers to `find` and `is_running` is what the installed Studio answers, and nothing in Studio's folder is written.
 
 **What stands behind the locator.** `studio_data_dir` places Studio's data

@@ -22,6 +22,7 @@ pub struct ChosenPrinters {
     own: InstalledStudio,
     system: PathBuf,
     kept: PathBuf,
+    named: Vec<String>,
 }
 
 impl ChosenPrinters {
@@ -29,7 +30,19 @@ impl ChosenPrinters {
     /// kept in the file `kept`.
     pub fn keeping(own: InstalledStudio, system: &Path, kept: &Path) -> Self {
         let (system, kept) = (system.to_path_buf(), kept.to_path_buf());
-        Self { own, system, kept }
+        let named = Vec::new();
+        Self {
+            own,
+            system,
+            kept,
+            named,
+        }
+    }
+
+    /// The same locator, these printers chosen besides, for as long as it
+    /// lives.
+    pub fn also(self, named: Vec<String>) -> Self {
+        Self { named, ..self }
     }
 
     /// The printers set up in Studio, whoever chose what.
@@ -71,6 +84,11 @@ impl ChosenPrinters {
         fs::write(&self.kept, lines)
     }
 
+    /// Whether a printer is chosen: named for this run, or as the file says.
+    fn stands(&self, said: &str, (one, set_up): (&Printer, bool)) -> bool {
+        self.named.contains(&one.name) || chosen(said, one, set_up)
+    }
+
     /// What the file says; one that is absent says nothing.
     fn said(&self) -> String {
         fs::read_to_string(&self.kept).unwrap_or_default()
@@ -85,7 +103,7 @@ impl StudioLocator for ChosenPrinters {
         let (set_up, _) = self.set_up(studio)?;
         let (mut every, read) = self.every(studio)?;
         let said = self.said();
-        every.retain(|one| chosen(&said, one, set_up.contains(one)));
+        every.retain(|one| self.stands(&said, (one, set_up.contains(one))));
         Ok((every, read))
     }
     fn is_running(&self) -> Answer<bool> {
