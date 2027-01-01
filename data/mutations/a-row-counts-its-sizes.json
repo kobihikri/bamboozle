@@ -1,0 +1,8 @@
+[
+  {
+    "fixture": "a_row_counts_the_sizes_of_its_filament",
+    "file": "crates/bamboozle-cli/src/shelf.rs",
+    "from": "says.then(|| sized(&sizes)).or(silent)",
+    "to": "says.then(|| sized(&sizes)).or(silent.filter(|_| says))"
+  }
+]

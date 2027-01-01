@@ -11,8 +11,12 @@ use bamboozle_tui::{Page, View};
 mod adapted;
 #[path = "pages_contract/arrows.rs"]
 mod arrows;
+#[path = "pages_contract/counted.rs"]
+mod counted;
 #[path = "pages_contract/dated.rs"]
 mod dated;
+#[path = "pages_contract/every.rs"]
+mod every;
 #[path = "pages_contract/filaments.rs"]
 mod filaments;
 #[path = "pages_contract/gathered.rs"]
@@ -31,6 +35,8 @@ mod printers;
 mod returns;
 #[path = "pages_contract/told.rs"]
 mod told;
+#[path = "pages_contract/turned.rs"]
+mod turned;
 #[path = "pages_contract/work.rs"]
 mod work;
 

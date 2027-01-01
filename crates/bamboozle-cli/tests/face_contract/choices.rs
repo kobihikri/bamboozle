@@ -149,7 +149,7 @@ fn the_guided_face_moves_ticks_and_leaves_by_its_keys() {
 
     let views = views.borrow();
     let rows = views[FIRST].page.items.iter().filter(|item| !item.heading);
-    let opening: Vec<bool> = rows.map(|item| !item.note.is_empty()).collect();
+    let opening: Vec<bool> = rows.map(|item| item.note == "installed").collect();
     let names: Vec<&str> = views.iter().map(|view| under(view).name.as_str()).collect();
     let materials: Vec<String> = offers().into_iter().map(|offer| offer.material).collect();
     let [first, second] = [&materials[FIRST], &materials[SECOND]];

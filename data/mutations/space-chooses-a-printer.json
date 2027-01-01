@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "space_on_a_printer_chooses_it",
+    "file": "crates/bamboozle-cli/src/asking.rs",
+    "from": "key == TICK && under.mark.is_some()",
+    "to": "key == TICK"
+  },
+  {
+    "fixture": "space_on_a_printer_not_kept_says_why",
+    "file": "crates/bamboozle-cli/src/asking.rs",
+    "from": "(refused.unwrap_or_default(), ",
+    "to": "(refused.map(|_| String::new()).unwrap_or_default(), "
+  }
+]

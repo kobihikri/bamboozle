@@ -53,5 +53,6 @@ pub fn known(chosen: &Chosen) -> Known {
         lists: lists(chosen),
         gathered: gathered(chosen),
         now: seconds(SystemTime::now()),
+        ..Known::default()
     }
 }

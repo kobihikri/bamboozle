@@ -10,14 +10,14 @@ use crate::choice::Choice;
 use crate::face_guided::Guided;
 use crate::headed::headed;
 use crate::keys::named;
-use crate::rooms::{BETWEEN, SIZE};
+use crate::rooms::{BETWEEN, SIZE, TICKS};
 use crate::shelved::{size, Shelved};
 
 const ONE: usize = 1;
 const INSTALLED: &str = "installed";
 const NOT_INSTALLED: &str = "not installed";
-/// The mark of a size, by whether it is ticked.
-const TICKS: [Mark; 2] = [Mark::Unticked, Mark::Ticked];
+/// What a row calls the sizes it counts.
+const SIZES: &str = "sizes";
 /// What each line of the details names.
 const PRINTER: &str = "Made for";
 const STATUS: &str = "Now";
@@ -31,7 +31,8 @@ const WHO: &str = "bamboozle adapted these from the manufacturer's nearest size"
 const KEYS: &str = "space select|enter review|right sizes|/ find|arrows move|esc back|q quit";
 /// What stands in place of the filaments when none shows: while adding,
 /// while removing, and while something is looked for.
-const NONE: &str = "No filament for your printers was found here.";
+const NONE: &str =
+    "No filament for the printers selected was found here. Printers, on Home, lists them.";
 const NONE_INSTALLED: &str = "Nothing is installed yet. Import filaments, then remove them here.";
 const NO_MATCH: &str = "No filament has these letters in its name.";
 
@@ -110,15 +111,26 @@ fn row(name: String, (mark, held): (Mark, bool)) -> Item {
 }
 
 /// A row says which nozzle sizes the person ticked; while removing, which one
-/// it is of.
+/// it is of; and where it has nothing else to say, what sizes there are.
 fn noted(row: Item, one: &Shelved, (choice, place): (&Choice, usize)) -> Item {
     let (held, ticked) = (&choice.held[place], &choice.ticked[place]);
     let sizes = one.sizes(|slot| choice.removing || ticked[slot]);
     let says = choice.removing || held != ticked;
-    let note = says.then(|| sized(&sizes));
+    let silent = row.note.is_empty().then(|| counted(one));
+    let note = says.then(|| sized(&sizes)).or(silent);
     Item {
         note: note.unwrap_or(row.note),
         ..row
+    }
+}
+
+/// How many nozzle sizes a filament can be had in, or the one it can.
+fn counted(one: &Shelved) -> String {
+    let sizes = one.sizes(|_| true);
+    let many = sizes.split(BETWEEN).count();
+    match many > ONE {
+        true => format!("{many} {SIZES}"),
+        false => sized(&sizes),
     }
 }
 

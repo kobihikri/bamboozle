@@ -1,3 +1,5 @@
+use bamboozle_run::Mark;
+
 use crate::errand::Errand;
 
 /// One place of the system: what its row says, and what it holds.
@@ -6,6 +8,8 @@ pub(crate) struct Place {
     pub(crate) name: String,
     /// A word at its row's right edge.
     pub(crate) note: String,
+    /// The mark of a place that can be ticked.
+    pub(crate) mark: Option<Mark>,
     /// What its details say below its name.
     pub(crate) told: Vec<(String, String)>,
     /// The places a level down.

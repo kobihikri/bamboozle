@@ -22,7 +22,10 @@ const INSTALLED: [&str; 2] = [
     "Installed",
     "The filaments bamboozle added to Bambu Studio. Remove them here.",
 ];
-const PRINTERS: [&str; 2] = ["Printers", "Your printers in Bambu Studio."];
+const PRINTERS: [&str; 2] = [
+    "Printers",
+    "Every Bambu Lab printer. Filaments are offered for those you select.",
+];
 const HISTORY: [&str; 2] = ["History", "What bamboozle did before, run by run."];
 /// How a manufacturer's files arrive: the word on its row, and the sentence.
 const FETCHED: [&str; 2] = [

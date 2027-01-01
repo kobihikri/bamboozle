@@ -2,8 +2,8 @@
   {
     "fixture": "a_finished_run_returns",
     "file": "crates/bamboozle-cli/src/asking.rs",
-    "from": "let known = (face.known)();",
-    "to": "let known = Known::default();"
+    "from": "let mut known = (face.known)();",
+    "to": "let mut known = Known::default();"
   },
   {
     "fixture": "one_key_goes_back_from_a_run_that_failed_or_leaves_it",

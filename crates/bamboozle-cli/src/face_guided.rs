@@ -40,6 +40,7 @@ pub struct Guided<'a> {
     pub(crate) key: &'a dyn Fn() -> String,
     now: &'a dyn Fn() -> Option<String>,
     pub(crate) known: &'a dyn Fn() -> Known,
+    pub(crate) turn: &'a dyn Fn(&str) -> Option<String>,
 }
 
 impl<'a> Guided<'a> {
@@ -58,6 +59,7 @@ impl<'a> Guided<'a> {
             key,
             now: &|| None,
             known: &Known::default,
+            turn: &|_| None,
         }
     }
 
@@ -71,6 +73,12 @@ impl<'a> Guided<'a> {
     /// person comes to them.
     pub fn knowing(self, known: &'a dyn Fn() -> Known) -> Guided<'a> {
         Guided { known, ..self }
+    }
+
+    /// The same face, a printer a person turns given to `turn`, which chooses
+    /// it or leaves it out and answers why it could not, when it could not.
+    pub fn turning(self, turn: &'a dyn Fn(&str) -> Option<String>) -> Guided<'a> {
+        Guided { turn, ..self }
     }
 
     /// The same face, showing every state in this manner.

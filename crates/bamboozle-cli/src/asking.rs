@@ -1,41 +1,72 @@
 //! How a person goes from Home to what they came to do: each key makes a
 //! step, and the page of the place they are then in is shown.
 
+use std::mem;
+
 use bamboozle_run::{Glyphs, Maker, Mark, State};
 use bamboozle_tui::{Item, Page};
 
 use crate::errand::Errand;
 use crate::face_guided::Guided;
 use crate::home::home;
-use crate::keys::{named, BACK, DOWN, GO_AHEAD, IN, LEAVE, UP};
+use crate::keys::{named, BACK, DOWN, GO_AHEAD, IN, LEAVE, TICK, UP};
 use crate::known::Known;
 use crate::place::Place;
 use crate::rooms::context;
 use crate::stood::Stood;
 
-const HEARD: [usize; 6] = [GO_AHEAD, IN, BACK, LEAVE, DOWN, UP];
+const HEARD: [usize; 7] = [GO_AHEAD, IN, BACK, LEAVE, DOWN, UP, TICK];
 /// The keys a page names, each where it does something.
-const NAMED: &str = "arrows move|enter open|esc back|q quit";
+const NAMED: &str = "space select|arrows move|enter open|esc back|q quit";
 
 /// Walks the places until the person goes about something, and answers the
 /// manufacturers it is about; none when they leave. It opens where the last
 /// walk ended.
 pub(crate) fn ask(face: &Guided, makers: &[Maker]) -> Option<Vec<usize>> {
-    let known = (face.known)();
-    let home = home(makers, &known);
     let mut stood = face.stood.take();
-    let errand = loop {
-        shown(face, (State::Asking, page(&home, &stood)), &known);
-        let key = face.pressed(&HEARD);
-        let errand = stepped(&home, &mut stood, key);
-        if let Some(ended) = ended(key, errand) {
-            break ended;
-        }
-    };
+    let errand = walked(face, makers, &mut stood);
     face.stood.replace(stood);
     let errand = errand?;
     about(face, &errand);
     Some(errand.makers)
+}
+
+/// Takes the steps a person asks for until one ends the walk, and answers
+/// how it ended.
+fn walked(face: &Guided, makers: &[Maker], stood: &mut Stood) -> Option<Errand> {
+    let mut known = (face.known)();
+    let mut status = String::new();
+    loop {
+        let home = home(makers, &known);
+        let page = Page {
+            status: mem::take(&mut status),
+            ..page(&home, stood)
+        };
+        shown(face, (State::Asking, page), &known);
+        let key = face.pressed(&HEARD);
+        if let Some(after) = turned(face, under(&home, stood), key) {
+            (status, known) = after;
+        }
+        let errand = stepped(&home, stood, key);
+        if let Some(ended) = ended(key, errand) {
+            return ended;
+        }
+    }
+}
+
+/// Turns the printer under the cursor when this key does, and answers why it
+/// could not be, if it could not, with what is known afterwards.
+fn turned(face: &Guided, under: Option<&Place>, key: usize) -> Option<(String, Known)> {
+    let under = under.filter(|under| key == TICK && under.mark.is_some());
+    under.map(|under| {
+        let refused = (face.turn)(&under.name);
+        (refused.unwrap_or_default(), (face.known)())
+    })
+}
+
+/// The place the cursor is on.
+fn under<'a>(home: &'a Place, stood: &Stood) -> Option<&'a Place> {
+    reached(home, stood).holds.get(stood.at)
 }
 
 /// Shows a page in the face's own manner, what is known on its first row.
@@ -121,7 +152,14 @@ fn page(home: &Place, stood: &Stood) -> Page {
 /// row that leads somewhere, Esc below Home, and leaving.
 fn keys(under: Option<&Place>, stood: &Stood) -> Vec<String> {
     let leads = under.is_some_and(|under| under.opens() || under.errand.is_some());
-    let does = [under.is_some(), leads, !stood.opened.is_empty(), true];
+    let ticks = under.is_some_and(|under| under.mark.is_some());
+    let does = [
+        ticks,
+        under.is_some(),
+        leads,
+        !stood.opened.is_empty(),
+        true,
+    ];
     named(NAMED, &does)
 }
 
@@ -129,6 +167,7 @@ fn row(place: &Place) -> Item {
     Item {
         name: place.name.clone(),
         note: place.note.clone(),
+        mark: place.mark,
         ..Item::default()
     }
 }

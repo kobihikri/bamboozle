@@ -1,0 +1,14 @@
+[
+  {
+    "fixture": "every_printer_is_among_the_printers_listed",
+    "file": "crates/bamboozle-cli/src/rooms.rs",
+    "from": "known.every.iter()",
+    "to": "known.printers.iter()"
+  },
+  {
+    "fixture": "the_first_row_counts_many_printers_listed",
+    "file": "crates/bamboozle-cli/src/rooms.rs",
+    "from": "known.printers.len() > FEW",
+    "to": "known.printers.is_empty()"
+  }
+]

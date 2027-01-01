@@ -16,7 +16,7 @@ const REMOVED: &str = "Pages Suite Gloss";
 const WHY: &str = "the pages suite writer was refused";
 /// The keys that open Printers, and those that open History and go to its
 /// second run.
-const TO_PRINTERS: &str = "down enter";
+pub(super) const TO_PRINTERS: &str = "down enter";
 const TO_HISTORY: &str = "down down enter down";
 /// What a page says of a Studio that is not there.
 const FOUND: &str = "not found";
@@ -50,7 +50,8 @@ fn known() -> Known {
     };
     Known {
         studio: Some(false),
-        printers: vec![printer],
+        printers: vec![printer.clone()],
+        every: vec![printer],
         installed: vec![ADDED.to_string()],
         runs: runs(),
         now: NOW,
@@ -59,7 +60,7 @@ fn known() -> Known {
 }
 
 /// The last page shown when this is known and these keys are pressed.
-fn ended(known: &dyn Fn() -> Known, keys: &str) -> Page {
+pub(super) fn ended(known: &dyn Fn() -> Known, keys: &str) -> Page {
     let asked = |face: Guided| face.knowing(known).ask(&makers());
     let (_, mut pages) = pressing(keys, asked);
     pages.pop().unwrap_or_default()
