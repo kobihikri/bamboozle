@@ -1,7 +1,8 @@
 # Contract: a vendor's catalogue
 
-**Facade.** The port `bamboozle_run::Catalogue`. One strategy per vendor:
-Polymaker, eSUN. The same suite runs against every vendor, each given a
+**Facade.** The port `bamboozle_run::Catalogue`. One strategy for each way
+a vendor's filaments are published: Polymaker's own, eSUN's own, and eSUN's as the
+Open Filament Database gathers them. The same suite runs against every vendor, each given a
 package shaped like that vendor's own; adding a vendor adds a row, not a test.
 
 - **CAT-1** (catalogue-polymaker-holds-the-contract, catalogue-esun-holds-the-contract) `vendor` answers the vendor's name as the user reads it.
@@ -17,3 +18,5 @@ package shaped like that vendor's own; adding a vendor adds a row, not a test.
 - **CAT-8** (presets-are-made-for-the-printer-asked) The preset's file lists the printer asked, at the nozzle size asked, among the printers it is for, whatever the vendor's stored file lists.
 - **CAT-12** (catalogue-names-a-preset-unfetched) `named(offer, nozzle)` answers the name the preset of that offer will carry, without asking anything of the package; the preset, once had, carries that very name.
 - **CAT-13** (a-vendor-says-who-published) `publisher` answers who published the vendor's files: the vendor itself, unless somebody else gathered them.
+- **CAT-14** (esun-is-listed-from-open-data) Where the package names a preset's parent for no printer in particular, a filament is offered only at the nozzle sizes the Studio on this machine ships a generic preset for, and the preset made inherits that one.
+- **CAT-15** (esun-is-listed-from-open-data) A filament gathered by somebody else is called by its vendor's name, once, and its own, without what the publisher put around them, its family is that of its parent, and its preset states the vendor as its maker.

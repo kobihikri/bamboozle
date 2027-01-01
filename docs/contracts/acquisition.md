@@ -12,7 +12,7 @@ against a server on this machine.
 - **ACQ-4** (acquisition-fetches) A site that refuses the fetch is answered as "refused by the site", distinct from "unreachable".
 - **ACQ-5** (acquisition-brings) Bring looks in the folder it is given for the vendor's package by its published name, takes the newest, and refuses with where it looked and the page to download from when there is none.
 - **ACQ-6** (acquisition-brings) Bring never contacts the network.
-- **ACQ-7** (acquisition-says-whose-files) Both strategies answer the same sentence for `whose(vendor)`: the files are downloaded from the manufacturer's own site and belong to the manufacturer.
+- **ACQ-7** (acquisition-says-whose-files) Both strategies answer the same sentence for `whose(vendor)`: the files are downloaded from the manufacturer's own site and belong to the manufacturer. Where somebody else published them, the sentence names that publisher in the manufacturer's place.
 - **ACQ-8** (acquisition-says-whose-files) A refused fetch names bring as the way on.
 - **ACQ-9** (acquisition-fetches, acquisition-brings) Each call reports the bytes it moved.
 - **ACQ-10** (plain-names-only-sites-it-contacts) `contacts(vendor)` answers the hosts that getting the vendor's package will contact: the vendor's own under fetch, none under bring.

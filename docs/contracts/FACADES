@@ -26,6 +26,7 @@ bamboozle-catalogue facade Keep
 bamboozle-catalogue facade Carry
 bamboozle-catalogue facade Awaited
 bamboozle-catalogue facade Esun
+bamboozle-catalogue facade OpenEsun
 bamboozle-preset facade packed
 bamboozle-preset facade unpacked
 bamboozle-run facade Record

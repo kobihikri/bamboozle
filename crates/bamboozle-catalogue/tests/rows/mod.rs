@@ -4,6 +4,7 @@
 use bamboozle_run::{Catalogue, Offer, Package, Printer};
 
 pub mod esun;
+pub mod open;
 pub mod polymaker;
 
 /// One vendor under the suite.
@@ -26,7 +27,7 @@ pub struct Row {
 
 /// Every vendor the tool knows.
 pub fn rows() -> Vec<Row> {
-    vec![polymaker::row(), esun::row()]
+    vec![polymaker::row(), open::row(), esun::row()]
 }
 
 /// How many bytes these are.

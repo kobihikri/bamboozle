@@ -5,9 +5,9 @@
 use bamboozle_run::Catalogue;
 
 /// Whose the vendor's files are: downloaded from the manufacturer's own
-/// site, and the manufacturer's.
+/// site, and the manufacturer's; or those of who published them instead.
 pub(crate) fn said(vendor: &dyn Catalogue) -> String {
-    let (maker, page) = (vendor.vendor(), vendor.page());
+    let (maker, page) = (vendor.publisher(), vendor.page());
     format!("These files are downloaded from {maker}'s own site, {page}, and belong to {maker}.")
 }
 

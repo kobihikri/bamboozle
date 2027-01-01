@@ -1,0 +1,20 @@
+[
+  {
+    "fixture": "open_data_says_who_gathered_it",
+    "file": "crates/bamboozle-catalogue/src/whose.rs",
+    "from": "(vendor.publisher(), vendor.page())",
+    "to": "(vendor.vendor(), vendor.page())"
+  },
+  {
+    "fixture": "open_data_is_refused_where_studio_ships_no_generic_preset",
+    "file": "crates/bamboozle-catalogue/src/open_esun.rs",
+    "from": "self.generics.parent(&one.parent, printer)?",
+    "to": "self.generics.parent(&one.parent, printer).or(Some(one.parent.clone()))?"
+  },
+  {
+    "fixture": "open_data_states_its_vendor_as_the_maker",
+    "file": "crates/bamboozle-catalogue/src/open_esun.rs",
+    "from": "vec![vendor().to_string()]",
+    "to": "vec![PUBLISHER.to_string()]"
+  }
+]
